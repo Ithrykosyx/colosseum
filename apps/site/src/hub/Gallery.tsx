@@ -21,6 +21,7 @@ import { ListRow } from '@colosseum/ui/components/ListRow';
 import { Meander } from '@colosseum/ui/components/Meander';
 import { NumberField } from '@colosseum/ui/components/NumberField';
 import { Panel } from '@colosseum/ui/components/Panel';
+import { FoldedScroll, Rule, Scroll, Scrolls } from '@colosseum/ui/components/Scroll';
 import { SelectField } from '@colosseum/ui/components/SelectField';
 import { Slider } from '@colosseum/ui/components/Slider';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
@@ -39,7 +40,7 @@ import {
 } from '@colosseum/ui/icons/icons';
 import { GOD_ICONS, GOOD_ICONS, LAND_ICONS, PIECE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { SIGIL_ICONS, TRIVIA_ICONS } from '@colosseum/ui/icons/triviaIcons';
-import { BLOCK_ICONS, FORGE_ICONS } from '@colosseum/ui/icons/vulcanIcons';
+import { BLOCK_ICONS, FORGE_ICONS, POWER_ICONS } from '@colosseum/ui/icons/vulcanIcons';
 import styles from '@/hub/Gallery.module.css';
 
 const GODS = ['artemis', 'apollo', 'athena'] as const;
@@ -215,6 +216,16 @@ export function Gallery() {
         </Drawer>
       </div>
     ),
+    Scroll: (
+      <Scrolls>
+        <Scroll title={t('samplePanel')}>
+          <Rule icon={LaurelIcon} title={t('sampleAction')} text={t('sampleCardText')} />
+        </Scroll>
+        <FoldedScroll icon={LaurelIcon} title={t('sampleDisclosure')}>
+          <Rule icon={ColumnIcon} title={t('sampleAction')} text={t('sampleCardText')} />
+        </FoldedScroll>
+      </Scrolls>
+    ),
     AiKeyForm: <AiKeyForm />,
   };
 
@@ -247,6 +258,7 @@ export function Gallery() {
           ...GOD_ICONS,
           ...BLOCK_ICONS,
           ...FORGE_ICONS,
+          ...POWER_ICONS,
           ...TRIVIA_ICONS,
           ...Object.fromEntries(SIGIL_ICONS.map((Sigil, i) => [`sigil${i}`, Sigil])),
         }).map(([icon, Icon]) => (

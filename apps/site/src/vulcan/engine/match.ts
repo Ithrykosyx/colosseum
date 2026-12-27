@@ -33,7 +33,7 @@ export interface Match {
   rules: Rules;
   players: readonly Player[];
   turn: number;
-  /** Turns each has taken. With one player, a gorgon that falls counts as one more. */
+  /** Turns each has taken. With one player, a gorgon that falls is one more and a laurel one less. */
   taken: readonly number[];
   scores: readonly number[];
   /** Out of the game, for having let something fall. */
@@ -55,6 +55,8 @@ export interface Result {
 export interface Tally {
   gold: number;
   gorgons: number;
+  /** Each gives a throw back. */
+  laurels: number;
   hearth: boolean;
   /** Eagles of each side that fell. */
   eagles: readonly [number, number];
@@ -74,6 +76,7 @@ export interface Standing {
 export const NOTHING: Tally = {
   gold: 0,
   gorgons: 0,
+  laurels: 0,
   hearth: false,
   eagles: [0, 0],
   pulled: 0,
@@ -104,6 +107,7 @@ export function tallyOf(
     if (!('id' in each)) continue;
     const { kind, worth, side } = nth(blocks, each.id);
     if (each.type === 'scored') tally.gold += worth;
+    if (each.type === 'laurel') tally.laurels++;
     if (each.type === 'taken') tally.pulled++;
     if (each.type !== 'fell') continue;
     if (kind === 'gorgon') tally.gorgons += worth;
@@ -161,12 +165,12 @@ function resultOf(match: Match, tally: Tally, standing: Standing): Omit<Result, 
   }
 }
 
-/** The match once a turn has come to rest. */
-export function endTurn(match: Match, weapon: Weapon, tally: Tally, standing: Standing): Match {
-  const { rules, players, turn } = match;
+/** What was brought down goes to whoever threw, for this many throws. */
+function credit(match: Match, by: number, throws: number, tally: Tally): Match {
+  const { rules, players } = match;
   const alone = players.length === 1;
   const change = <T>(list: readonly T[], to: (now: T) => T) =>
-    list.map((now, index) => (index === turn ? to(now) : now));
+    list.map((now, index) => (index === by ? to(now) : now));
 
   const gained =
     rules.goal === 'duel'
@@ -174,9 +178,11 @@ export function endTurn(match: Match, weapon: Weapon, tally: Tally, standing: St
       : rules.goal === 'tongs'
         ? tally.pulled
         : tally.gold - (rules.goal === 'gold' ? 0 : tally.gorgons);
-  const next: Match = {
+  return {
     ...match,
-    taken: change(match.taken, (now) => now + 1 + (rules.goal === 'gold' ? tally.gorgons : 0)),
+    taken: change(match.taken, (now) =>
+      Math.max(0, now + throws + (rules.goal === 'gold' ? tally.gorgons - tally.laurels : 0)),
+    ),
     // In a duel, whatever falls counts for the other side, whoever threw it.
     scores:
       rules.goal === 'duel'
@@ -189,10 +195,33 @@ export function endTurn(match: Match, weapon: Weapon, tally: Tally, standing: St
         (rules.goal === 'tongs' && tally.dropped > 0) ||
         (rules.goal === 'vigil' && tally.hearth && !alone),
     ),
-    left: change(match.left, (now) => now.filter((power) => power !== weapon)),
   };
-  const result = resultOf(next, tally, standing);
-  if (result) return { ...next, result: { ...result, hearth: tally.hearth } };
+}
+
+/** The match with its result, if this ends it. */
+function judged(match: Match, tally: Tally, standing: Standing): Match {
+  const result = resultOf(match, tally, standing);
+  return result ? { ...match, result: { ...result, hearth: tally.hearth } } : match;
+}
+
+/** The match once something falls that was still on its way when the turn was over. */
+export const fallLate = (match: Match, by: number, tally: Tally, standing: Standing): Match =>
+  judged(credit(match, by, 0, tally), tally, standing);
+
+/** The match once a turn is over. */
+export function endTurn(match: Match, weapon: Weapon, tally: Tally, standing: Standing): Match {
+  const { turn, players } = match;
+  const next = judged(
+    {
+      ...credit(match, turn, 1, tally),
+      left: match.left.map((powers, index) =>
+        index === turn ? powers.filter((power) => power !== weapon) : powers,
+      ),
+    },
+    tally,
+    standing,
+  );
+  if (next.result) return next;
   let following = turn;
   do following = (following + 1) % players.length;
   while (next.out[following]);

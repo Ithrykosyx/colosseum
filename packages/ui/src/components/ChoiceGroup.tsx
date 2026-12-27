@@ -1,10 +1,16 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Option } from '@colosseum/ui/components/Checkbox';
 import styles from '@colosseum/ui/components/ChoiceGroup.module.css';
 
 interface ChoiceGroupProps<T extends string> {
   legend: string;
-  options: readonly { value: T; label: string; hint?: string; lang?: string }[];
+  options: readonly {
+    value: T;
+    label: string;
+    hint?: string;
+    lang?: string;
+    picture?: ReactNode;
+  }[];
   /** Null while nothing has been chosen. */
   value: T | null;
   onChange: (value: T) => void;

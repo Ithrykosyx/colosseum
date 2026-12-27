@@ -10,17 +10,21 @@ import { useTranslations } from 'use-intl';
 import { usePreferences } from '@colosseum/core/preferences';
 import { Button } from '@colosseum/ui/components/Button';
 import { Drawer } from '@colosseum/ui/components/Drawer';
-import { IconButton } from '@colosseum/ui/components/IconButton';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
-import { BackIcon, QuestionIcon, RestartIcon } from '@colosseum/ui/icons/icons';
+import { QuestionIcon } from '@colosseum/ui/icons/icons';
 import { useLinger } from '@colosseum/ui/hooks/useLinger';
 import { useMedia } from '@colosseum/ui/hooks/useMedia';
 import { Bout } from '@/vulcan/bout';
 import { setUp, type Challenge } from '@/vulcan/challenge';
 import { loadPhysics } from '@/vulcan/engine/arena';
+import { Exits } from '@/vulcan/Exits';
 import { Forge } from '@/vulcan/Forge';
+import { Gift } from '@/vulcan/Gift';
+import { meet, strangers } from '@/vulcan/save';
 import { Help } from '@/vulcan/Help';
+import { Reticle } from '@/vulcan/Reticle';
 import { Scoreboard } from '@/vulcan/Scoreboard';
+import { newsOf } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
 import { Stage } from '@/vulcan/scene/stage';
 import { Verdict } from '@/vulcan/Verdict';
@@ -29,6 +33,8 @@ import styles from '@/vulcan/Vulcan.module.css';
 interface GameProps {
   challenge: Challenge;
   seed: number;
+  /** Whether this is the first try, which starts with what is new about it. */
+  isFresh: boolean;
   onAgain: () => void;
   onPlay: (challenge: Challenge) => void;
   onLeave: () => void;
@@ -107,18 +113,26 @@ const KEY_SPEED = { aim: 4, yaw: 75, height: 6 };
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.closest('button, a, input, select, [role="listbox"]');
 
-function Arena({ challenge, bout, onAgain, onPlay, onLeave }: GameProps & { bout: Bout }) {
+function Arena(props: GameProps & { bout: Bout }) {
+  const { challenge, bout, isFresh, onAgain, onPlay, onLeave } = props;
   const t = useTranslations('vulcan');
   const { theme } = usePreferences();
   const calm = useMedia('(prefers-reduced-motion: reduce)');
   const state = useSyncExternalStore(bout.subscribe, bout.snapshot, bout.snapshot);
-  const { phase, match } = state;
+  const { phase, match, weapon } = state;
   const [helping, setHelping] = useState(false);
   const [failure, setFailure] = useState<'noPicture' | 'stopped' | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(challenge.mode === 'lesson' ? 'turn' : null);
 
+  const [spares] = useState(nth(match.left, 0).length);
+  const [unmet] = useState(() => strangers(challenge, nth(match.left, 0)));
+  const [news] = useState(() => (challenge.mode === 'campaign' ? newsOf(challenge.level) : []));
+  const [greeting, setGreeting] = useState(isFresh && unmet.length + news.length > 0);
+  // The rules would lie under it.
+  const gift = useLinger(greeting && !helping);
+
   const canvas = useRef<HTMLCanvasElement>(null);
-  const mark = useRef<HTMLDivElement>(null);
+  const marks = useRef<HTMLDivElement>(null);
   const gauge = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const held = useRef(new Set<string>());
@@ -156,7 +170,13 @@ function Arena({ challenge, bout, onAgain, onPlay, onLeave }: GameProps & { bout
     }
   });
 
+  const dismiss = () => {
+    if (greeting) meet(unmet);
+    setGreeting(false);
+  };
+
   const press = () => {
+    dismiss();
     if (phase === 'heating' || phase === 'pulling') {
       pressed.current = 0;
       bout.release();
@@ -235,11 +255,13 @@ function Arena({ challenge, bout, onAgain, onPlay, onLeave }: GameProps & { bout
         onFail('stopped');
         return;
       }
-      const { x, y } = made.locate(bout.aim);
-      mark.current?.style.setProperty(
-        'translate',
-        `${x * element.clientWidth}px ${y * element.clientHeight}px`,
-      );
+      bout.marks().forEach((at, index) => {
+        const { x, y } = made.locate(at);
+        const mark = marks.current?.children[index];
+        if (mark instanceof HTMLElement) {
+          mark.style.translate = `${x * element.clientWidth}px ${y * element.clientHeight}px`;
+        }
+      });
       gauge.current?.style.setProperty('--heat', String(bout.heat));
       gauge.current?.setAttribute('aria-valuenow', String(Math.round(bout.heat * 100)));
       next = requestAnimationFrame(draw);
@@ -287,6 +309,7 @@ function Arena({ challenge, bout, onAgain, onPlay, onLeave }: GameProps & { bout
   }
 
   const onDown = (event: PointerEvent<HTMLCanvasElement>) => {
+    dismiss();
     event.currentTarget.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size > 1) dragging.current = null;
@@ -349,27 +372,20 @@ function Arena({ challenge, bout, onAgain, onPlay, onLeave }: GameProps & { bout
         onContextMenu={(event) => event.preventDefault()}
       />
       <div
-        ref={mark}
-        className={styles.mark}
-        data-shown={isOwn || (bot && phase === 'heating')}
+        ref={marks}
+        className={styles.marks}
+        data-shown={(isOwn && !greeting) || (bot && phase === 'heating')}
         aria-hidden="true"
       >
-        <svg viewBox="-24 -24 48 48" width="48" height="48">
-          {['back', 'front'].map((layer) => (
-            <path
-              key={layer}
-              data-layer={layer}
-              d="M0-13a13 13 0 1 0 .01 0ZM0-21V-8M0 8V21M-21 0H-8M8 0H21M0 0h.01"
-            />
-          ))}
-        </svg>
+        {Array.from({ length: weapon === 'arrows' ? 3 : 1 }, (_, index) => (
+          <div key={index} data-beside={index > 0}>
+            <Reticle key={weapon} weapon={weapon} />
+          </div>
+        ))}
       </div>
 
       <Scoreboard state={state} />
-      <div className={styles.corner}>
-        <IconButton variant="quiet" label={t('again')} icon={<RestartIcon />} onClick={onAgain} />
-        <IconButton variant="quiet" label={t('leave')} icon={<BackIcon />} onClick={onLeave} />
-      </div>
+      <Exits challenge={challenge} onAgain={onAgain} onPlay={onPlay} onLeave={onLeave} />
 
       {lesson && phase !== 'over' && (
         <p key={lesson} className={styles.step} role="status" data-motion="shown">
@@ -390,14 +406,17 @@ function Arena({ challenge, bout, onAgain, onPlay, onLeave }: GameProps & { bout
         name={name}
         gauge={gauge}
         lastHeat={bout.lastHeat[match.turn] ?? null}
-        onChoose={(weapon) => bout.choose(weapon)}
+        onChoose={(each) => bout.choose(each)}
         onPress={press}
         onLift={lift}
       />
+      {gift.present && (
+        <Gift weapons={unmet} spares={spares} news={news} motion={gift.motion} onTake={dismiss} />
+      )}
       <Drawer
         side="right"
         title={t('help')}
-        icon={<QuestionIcon />}
+        icon={<QuestionIcon size={30} colored />}
         open={helping}
         onToggle={() => setHelping(!helping)}
       >

@@ -1,6 +1,6 @@
+import type { BufferGeometry } from 'three';
 import {
   BoxGeometry,
-  BufferGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -15,26 +15,40 @@ import {
   Path,
   PlaneGeometry,
   Shape,
-  SphereGeometry,
-  TorusGeometry,
   Vector2,
   type Material,
   type Object3D,
+  type Texture,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { wedgeCorners } from '@/vulcan/engine/arena';
-import type { Block, Vec } from '@/vulcan/engine/blocks';
+import type { Block, Kind, Shape as BlockShape, Vec } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
-import type { Weapon } from '@/vulcan/engine/weapons';
+import { profileOf } from '@/vulcan/engine/shapes';
+import { split } from '@/vulcan/scene/cracks';
 import * as textures from '@/vulcan/scene/textures';
 
 /** The colors of the two sides of a duel. Their banners also have one bar and two. */
 const SIDE_COLORS = ['#d8452a', '#2f86c4'] as const;
 
-const BRONZE = '#b07a3a';
+export const BRONZE = '#b07a3a';
 const LOOKS = 4;
 
-const lathe = (points: readonly (readonly [number, number])[], around = 28) =>
+type Worked = Exclude<Kind, 'fire' | 'gold' | 'laurel' | 'gorgon' | 'mist' | 'eagle' | 'hearth'>;
+/** What blocks cut to a shape are made of. `scale` is how many meters a picture covers. */
+const WORKED: Record<
+  Worked,
+  { map: () => Texture; tone: string; metalness?: number; roughness: number; scale: number }
+> = {
+  timber: { map: textures.timber, tone: '#fff2df', roughness: 0.85, scale: 2 },
+  marble: { map: textures.marble, tone: '#ffffff', roughness: 0.55, scale: 3 },
+  iron: { map: textures.metal, tone: '#c3cad8', metalness: 0.7, roughness: 0.45, scale: 2 },
+  concrete: { map: textures.concrete, tone: '#e6e2da', roughness: 0.95, scale: 2.4 },
+  bronze: { map: textures.metal, tone: '#f0a24a', metalness: 0.75, roughness: 0.3, scale: 2 },
+  keystone: { map: textures.marble, tone: '#a8475c', roughness: 0.4, scale: 3 },
+  adamant: { map: textures.metal, tone: '#4c4a63', roughness: 0.6, scale: 2 },
+};
+
+export const lathe = (points: readonly (readonly [number, number])[], around = 28) =>
   new LatheGeometry(
     points.map(([x, y]) => new Vector2(x, y)),
     around,
@@ -83,23 +97,46 @@ function faced<T extends BufferGeometry>(shape: T, size: Vec): T {
   return shape;
 }
 
-function wedge(size: Vec): BufferGeometry {
-  const corners = wedgeCorners(size);
-  const order = [0, 2, 1, 3, 4, 5, 0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4, 0, 3, 5, 0, 5, 2];
-  const shape = new BufferGeometry();
-  shape.setAttribute(
-    'position',
-    new Float32BufferAttribute(
-      order.flatMap((corner) => [...corners.slice(corner * 3, corner * 3 + 3)]),
-      3,
-    ),
-  );
-  shape.computeVertexNormals();
-  return shape;
+/** Something that looks the same all the way through, with the curve of the arch under a haunch. */
+function prism(shape: BlockShape, size: Vec): BufferGeometry {
+  const [w, , d] = size;
+  const profile = profileOf(shape, size) ?? [];
+  const outline = new Shape();
+  profile.forEach(([x, y], i) => {
+    if (!i) outline.moveTo(x, y);
+    else if (shape === 'haunch' && i === 2) {
+      const [footX, footY] = nth(profile, 1);
+      outline.quadraticCurveTo(footX + w * 0.08, footY + (y - footY) * 0.78, x, y);
+    } else outline.lineTo(x, y);
+  });
+  const made = new ExtrudeGeometry(outline, {
+    depth: d,
+    bevelEnabled: false,
+    curveSegments: 8,
+  }).translate(0, 0, -d / 2);
+  return made;
+}
+
+/** Half a ball with rings cut into it, one over another. */
+function dome([w, h]: Vec): BufferGeometry {
+  const points: [number, number][] = [[0, -h / 2]];
+  const steps = 6;
+  for (let i = 0; i < steps; i++) {
+    const [low, high] = [i, i + 1].map((each) => (each / steps) * (Math.PI / 2)) as [
+      number,
+      number,
+    ];
+    points.push([(Math.cos(low) * w) / 2, Math.sin(low) * h - h / 2]);
+    points.push([(Math.cos(low) * w) / 2 - 0.04, Math.sin(high) * h - h / 2 - 0.05]);
+  }
+  points.push([0, h / 2]);
+  const flat = lathe(points, 32).toNonIndexed();
+  flat.computeVertexNormals();
+  return flat;
 }
 
 /** A drum with its edges taken off, and with flutes if it is part of a column. */
-function drum([w, h, d]: Vec, fluted: boolean): BufferGeometry {
+export function drum([w, h, d]: Vec, fluted: boolean): BufferGeometry {
   const [radius, half, edge] = [Math.min(w, d) / 2, h / 2, 0.05];
   const shape = lathe(
     [
@@ -147,13 +184,13 @@ const EAGLE = (() => {
   return shape;
 })();
 
-const mesh = (shape: BufferGeometry, material: Material, [x, y, z]: Vec = [0, 0, 0]) => {
+export const mesh = (shape: BufferGeometry, material: Material, [x, y, z]: Vec = [0, 0, 0]) => {
   const made = new Mesh(shape, material);
   made.position.set(x, y, z);
   return made;
 };
 
-const shaded = (made: Object3D, received = true) => {
+export const shaded = <T extends Object3D>(made: T, received = true): T => {
   made.traverse((each) => {
     if (!(each instanceof Mesh)) return;
     each.castShadow = true;
@@ -193,6 +230,12 @@ export class Workshop {
     return made;
   }
 
+  /** For a material that changes, which nothing else may share. */
+  unique<T extends Material>(made: T): T {
+    this.materials.set(`own${this.materials.size}`, made);
+    return made;
+  }
+
   metal(color: string): MeshStandardMaterial {
     return this.material(`metal${color}`, () => {
       const map = this.material(
@@ -203,7 +246,7 @@ export class Workshop {
     });
   }
 
-  private flame(size: number): Mesh {
+  flame(size: number): Mesh {
     const made = mesh(
       this.shape('flame', () =>
         lathe(
@@ -225,33 +268,17 @@ export class Workshop {
   }
 
   /** One of four shades, so that no wall is all one color. */
-  private stuff(kind: 'timber' | 'marble' | 'iron' | 'adamant', id: number): MeshStandardMaterial {
+  stuff(kind: Worked, id: number): MeshStandardMaterial {
     const look = (id * 7) % LOOKS;
+    const { map: make, tone, metalness = 0, roughness } = WORKED[kind];
     return this.material(`${kind}${look}`, () => {
-      const map = this.material(`${kind}Map`, () => {
-        const make =
-          kind === 'timber'
-            ? textures.timber
-            : kind === 'marble'
-              ? textures.marble
-              : textures.metal;
-        return new MeshStandardMaterial({ map: make() });
-      }).map;
-      const tone = { timber: '#fff2df', marble: '#ffffff', iron: '#c3cad8', adamant: '#4c4a63' }[
-        kind
-      ];
-      return new MeshStandardMaterial({
-        map,
-        color: new Color(tone).multiplyScalar(0.84 + look * 0.055),
-        metalness: kind === 'iron' ? 0.7 : 0,
-        roughness: { timber: 0.85, marble: 0.55, iron: 0.45, adamant: 0.6 }[kind],
-      });
+      const map = this.material(`map${kind}`, () => new MeshStandardMaterial({ map: make() })).map;
+      const color = new Color(tone).multiplyScalar(0.84 + look * 0.055);
+      return new MeshStandardMaterial({ map, color, metalness, roughness });
     });
   }
 
-  private worked(block: Block, id: number): Mesh {
-    const { shape, size } = block;
-    const kind = block.kind as 'timber' | 'marble' | 'iron' | 'adamant';
+  private worked({ shape, size, kind }: Block & { kind: Worked }, id: number): Mesh {
     const look = id % 3;
     const geometry = this.shape(
       `${shape}${size.map((each) => each.toFixed(2)).join()}${kind}${look}`,
@@ -259,16 +286,87 @@ export class Workshop {
         const raw =
           shape === 'drum'
             ? drum(size, kind === 'marble' || kind === 'adamant')
-            : shape === 'wedge'
-              ? wedge(size)
-              : new RoundedBoxGeometry(...size, 2, Math.min(0.06, Math.min(...size) * 0.15));
-        return mapped(raw, size, kind === 'marble' ? 3 : 2, look * 0.37);
+            : shape === 'dome'
+              ? dome(size)
+              : shape === 'box'
+                ? new RoundedBoxGeometry(...size, 2, Math.min(0.06, Math.min(...size) * 0.15))
+                : prism(shape, size);
+        return mapped(raw, size, WORKED[kind].scale, look * 0.37);
       },
     );
     return mesh(geometry, this.stuff(kind, id));
   }
 
-  private engraved(kind: 'gold' | 'gorgon', size: Vec, worth: number): Mesh {
+  /** Splits a block open from where it was struck, or from its middle if nothing struck it. */
+  crack(object: Object3D, { size }: Block, id: number, struck: Vec = [0, 0, 0]): void {
+    if (!(object instanceof Mesh)) return;
+    object.material = this.unique(split(this.stuff('concrete', id).clone(), struck, size, id % 97));
+  }
+
+  freeze(object: Object3D, { size, shape }: Block): void {
+    const ice = this.material(
+      'ice',
+      () =>
+        new MeshStandardMaterial({
+          color: '#bfe6ff',
+          transparent: true,
+          opacity: 0.62,
+          roughness: 0.12,
+          metalness: 0.1,
+          emissive: '#4a9fd6',
+          emissiveIntensity: 0.35,
+          flatShading: true,
+        }),
+    );
+    const [w, h, d] = size.map((each) => each + 0.09) as [number, number, number];
+    const shell =
+      object instanceof Mesh
+        ? mesh(object.geometry as BufferGeometry, ice)
+        : mesh(
+            this.shape(`ice${size.join()}`, () => new BoxGeometry(w, h, d)),
+            ice,
+          );
+    if (object instanceof Mesh) shell.scale.set(w / size[0], h / size[1], d / size[2]);
+    object.add(shell);
+    // Icicles along the lower edge, which is where they would be.
+    if (shape !== 'box' || w < 0.6) return;
+    for (let i = 0; i < 4; i++) {
+      const drop = mesh(
+        this.shape('icicle', () => new ConeGeometry(0.06, 0.36, 5).rotateX(Math.PI)),
+        ice,
+        [(i / 3 - 0.5) * w * 0.8, -h / 2 - 0.1, (i % 2 ? 1 : -1) * d * 0.46],
+      );
+      drop.scale.y = 0.6 + ((i * 7) % 5) * 0.2;
+      object.add(drop);
+    }
+  }
+
+  /** Sets a block alight, with flames along the top of it. */
+  burn(object: Object3D, [w, h, d]: Vec): void {
+    if (object instanceof Mesh) {
+      object.material = this.material('char', () => {
+        const map = textures.char();
+        return new MeshStandardMaterial({
+          map,
+          roughness: 1,
+          emissive: '#ffffff',
+          emissiveMap: map,
+          emissiveIntensity: 0.6,
+        });
+      });
+    }
+    for (const [x, z] of [
+      [-0.3, 0.2],
+      [0.05, -0.25],
+      [0.32, 0.12],
+    ] as const) {
+      const flame = this.flame(0.55 + Math.abs(x) * 0.6);
+      flame.position.set(x * w, h * 0.35, z * d);
+      object.add(flame);
+    }
+  }
+
+  private engraved(kind: 'gold' | 'gorgon' | 'laurel', size: Vec, worth: number): Mesh {
     return mesh(
       this.shape(`${kind}${size.join()}`, () =>
         faced(new RoundedBoxGeometry(...size, 2, 0.07), size),
@@ -282,7 +380,7 @@ export class Workshop {
               emissive: '#6b3f00',
               emissiveIntensity: 0.35,
             })
-          : new MeshStandardMaterial({ map: textures.gorgon(), roughness: 0.7 }),
+          : new MeshStandardMaterial({ map: textures[kind](), roughness: 0.6 }),
       ),
     );
   }
@@ -403,7 +501,7 @@ export class Workshop {
     return made;
   }
 
-  private brazier([w, h]: Vec): Object3D {
+  brazier([w, h]: Vec): Object3D {
     const made = new Group();
     const bowl = mesh(
       this.shape('bowl', () =>
@@ -435,6 +533,7 @@ export class Workshop {
     switch (kind) {
       case 'gold':
       case 'gorgon':
+      case 'laurel':
         return shaded(this.engraved(kind, size, worth));
       case 'fire':
         return shaded(this.pot(size));
@@ -462,199 +561,8 @@ export class Workshop {
         return cloud;
       }
       default:
-        return shaded(this.worked(block, id));
+        return shaded(this.worked({ ...block, kind }, id));
     }
-  }
-
-  /** Its head is the part that is hot, which has a material of its own. */
-  hammer(): { model: Object3D; head: MeshStandardMaterial } {
-    const model = new Group();
-    const map = this.metal('#9a9ca3').map;
-    const head = this.material(
-      `head${this.materials.size}`,
-      () => new MeshStandardMaterial({ color: '#8d9099', map, metalness: 0.6, roughness: 0.45 }),
-    );
-    model.add(
-      mesh(
-        this.shape('head', () => new RoundedBoxGeometry(0.72, 0.72, 0.62, 3, 0.09)),
-        head,
-      ),
-      mesh(
-        this.shape('face', () => new RoundedBoxGeometry(0.84, 0.84, 0.26, 3, 0.07)),
-        head,
-        [0, 0, 0.42],
-      ),
-      mesh(
-        this.shape('face', () => new RoundedBoxGeometry(0.84, 0.84, 0.26, 3, 0.07)),
-        head,
-        [0, 0, -0.42],
-      ),
-      mesh(
-        this.shape('haft', () => new CylinderGeometry(0.1, 0.12, 1.5, 12)),
-        this.stuff('timber', 0),
-        [0, -1, 0],
-      ),
-      mesh(
-        this.shape('knob', () => new SphereGeometry(0.16, 14, 10)),
-        this.metal(BRONZE),
-        [0, -1.78, 0],
-      ),
-      mesh(
-        this.shape('collar', () => new CylinderGeometry(0.17, 0.17, 0.14, 14)),
-        this.metal(BRONZE),
-        [0, -0.42, 0],
-      ),
-    );
-    return { model: shaded(model), head };
-  }
-
-  moon(radius: number): Object3D {
-    const ball = mesh(
-      this.shape('ball', () => new SphereGeometry(1, 40, 28)),
-      this.material(
-        'moon',
-        () =>
-          new MeshStandardMaterial({
-            map: textures.marble(),
-            color: '#dfe6ff',
-            emissive: '#8fa4e6',
-            emissiveIntensity: 0.55,
-          }),
-      ),
-    );
-    ball.scale.setScalar(radius);
-    return ball;
-  }
-
-  arrow(): Object3D {
-    const made = new Group();
-    const light = this.material('sun', () => new MeshBasicMaterial({ color: '#ffe27a' }));
-    const shaft = mesh(
-      this.shape('shaft', () => new CylinderGeometry(0.05, 0.05, 1.5, 8).rotateX(Math.PI / 2)),
-      light,
-      [0, 0, -0.5],
-    );
-    const tip = mesh(
-      this.shape('tip', () => new ConeGeometry(0.17, 0.5, 8).rotateX(Math.PI / 2)),
-      light,
-      [0, 0, 0.35],
-    );
-    made.add(shaft, tip);
-    return made;
-  }
-
-  /** What lies on the anvil for each power, before it is thrown. */
-  token(weapon: Exclude<Weapon, 'hammer'>): Object3D {
-    if (weapon === 'moon') return this.moon(0.6);
-    const made = new Group();
-    if (weapon === 'arrows') {
-      for (const turn of [-0.35, 0, 0.35]) {
-        const arrow = this.arrow();
-        arrow.rotation.y = turn;
-        arrow.scale.setScalar(0.8);
-        made.add(arrow);
-      }
-    } else if (weapon === 'bolt') {
-      const shape = new Shape();
-      [
-        [0.15, 1],
-        [-0.42, 0],
-        [-0.05, 0],
-        [-0.2, -1],
-        [0.45, 0.22],
-        [0.05, 0.22],
-        [0.42, 1],
-      ].forEach(([x = 0, y = 0], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
-      made.add(
-        mesh(
-          this.shape(
-            'bolt',
-            () =>
-              new ExtrudeGeometry(shape, { depth: 0.14, bevelSize: 0.03, bevelThickness: 0.03 }),
-          ),
-          this.material('sun', () => new MeshBasicMaterial({ color: '#ffe27a' })),
-          [0, 0.75, 0],
-        ),
-      );
-    } else {
-      const metal = this.metal('#6fb4d6');
-      made.add(
-        mesh(
-          this.shape('staff', () => new CylinderGeometry(0.07, 0.07, 1.9, 10)),
-          metal,
-          [0, 0.6, 0],
-        ),
-      );
-      made.add(
-        mesh(
-          this.shape('cross', () => new BoxGeometry(0.95, 0.12, 0.12)),
-          metal,
-          [0, 1.3, 0],
-        ),
-      );
-      for (const x of [-0.42, 0, 0.42]) {
-        made.add(
-          mesh(
-            this.shape('prong', () => new ConeGeometry(0.11, 0.65, 8)),
-            metal,
-            [x, x ? 1.62 : 1.78, 0],
-          ),
-        );
-      }
-    }
-    return shaded(made, false);
-  }
-
-  /** The anvil, with its top at nothing, and the column under it that grows with the view. */
-  anvil(): { model: Object3D; column: Object3D } {
-    const iron = this.material(
-      'anvil',
-      () =>
-        new MeshStandardMaterial({
-          color: '#4d5160',
-          map: this.metal('#9a9ca3').map,
-          metalness: 0.7,
-          roughness: 0.4,
-        }),
-    );
-    const model = new Group();
-    model.add(
-      mesh(
-        this.shape('face2', () => new RoundedBoxGeometry(2.1, 0.42, 1, 2, 0.05)),
-        iron,
-        [0, -0.21, 0],
-      ),
-      mesh(
-        this.shape('waist', () => new CylinderGeometry(0.36, 0.52, 0.5, 4).rotateY(Math.PI / 4)),
-        iron,
-        [0, -0.62, 0],
-      ),
-      mesh(
-        this.shape('base', () => new RoundedBoxGeometry(1.5, 0.26, 1.1, 2, 0.05)),
-        iron,
-        [0, -0.95, 0],
-      ),
-      mesh(
-        this.shape('horn', () => new ConeGeometry(0.22, 1.1, 18).rotateZ(-Math.PI / 2)),
-        iron,
-        [1.5, -0.2, 0],
-      ),
-      mesh(
-        this.shape('capital', () => new RoundedBoxGeometry(2.4, 0.3, 2.4, 2, 0.06)),
-        this.stuff('marble', 3),
-        [0, -1.23, 0],
-      ),
-      mesh(
-        this.shape('ring', () => new TorusGeometry(0.98, 0.12, 10, 32).rotateX(Math.PI / 2)),
-        this.metal(BRONZE),
-        [0, -1.45, 0],
-      ),
-    );
-    const column = mesh(
-      this.shape('column', () => drum([1.8, 1, 1.8], true).translate(0, -0.5, 0)),
-      this.stuff('marble', 2),
-    );
-    return { model: shaded(model), column: shaded(column) };
   }
 
   /** One bay of the arcade that surrounds the arena. */

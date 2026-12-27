@@ -1,5 +1,6 @@
 import { block, type Block, type Kind, type Vec } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
+import { HAUNCH, KEY_FOOT } from '@/vulcan/engine/shapes';
 
 /** Where most structures stand, high enough for what is knocked off to fall. */
 export const DECK = 2.4;
@@ -9,7 +10,10 @@ export const quarter = (blocks: Block[]): Block[] =>
   blocks.map((each) => ({
     ...each,
     at: [each.at[2], each.at[1], -each.at[0]],
-    size: [each.size[2], each.size[1], each.size[0]],
+    // A box looks the same either way, and stays straight.
+    ...(each.shape === 'box'
+      ? { size: [each.size[2], each.size[1], each.size[0]] }
+      : { turn: each.turn + 90 }),
   }));
 
 export const moved = (blocks: Block[], [x, y, z]: Vec): Block[] =>
@@ -102,4 +106,18 @@ export function gable(at: Vec, length: number, depth: number, height: number, ki
     ...block(kind, [at[0], at[1] + height / 2, at[2]], [depth, height, length], { shape: 'wedge' }),
     turn: 90,
   };
+}
+
+/** Two halves of an arch over a gap, with a keystone between them. `at` is the foot of its middle. */
+export function arch(at: Vec, span: number, height: number, depth: number, kind: Kind): Block[] {
+  const [x, y, z] = at;
+  const half = span / 2.36;
+  const key = (half * (HAUNCH.slope * 2)) / (1 - KEY_FOOT);
+  const tall = height * HAUNCH.seat;
+  const size: Vec = [half, height, depth];
+  return [
+    block(kind, [x - (span - half) / 2, y + height / 2, z], size, { shape: 'haunch' }),
+    block(kind, [x + (span - half) / 2, y + height / 2, z], size, { shape: 'haunch', turn: 180 }),
+    block('keystone', [x, y + height - tall / 2, z], [key, tall, depth], { shape: 'key' }),
+  ];
 }

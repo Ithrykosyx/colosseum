@@ -13,6 +13,7 @@ import {
 } from '@/vulcan/engine/build';
 import { nth } from '@/vulcan/engine/lists';
 import type { Medals } from '@/vulcan/engine/match';
+import { ROME } from '@/vulcan/engine/rome';
 import type { Power } from '@/vulcan/engine/weapons';
 
 export interface Level {
@@ -22,20 +23,44 @@ export interface Level {
   powers?: readonly Power[];
 }
 
-export const LEVEL_IDS = [
-  'kindling',
-  'colonnade',
-  'greekFire',
-  'steps',
-  'shelf',
-  'twins',
-  'mist',
-  'vault',
-  'vesta',
-  'aqueduct',
-  'moonrise',
-  'colossus',
+/** Greece, and then Rome. */
+export const CHAPTERS = [
+  [
+    'kindling',
+    'colonnade',
+    'greekFire',
+    'steps',
+    'shelf',
+    'twins',
+    'mist',
+    'vault',
+    'vesta',
+    'aqueduct',
+    'underworld',
+    'moonrise',
+    'horse',
+    'cerberus',
+    'colossus',
+  ],
+  [
+    'insula',
+    'archway',
+    'testudo',
+    'ranks',
+    'triumph',
+    'mint',
+    'baths',
+    'granary',
+    'lighthouse',
+    'bridge',
+    'market',
+    'column',
+    'pantheon',
+    'circus',
+    'amphitheater',
+  ],
 ] as const;
+export const LEVEL_IDS = [...CHAPTERS[0], ...CHAPTERS[1]] as const;
 export type LevelId = (typeof LEVEL_IDS)[number];
 
 const D = DECK;
@@ -68,8 +93,8 @@ function pyramid(): Block[] {
   });
   blocks.push(set('gold', [0, D + 2.7, 0], 1.1, 3));
   for (const [x, z] of [
-    [-2.1, 2.1],
-    [2.1, -2.1],
+    [-2.15, 2.15],
+    [2.15, -2.15],
   ] as const) {
     blocks.push(set('gold', [x, D + 0.9, z], 0.65));
   }
@@ -175,6 +200,72 @@ function moonrise(): Block[] {
   return blocks;
 }
 
+/** Gold behind bars, right under the mark for whoever can open the ground. */
+function underworld(): Block[] {
+  const blocks = deck(0, 0, 7, 7);
+  for (let i = 0; i < 8; i++) {
+    const angle = ((i + 0.5) * Math.PI) / 4;
+    blocks.push(pillar([Math.cos(angle) * 2.5, D, Math.sin(angle) * 2.5], 2.6, 'iron', 0.55));
+  }
+  for (const x of [-1.8, 0, 1.8]) {
+    blocks.push(block('marble', [x, D + 2.85, 0], [1.8, 0.5, 5.6]));
+  }
+  blocks.push(set('marble', [0, D, 0], [1.4, 0.7, 1.4]));
+  blocks.push(set('gold', [0, D + 0.7, 0], 1.1, 5));
+  for (const [x, z] of [
+    [-1.3, 0],
+    [1.3, 0],
+    [0, -1.3],
+    [0, 1.3],
+  ] as const) {
+    blocks.push(set('gold', [x, D, z], 0.6));
+  }
+  for (const x of [-1.8, 1.8]) blocks.push(set('gorgon', [x, D + 3.1, 0], 0.8));
+  return blocks;
+}
+
+/** The horse that was left before Troy, with gold in its belly instead of Greeks. */
+function horse(): Block[] {
+  const blocks = deck(0, 0, 8, 4);
+  for (const x of [-2, 1.6]) {
+    for (const z of [-0.8, 0.8]) blocks.push(set('timber', [x, D, z], [0.7, 2.2, 0.7]));
+  }
+  blocks.push(set('timber', [-0.2, D + 2.2, 0], [5, 0.4, 2.6]));
+  for (const z of [-1.1, 1.1]) blocks.push(set('timber', [-0.2, D + 2.6, z], [5, 1.4, 0.4]));
+  for (const x of [-2.5, 2.1]) blocks.push(set('timber', [x, D + 2.6, 0], [0.4, 1.4, 1.8]));
+  for (const x of [-1.6, -0.2, 1.2]) blocks.push(set('gold', [x, D + 2.6, 0], 0.8));
+  blocks.push(set('timber', [-0.2, D + 4, 0], [5.2, 0.4, 2.7]));
+  // The neck, the head and the mane.
+  blocks.push(set('timber', [1.7, D + 4.4, 0], [1.2, 1, 1.2]));
+  blocks.push(set('timber', [1.8, D + 5.4, 0], [1.1, 0.9, 1.1]));
+  blocks.push(set('timber', [2.2, D + 6.3, 0], [2.2, 0.8, 1]));
+  blocks.push(set('gold', [1.9, D + 7.1, 0], 0.8, 2));
+  blocks.push(set('marble', [-2.2, D + 4.4, 0], [0.7, 1.2, 0.7]));
+  blocks.push(set('gold', [-0.6, D + 4.4, 0], 0.8));
+  return blocks;
+}
+
+/** Three necks on one body, and two gorgons to keep it company. */
+function cerberus(): Block[] {
+  const blocks = deck(0, 0, 9, 5);
+  for (const x of [-2.6, 0, 2.6]) {
+    for (const z of [-1, 1]) blocks.push(set('marble', [x, D, z], [1.4, 1.2, 1.2]));
+  }
+  for (const x of [-1.95, 1.95]) blocks.push(set('iron', [x, D + 1.2, 0], [3.9, 0.5, 3.4]));
+  for (const x of [-2.6, 0, 2.6]) {
+    const layers = x ? 4 : 6;
+    const top = D + 1.7 + layers * 0.6;
+    blocks.push(
+      ...crib([x, D + 1.7, 0], layers, (layer) => (layer % 2 ? 'marble' : 'timber')),
+      set('marble', [x, top, 0], [1.5, 1, 1.7]),
+      set('gold', [x, top + 1, 0], 0.9, x ? 2 : 3),
+    );
+  }
+  for (const x of [-1.3, 1.3]) blocks.push(set('fire', [x, D, 0], 0.8));
+  for (const x of [-3.9, 3.9]) blocks.push(set('gorgon', [x, D, 0], 0.8));
+  return blocks;
+}
+
 /** A giant, standing with his hands out, with gold in each and a crown of it. */
 function colossus(): Block[] {
   const blocks = deck(0, 0, 7, 4);
@@ -244,12 +335,26 @@ export const LEVELS: readonly Level[] = [
   { id: 'shelf', medals: [3, 6, 9], blocks: shelves },
   { id: 'twins', medals: [1, 2, 4], blocks: twins },
   { id: 'mist', medals: [1, 2, 4], blocks: gate },
-  { id: 'vault', medals: [3, 5, 8], blocks: vault, powers: ['bolt'] },
+  { id: 'vault', medals: [2, 4, 7], blocks: vault, powers: ['bolt'] },
   { id: 'vesta', medals: [3, 5, 7], blocks: vesta, powers: ['arrows'] },
   { id: 'aqueduct', medals: [2, 4, 7], blocks: aqueduct, powers: ['quake'] },
-  { id: 'moonrise', medals: [4, 6, 9], blocks: moonrise, powers: ['moon'] },
+  { id: 'underworld', medals: [1, 3, 5], blocks: underworld, powers: ['abyss'] },
+  { id: 'moonrise', medals: [2, 4, 7], blocks: moonrise, powers: ['moon'] },
+  { id: 'horse', medals: [1, 3, 5], blocks: horse, powers: ['arrows'] },
+  { id: 'cerberus', medals: [1, 3, 5], blocks: cerberus, powers: ['quake', 'abyss'] },
   { id: 'colossus', medals: [3, 5, 8], blocks: colossus, powers: ['bolt', 'moon'] },
+  ...ROME,
 ];
+
+/** What a level has that none before it had, which is what its player has to be told about. */
+export function newsOf(level: number): Kind[] {
+  const known = new Set<Kind>(['timber', 'gold', 'adamant']);
+  for (const each of LEVELS.slice(0, level)) for (const { kind } of each.blocks()) known.add(kind);
+  const kinds = nth(LEVELS, level)
+    .blocks()
+    .map(({ kind }) => kind);
+  return [...new Set(kinds)].filter((kind) => !known.has(kind));
+}
 
 /** Gold in every bay of a long hall, some of it hard to get at. */
 export const treasury = (): Block[] => [

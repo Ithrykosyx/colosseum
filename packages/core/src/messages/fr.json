@@ -1195,13 +1195,21 @@
       "chaos": "Chaos"
     },
     "modeHints": {
-      "campaign": "Douze tours que les dieux ont ordonné d’abattre. Moins vous lancez, plus belle est la médaille.",
+      "campaign": "Trente tours, en Grèce et à Rome, que les dieux ont ordonné d’abattre. Moins vous lancez, plus belle est la médaille.",
       "duel": "Deux châteaux identiques. Faites tomber les cinq aigles de l’autre camp en premier.",
       "games": "Trois épreuves pour un à quatre joueurs, qui se passent le marteau.",
       "chaos": "Une tour que personne n’a encore vue. Il n’y en a pas deux pareilles, et toutes tiennent debout jusqu’à votre arrivée."
     },
     "lesson": "L’apprenti",
     "lessonHint": "Apprenez à viser, chauffer et lancer",
+    "chapter": "Chapitre {number}",
+    "chapters": {
+      "greece": "La Grèce",
+      "rome": "Rome"
+    },
+    "medalCount": "{count}/{all} {medal}",
+    "lent": "Prêté par les dieux : {names}",
+    "lentSecret": "{count, plural, one {Un dieu prête quelque chose, encore secret} other {Les dieux prêtent # choses, encore secrètes}}",
     "levels": {
       "kindling": "Petit bois",
       "colonnade": "La colonnade",
@@ -1213,8 +1221,26 @@
       "vault": "La chambre forte",
       "vesta": "La table de Vesta",
       "aqueduct": "L’aqueduc",
+      "underworld": "Les enfers",
       "moonrise": "Lever de lune",
-      "colossus": "Le colosse"
+      "horse": "Le cheval de bois",
+      "cerberus": "Cerbère",
+      "colossus": "Le colosse",
+      "insula": "L’insula",
+      "archway": "L’arche",
+      "testudo": "La tortue",
+      "ranks": "Les rangs",
+      "triumph": "Le triomphe",
+      "mint": "L’atelier monétaire",
+      "baths": "Les thermes",
+      "granary": "Le grenier",
+      "lighthouse": "Le phare",
+      "bridge": "Le pont gelé",
+      "market": "Le marché",
+      "column": "La colonne",
+      "pantheon": "Le Panthéon",
+      "circus": "Le cirque",
+      "amphitheater": "L’amphithéâtre"
     },
     "locked": "Gagnez une médaille au précédent",
     "medals": {
@@ -1240,7 +1266,7 @@
       "timber": "Léger et vite brisé",
       "marble": "Lourd et dur à briser"
     },
-    "powerOf": "Pouvoir de {name}",
+    "powerOf": "Pouvoir pour {name}",
     "game": "Jeu",
     "games": {
       "spoils": "Butin",
@@ -1260,8 +1286,8 @@
     },
     "hardnessHints": {
       "ember": "Une ou deux tours, surtout en bois",
-      "flame": "Plus de marbre, et des gorgones",
-      "inferno": "Du fer, des gorgones et peu de marge"
+      "flame": "Du marbre, du béton et des gorgones",
+      "inferno": "Du fer, du bronze, des gorgones et peu de marge"
     },
     "players": {
       "0": "Brontès",
@@ -1272,23 +1298,76 @@
     "weapons": {
       "hammer": "Marteau",
       "bolt": "Foudre de Zeus",
+      "arrows": "Flèches d’Apollon",
+      "quake": "Trident de Poséidon",
+      "abyss": "Bident d’Hadès",
       "moon": "Lune d’Artémis",
-      "quake": "Séisme de Poséidon",
-      "arrows": "Flèches d’Apollon"
+      "spear": "Lance d’Athéna",
+      "feathers": "Plumes d’Héra",
+      "ember": "Braise d’Hestia",
+      "winter": "Hiver de Déméter"
     },
     "weaponHints": {
-      "hammer": "Autant de fois que vous voulez.",
-      "bolt": "Frappe d’en haut, à travers ce qui se trouve sous la mire. Une fois.",
-      "moon": "Arrive en flottant et pousse tout devant elle. Une fois.",
-      "quake": "Secoue toute la structure. Une fois.",
-      "arrows": "Trois à la fois, rapides et droites. Une fois."
+      "hammer": "Maintenez Chauffer, puis relâchez pour lancer. À blanc, il vole droit et frappe le plus fort. Lancez-le autant de fois que vous voulez.",
+      "bolt": "Frappe d’en haut, perce tout ce qui se trouve sous la mire et éclate en bas.",
+      "arrows": "Deux volées pour un seul lancer, chacune de trois flèches rapides et droites avec leur propre mire.",
+      "quake": "Secoue le sol jusqu’à disloquer toute la structure.",
+      "abyss": "Ouvre les enfers, qui engloutissent les blocs les plus proches de la mire.",
+      "moon": "Descend du ciel, et rien sur son passage ne reste en place.",
+      "spear": "Traverse les blocs l’un après l’autre, en ligne droite.",
+      "feathers": "Jusqu’à cinq d’entre elles contournent les obstacles, chacune vers sa propre cible.",
+      "ember": "Enflamme aussitôt une pièce de bois, et le feu gagne le bois qui la touche. Deux braises pour un seul lancer.",
+      "winter": "Gèle tout autour de la mire, jusqu’à ce qu’un coup le brise comme de la glace."
+    },
+    "volleysLeft": "{count, plural, one {# volée restante} other {# volées restantes}}",
+    "embersLeft": "{count, plural, one {# braise restante} other {# braises restantes}}",
+    "gifts": {
+      "hammer": "Vulcain vous prête son marteau",
+      "bolt": "Zeus vous prête sa foudre",
+      "arrows": "Apollon vous prête son arc",
+      "quake": "Poséidon vous prête son trident",
+      "abyss": "Hadès vous prête son bident",
+      "moon": "Artémis vous prête la lune",
+      "spear": "Athéna vous prête sa lance",
+      "feathers": "Héra vous prête ses plumes",
+      "ember": "Hestia vous prête une braise",
+      "winter": "Déméter vous prête l’hiver"
+    },
+    "gift": {
+      "ready": "Tout est prêt. Servez-vous-en maintenant, ou prenez le marteau et gardez-le pour plus tard.",
+      "both": "Le premier est prêt. Passez de l’un à l’autre et au marteau comme vous voulez.",
+      "take": "Accepter",
+      "takeAll": "Tout accepter",
+      "news": "Nouveau ici",
+      "begin": "Commencer"
     },
     "weapon": "Que lancer",
-    "heat": "Chauffer",
-    "throw": "Lancer",
+    "about": "{weapon} : son effet",
+    "charge": {
+      "hammer": "Chauffer",
+      "bolt": "Charger",
+      "arrows": "Bander",
+      "quake": "Agiter",
+      "abyss": "Invoquer",
+      "moon": "Bander",
+      "spear": "Affermir",
+      "feathers": "Déployer",
+      "winter": "Geler"
+    },
+    "release": {
+      "hammer": "Lancer",
+      "bolt": "Foudroyer",
+      "arrows": "Décocher",
+      "quake": "Secouer",
+      "abyss": "Ouvrir",
+      "moon": "Décocher",
+      "spear": "Projeter",
+      "feathers": "Envoyer",
+      "ember": "Jeter",
+      "winter": "Libérer"
+    },
     "grip": "Tirer",
     "letGo": "Lâcher",
-    "heatLevel": "Chaleur du marteau",
     "goldLeft": "{count, plural, one {Reste # bloc d’or} other {Restent # blocs d’or}}",
     "eaglesLeft": "{name} : {count, plural, =0 {plus aucun aigle} one {reste # aigle} other {restent # aigles}}",
     "scoreOf": "{name} : {count}",
@@ -1299,10 +1378,12 @@
     "turnOf": "Au tour de {name}",
     "thinking": "{name} réfléchit",
     "arena": "L’arène",
-    "arenaHelp": "Faites glisser sur la tour pour viser, et dans l’air pour en faire le tour. Les flèches visent, W A S D tournent la vue, Espace chauffe et lance.",
+    "arenaHelp": "Faites glisser sur la tour pour viser, et dans l’air pour en faire le tour. Les flèches visent, W A S D tournent la vue, Espace charge et lance.",
     "leave": "Quitter",
     "again": "Recommencer",
-    "help": "Blocs et commandes",
+    "restart": "Rejouer",
+    "skip": "Passer",
+    "help": "Règles rapides",
     "loading": "On allume la forge",
     "noPicture": "Votre navigateur ne peut pas dessiner l’arène, faute de WebGL 2.",
     "stopped": "Quelque chose s’est brisé dans l’arène qui n’aurait pas dû. Recommencez pour continuer.",
@@ -1328,11 +1409,24 @@
       "fire": "Ce vase contient du feu grégeois. Touchez-le, et il projette tout ce qui l’entoure."
     },
     "controls": "Commandes",
+    "ruleSteps": {
+      "aim": "Visez",
+      "charge": "Chargez",
+      "throw": "Lancez",
+      "topple": "Renversez"
+    },
+    "controlNames": {
+      "aim": "Viser",
+      "turn": "Tourner autour",
+      "zoom": "Se rapprocher",
+      "throw": "Lancer",
+      "height": "Viser haut"
+    },
     "control": {
       "aim": "Faites glisser sur la tour pour viser, ou utilisez les flèches.",
       "turn": "Faites glisser l’air pour tourner, ou utilisez W, A, S et D.",
       "zoom": "Utilisez la molette ou pincez pour vous rapprocher.",
-      "throw": "Maintenez Chauffer ou Espace, puis relâchez pour lancer. Deux appuis brefs marchent aussi : un pour chauffer, un pour lancer.",
+      "throw": "Maintenez Espace, ou le bouton à côté de la barre, puis relâchez pour lancer. Deux appuis brefs marchent aussi : un pour charger, un pour lancer.",
       "height": "Les blocs du haut basculent facilement. Plus ils sont bas, mieux ils tiennent."
     },
     "blocks": "Blocs",
@@ -1346,7 +1440,11 @@
       "mist": "Brume",
       "eagle": "Aigle",
       "hearth": "Feu sacré",
-      "adamant": "Adamant"
+      "adamant": "Adamant",
+      "concrete": "Béton",
+      "bronze": "Bronze",
+      "keystone": "Clef de voûte",
+      "laurel": "Laurier"
     },
     "blockHints": {
       "timber": "Léger. Un bon coup le brise.",
@@ -1358,8 +1456,13 @@
       "mist": "Disparaît dès qu’on la touche.",
       "eagle": "Ce qu’un château doit garder. Il est perdu s’il tombe.",
       "hearth": "Ne doit pas tomber.",
-      "adamant": "Ce sur quoi tout repose. Rien ne le bouge."
-    }
+      "adamant": "Ce sur quoi tout repose. Rien ne le bouge.",
+      "concrete": "Le premier coup violent ne fait que le fissurer. Le second le brise.",
+      "bronze": "Ne se brise jamais, et renvoie ce qui le frappe.",
+      "keystone": "Tient toute l’arche. Brisez-la, et ses voisines lâchent.",
+      "laurel": "Frappez-le ou faites-le tomber pour récupérer un lancer."
+    },
+    "powersTitle": "Ce que prêtent les dieux"
   },
   "trivia": {
     "you": "Qui joue",

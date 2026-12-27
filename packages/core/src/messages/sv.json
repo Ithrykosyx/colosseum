@@ -1195,13 +1195,21 @@
       "chaos": "Kaos"
     },
     "modeHints": {
-      "campaign": "Tolv torn som gudarna vill ha rivna. Färre kast ger en finare medalj.",
+      "campaign": "Trettio torn i Grekland och Rom som gudarna vill ha rivna. Färre kast ger en finare medalj.",
       "duel": "Två likadana borgar. Fäll den andra sidans fem örnar först.",
       "games": "Tre tävlingar för en till fyra, där hammaren går runt.",
       "chaos": "Ett torn som ingen har sett förut. Inga två är lika, och alla står tills du kommer."
     },
     "lesson": "Lärlingen",
     "lessonHint": "Lär dig sikta, hetta och kasta",
+    "chapter": "Kapitel {number}",
+    "chapters": {
+      "greece": "Grekland",
+      "rome": "Rom"
+    },
+    "medalCount": "{count}/{all} {medal}",
+    "lent": "Lånat av gudarna: {names}",
+    "lentSecret": "{count, plural, one {En gud lånar ut något som ännu är hemligt} other {Gudarna lånar ut # saker som ännu är hemliga}}",
     "levels": {
       "kindling": "Tändved",
       "colonnade": "Kolonnaden",
@@ -1213,8 +1221,26 @@
       "vault": "Valvet",
       "vesta": "Vestas bord",
       "aqueduct": "Akvedukten",
+      "underworld": "Underjorden",
       "moonrise": "Månuppgång",
-      "colossus": "Kolossen"
+      "horse": "Trähästen",
+      "cerberus": "Kerberos",
+      "colossus": "Kolossen",
+      "insula": "Hyreshuset",
+      "archway": "Valvbågen",
+      "testudo": "Sköldpaddan",
+      "ranks": "Leden",
+      "triumph": "Triumfen",
+      "mint": "Myntverket",
+      "baths": "Baden",
+      "granary": "Kornboden",
+      "lighthouse": "Fyren",
+      "bridge": "Den frusna bron",
+      "market": "Marknaden",
+      "column": "Kolonnen",
+      "pantheon": "Pantheon",
+      "circus": "Circus",
+      "amphitheater": "Amfiteatern"
     },
     "locked": "Ta medalj på den förra",
     "medals": {
@@ -1260,8 +1286,8 @@
     },
     "hardnessHints": {
       "ember": "Ett eller två torn, mest timmer",
-      "flame": "Mer marmor, och gorgoner",
-      "inferno": "Järn, gorgoner och små marginaler"
+      "flame": "Marmor och betong, och gorgoner",
+      "inferno": "Järn, brons, gorgoner och små marginaler"
     },
     "players": {
       "0": "Brontes",
@@ -1272,23 +1298,76 @@
     "weapons": {
       "hammer": "Hammare",
       "bolt": "Zeus åskvigg",
+      "arrows": "Apollons pilar",
+      "quake": "Poseidons treudd",
+      "abyss": "Hades tvåudd",
       "moon": "Artemis måne",
-      "quake": "Poseidons jordbävning",
-      "arrows": "Apollons pilar"
+      "spear": "Athenas spjut",
+      "feathers": "Heras fjädrar",
+      "ember": "Hestias glöd",
+      "winter": "Demeters vinter"
     },
     "weaponHints": {
-      "hammer": "Så ofta du vill.",
-      "bolt": "Slår ner uppifrån, genom det som finns under siktet. En gång.",
-      "moon": "Svävar sakta in och knuffar allt framför sig. En gång.",
-      "quake": "Skakar loss hela bygget. En gång.",
-      "arrows": "Tre på en gång, snabba och raka. En gång."
+      "hammer": "Håll in Hetta och släpp för att kasta. Vitglödgad flyger den rakt och slår hårdast. Kasta den så ofta du vill.",
+      "bolt": "Slår ner uppifrån, borrar sig genom allt under siktet och exploderar längst ner.",
+      "arrows": "Två salvor för ett enda kast, var och en med tre snabba, raka pilar med var sitt sikte.",
+      "quake": "Skakar marken tills hela bygget lossnar.",
+      "abyss": "Öppnar underjorden, som drar ner blocken närmast siktet.",
+      "moon": "Kommer ner från himlen, och inget i dess väg står kvar.",
+      "spear": "Går rakt igenom det ena blocket efter det andra.",
+      "feathers": "Upp till fem av dem flyger runt det som är i vägen, var och en till sitt eget mål.",
+      "ember": "Tänder en bit timmer direkt, och elden sprider sig till det timmer som rör vid den. Två glöder för ett enda kast.",
+      "winter": "Fryser allt runt siktet, tills ett slag krossar det som is."
+    },
+    "volleysLeft": "{count, plural, one {# salva kvar} other {# salvor kvar}}",
+    "embersLeft": "{count, plural, one {# glöd kvar} other {# glöder kvar}}",
+    "gifts": {
+      "hammer": "Vulcanus lånar dig sin hammare",
+      "bolt": "Zeus lånar dig sin åskvigg",
+      "arrows": "Apollon lånar dig sin båge",
+      "quake": "Poseidon lånar dig sin treudd",
+      "abyss": "Hades lånar dig sin tvåudd",
+      "moon": "Artemis lånar dig månen",
+      "spear": "Athena lånar dig sitt spjut",
+      "feathers": "Hera lånar dig sina fjädrar",
+      "ember": "Hestia lånar dig en glöd",
+      "winter": "Demeter lånar dig vintern"
+    },
+    "gift": {
+      "ready": "Den är redo. Använd den nu, eller byt till hammaren och spara den till senare.",
+      "both": "Den första är redo. Byt mellan dem och hammaren som du vill.",
+      "take": "Ta emot",
+      "takeAll": "Ta emot dem",
+      "news": "Nytt här",
+      "begin": "Börja"
     },
     "weapon": "Vad du kastar",
-    "heat": "Hetta",
-    "throw": "Kasta",
+    "about": "{weapon}: vad den gör",
+    "charge": {
+      "hammer": "Hetta",
+      "bolt": "Ladda",
+      "arrows": "Spänn",
+      "quake": "Svall",
+      "abyss": "Kalla",
+      "moon": "Spänn",
+      "spear": "Stadga",
+      "feathers": "Fäll ut",
+      "winter": "Frys"
+    },
+    "release": {
+      "hammer": "Kasta",
+      "bolt": "Slå ner",
+      "arrows": "Skjut",
+      "quake": "Skaka",
+      "abyss": "Öppna",
+      "moon": "Skjut",
+      "spear": "Slunga",
+      "feathers": "Skicka",
+      "ember": "Släng",
+      "winter": "Släpp"
+    },
     "grip": "Dra",
     "letGo": "Släpp",
-    "heatLevel": "Hammarens hetta",
     "goldLeft": "{count, plural, one {# guldblock kvar} other {# guldblock kvar}}",
     "eaglesLeft": "{name}: {count, plural, =0 {inga örnar kvar} one {# örn kvar} other {# örnar kvar}}",
     "scoreOf": "{name}: {count}",
@@ -1299,10 +1378,12 @@
     "turnOf": "Din tur, {name}",
     "thinking": "{name} tänker",
     "arena": "Arenan",
-    "arenaHelp": "Dra på tornet för att sikta och i luften för att se runt det. Piltangenterna siktar, W A S D vrider vyn, och blanksteg hettar och kastar.",
+    "arenaHelp": "Dra på tornet för att sikta och i luften för att se runt det. Piltangenterna siktar, W A S D vrider vyn, och blanksteg laddar och kastar.",
     "leave": "Lämna",
     "again": "Börja om",
-    "help": "Block och kontroller",
+    "restart": "Om",
+    "skip": "Hoppa över",
+    "help": "Snabbregler",
     "loading": "Smedjan tänds",
     "noPicture": "Din webbläsare kan inte rita arenan eftersom den saknar WebGL 2.",
     "stopped": "Något i arenan gick sönder som inte skulle göra det. Börja om för att fortsätta.",
@@ -1328,11 +1409,24 @@
       "fire": "Krukan rymmer grekisk eld. Träffa den, så slungas allt runt omkring utåt."
     },
     "controls": "Kontroller",
+    "ruleSteps": {
+      "aim": "Sikta",
+      "charge": "Ladda",
+      "throw": "Kasta",
+      "topple": "Välta"
+    },
+    "controlNames": {
+      "aim": "Sikta",
+      "turn": "Se dig om",
+      "zoom": "Närmare",
+      "throw": "Kasta",
+      "height": "Sikta högt"
+    },
     "control": {
       "aim": "Dra på tornet för att sikta, eller använd piltangenterna.",
       "turn": "Dra i luften för att se dig om, eller använd W, A, S och D.",
       "zoom": "Rulla eller nyp för att komma närmare.",
-      "throw": "Håll in Hetta eller blanksteg och släpp för att kasta. Två korta tryck går också: ett för att hetta, ett för att kasta.",
+      "throw": "Håll in blanksteg, eller knappen bredvid mätaren, och släpp för att kasta. Två korta tryck går också: ett för att ladda, ett för att kasta.",
       "height": "Block högt upp är lätta att välta. Ju lägre de ligger, desto stadigare sitter de."
     },
     "blocks": "Block",
@@ -1346,7 +1440,11 @@
       "mist": "Dimma",
       "eagle": "Örn",
       "hearth": "Helig eld",
-      "adamant": "Adamant"
+      "adamant": "Adamant",
+      "concrete": "Betong",
+      "bronze": "Brons",
+      "keystone": "Slutsten",
+      "laurel": "Lager"
     },
     "blockHints": {
       "timber": "Lätt. Ett bra slag knäcker det.",
@@ -1358,8 +1456,13 @@
       "mist": "Borta vid minsta beröring.",
       "eagle": "Det en borg är till för att bevara. Den är förlorad när den faller.",
       "hearth": "Får inte falla.",
-      "adamant": "Det allt står på. Ingenting rubbar den."
-    }
+      "adamant": "Det allt står på. Ingenting rubbar den.",
+      "concrete": "Det första hårda slaget ger bara en spricka. Det andra knäcker den.",
+      "bronze": "Går aldrig sönder, och kastar tillbaka det som träffar.",
+      "keystone": "Håller ihop en valvbåge. Slå sönder den, så släpper grannarna.",
+      "laurel": "Träffa den eller få ner den för att få tillbaka ett kast."
+    },
+    "powersTitle": "Vad gudarna lånar ut"
   },
   "trivia": {
     "you": "Vem spelar",

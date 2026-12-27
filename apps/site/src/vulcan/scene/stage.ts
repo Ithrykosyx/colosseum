@@ -15,6 +15,7 @@ import {
   LineBasicMaterial,
   LineSegments,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PCFShadowMap,
@@ -25,6 +26,9 @@ import {
   Scene,
   ShaderMaterial,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  TorusGeometry,
   Vector3,
   WebGLRenderer,
   type Texture,
@@ -33,14 +37,16 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { seeded } from '@colosseum/core/random';
 import type { Theme } from '@colosseum/core/preferenceOptions';
 import type { Flying, Happening, Pose } from '@/vulcan/engine/arena';
-import type { Vec } from '@/vulcan/engine/blocks';
+import { block, type Block, type Kind, type Vec } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
-import { standAt } from '@/vulcan/engine/view';
-import { MISSILES, type Weapon } from '@/vulcan/engine/weapons';
+import { anvilHeight, EYE, HAND, lookedAt, RING, standAt } from '@/vulcan/engine/view';
+import { MISSILES, QUAKE_RADIUS, type Weapon } from '@/vulcan/engine/weapons';
 import type { Bout } from '@/vulcan/bout';
+import { Armory, type Arm, type Flight } from '@/vulcan/scene/arms';
+import { DEBRIS_COLORS } from '@/vulcan/scene/debris';
 import { Effects } from '@/vulcan/scene/effects';
-import { HEAT_STOPS } from '@/vulcan/scene/heat';
 import { Workshop } from '@/vulcan/scene/models';
+import { Pool } from '@/vulcan/scene/pool';
 import { sand } from '@/vulcan/scene/textures';
 
 interface Sky {
@@ -78,34 +84,16 @@ const SKIES: Record<Theme, Sky> = {
 };
 
 const ARCADE = { bays: 44, radius: 48, height: 7.5 };
-/** How far behind the anvil and above it one looks from. */
-const EYE = { back: 6.5, up: 2.6 };
+/** For the moon one looks from higher up and further back, so that it hangs below its mark. */
+const MOON_EYE = { away: 13, above: 0.25 };
+/** What needs no anvil floats high enough to be seen over the page's own controls. */
+const LIFT = 0.45;
 const FOV = { near: 22, normal: 38, far: 56 };
 const ANVIL_SCALE = 0.62;
+/** How far something thrown has flown once it no longer shows that the anvil stood lower. */
+const RISEN = 8;
 
-const SHARD_COLORS: Partial<Record<string, string>> = {
-  timber: '#b98550',
-  marble: '#e6e0d3',
-  gold: '#ffcf5a',
-};
-
-const heatStops = HEAT_STOPS.map(([at, color]) => ({ at, color: new Color(color) }));
-
-function heatColor(heat: number, into: Color): Color {
-  const next = heatStops.findIndex(({ at }) => at >= heat);
-  if (next <= 0) return into.copy(nth(heatStops, 0).color);
-  const [low, high] = [nth(heatStops, next - 1), nth(heatStops, next)];
-  return into.lerpColors(low.color, high.color, (heat - low.at) / (high.at - low.at));
-}
-
-const COLD = new Color('#8d9099');
-
-/** Iron gives off light of its own, and shows less of what falls on it, the hotter it is. */
-function glow(head: MeshStandardMaterial, heat: number): void {
-  heatColor(heat, head.emissive);
-  head.emissiveIntensity = heat ? 0.35 + heat * 0.75 : 0;
-  head.color.copy(COLD).multiplyScalar(1 - Math.min(1, heat * 1.6) * 0.9);
-}
+const from = ({ x, y, z }: Vector3): Vec => [x, y, z];
 
 /** Goes a share of the way that does not depend on how often it is called. */
 const toward = (now: number, then: number, rate: number, seconds: number) =>
@@ -121,7 +109,9 @@ export class Stage {
   private readonly bout: Bout;
   private readonly calm: boolean;
   private readonly blocks: Object3D[];
-  private readonly flying = new Map<number, Object3D>();
+  /** Where each block was last hit, as the block itself sees it. */
+  private readonly struck = new Map<number, Vec>();
+  private readonly flying = new Map<number, Flight & { start: Vector3; sunk: number }>();
   private readonly sun = new DirectionalLight();
   private readonly fill = new HemisphereLight();
   private readonly sky: Mesh<SphereGeometry, ShaderMaterial>;
@@ -138,12 +128,20 @@ export class Stage {
   private readonly environment: Texture;
   private readonly anvil = new Group();
   private readonly column: Object3D;
-  private readonly hammer: ReturnType<Workshop['hammer']>;
-  private readonly tokens = new Map<Weapon, Object3D>();
+  private readonly bench: Object3D;
+  private readonly armory: Armory;
+  private readonly arms = new Map<Weapon, Arm>();
+  /** How much of its charge each arm shows, which fades once it is let go. */
+  private charge = 0;
+  private readonly pool: Pool;
   /** Between the anvil and what the tongs hold, and around what they could. */
   private readonly chain: Mesh;
   private readonly outline: LineSegments;
-  private readonly shown = { yaw: 0, height: 0, x: 0, z: 0, zoom: FOV.normal };
+  /** Colors in what an ember would set on fire. */
+  private readonly kindling: Mesh;
+  private readonly shown = { yaw: 0, height: 0, x: 0, z: 0, zoom: FOV.normal, moon: 0 };
+  /** How much lower the anvil stands than where things are really thrown from. */
+  private sunk = 0;
   private zoom = FOV.normal;
   private shake = 0;
   private time = 0;
@@ -169,34 +167,63 @@ export class Stage {
     this.sky = this.firmament();
     this.light();
 
-    this.blocks = bout.arena.pieces.map(({ block, id }) => {
+    this.blocks = bout.arena.pieces.map(({ block, id, cracked }) => {
       const made = this.shop.block(block, id);
+      if (cracked) this.shop.crack(made, block, id);
       this.scene.add(made);
       return made;
     });
 
-    const { model, column } = this.shop.anvil();
+    this.armory = new Armory(this.shop);
+    const { model, column } = this.armory.anvil();
+    this.bench = model;
     this.column = column;
-    this.hammer = this.shop.hammer();
     this.anvil.scale.setScalar(ANVIL_SCALE);
     this.column.scale.set(ANVIL_SCALE, 1, ANVIL_SCALE);
-    this.anvil.add(model, this.hammer.model);
-    for (const power of ['bolt', 'moon', 'quake', 'arrows'] as const) {
-      const token = this.shop.token(power);
-      token.position.y = power === 'moon' ? 0.62 : 0.15;
-      this.tokens.set(power, token);
-      this.anvil.add(token);
+    this.anvil.add(model);
+    const lent = bout.setup.players.flatMap(({ powers }) => powers);
+    for (const weapon of new Set<Weapon>(['hammer', ...lent])) {
+      const arm = this.armory.arm(weapon);
+      arm.model.traverse((each) => {
+        // Their glow would otherwise be cut off by whatever is drawn before it.
+        if (each instanceof Sprite) each.renderOrder = 2;
+      });
+      this.arms.set(weapon, arm);
+      this.anvil.add(arm.model);
     }
-    this.tokens.set('hammer', this.hammer.model);
+    this.pool = new Pool(QUAKE_RADIUS);
     this.chain = new Mesh(
       this.shop.shape('link', () => new CylinderGeometry(0.035, 0.035, 1, 8).rotateX(Math.PI / 2)),
       this.shop.metal('#e2ab4c'),
+    );
+    this.kindling = new Mesh(
+      this.shop.shape('kindling', () => new BoxGeometry(1, 1, 1)),
+      this.shop.material(
+        'kindling',
+        () =>
+          new MeshBasicMaterial({
+            color: '#ff3d00',
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+          }),
+      ),
     );
     this.outline = new LineSegments(
       this.shop.shape('outline', () => new EdgesGeometry(new BoxGeometry(1, 1, 1))),
       this.shop.material('outline', () => new LineBasicMaterial({ color: '#fff3b0' })),
     );
-    this.scene.add(this.chain, this.outline, this.anvil, column, this.effects.group);
+    this.outline.add(this.kindling);
+    this.scene.add(
+      this.chain,
+      this.outline,
+      this.anvil,
+      column,
+      this.pool.mesh,
+      this.effects.group,
+    );
+
+    this.rehearse(lent);
 
     const { yaw, height } = bout.view;
     const [x, , z] = bout.center;
@@ -211,6 +238,8 @@ export class Stage {
 
   dispose(): void {
     this.effects.dispose();
+    this.armory.dispose();
+    this.pool.dispose();
     this.shop.dispose();
     this.sky.geometry.dispose();
     this.sky.material.dispose();
@@ -221,6 +250,50 @@ export class Stage {
     this.environment.dispose();
     this.sun.dispose();
     this.renderer.dispose();
+  }
+
+  /**
+   * Draws a small sample of all that can come up later, under the ground. A browser prepares each
+   * look when it first draws it, which would otherwise hold up the throw that needs it.
+   */
+  private rehearse(lent: readonly Weapon[]): void {
+    const { shop, effects, bout } = this;
+    const samples = new Group();
+    const sample = (kind: Kind, change: (made: Object3D, of: Block) => void) => {
+      const of = block(kind, [0, 0, 0], [0.7, 0.7, 0.7]);
+      const made = shop.block(of, 0);
+      change(made, of);
+      samples.add(made);
+    };
+    if (bout.setup.blocks.some(({ kind }) => kind === 'concrete')) {
+      sample('concrete', (made, of) => shop.crack(made, of, 0));
+    }
+    if (lent.includes('ember')) sample('timber', (made, of) => shop.burn(made, of.size));
+    if (lent.includes('winter')) sample('timber', (made, of) => shop.freeze(made, of));
+    // The effects drop their materials when they end. These stay, and what was prepared with them.
+    samples.add(
+      new Mesh(
+        shop.shape('orb', () => new SphereGeometry(1, 28, 20)),
+        shop.material('sample', () => new MeshBasicMaterial({ transparent: true })),
+      ),
+      new Sprite(
+        shop.material(
+          'sampleGlow',
+          () => new SpriteMaterial({ map: effects.glow, transparent: true }),
+        ),
+      ),
+    );
+    samples.traverse((each) => {
+      each.frustumCulled = false;
+    });
+    const [x, , z] = bout.center;
+    samples.position.set(x, -2, z);
+    effects.pass(
+      samples,
+      0.3,
+      () => undefined,
+      () => undefined,
+    );
   }
 
   private surroundings(): Stage['themed'] {
@@ -404,51 +477,53 @@ export class Stage {
       if (object.visible) this.settle(object, piece, piece.was);
     }
     for (const each of arena.flying) {
-      const object = this.flying.get(each.id) ?? this.launch(each);
-      this.settle(object, each, each.was);
+      const flight = this.flying.get(each.id) ?? this.launch(each);
+      const { model, trail, upright, live, start, sunk } = flight;
+      this.settle(model, each, each.was);
+      // It leaves from the anvil, and has joined its real path well before it can hit anything.
+      const left = Math.max(0, 1 - model.position.distanceTo(start) / RISEN);
+      model.position.y -= sunk * left ** 2;
+      if (upright) model.quaternion.copy(this.camera.quaternion);
+      live?.(this.calm ? 0 : this.time);
       if (this.calm) continue;
-      const { x, y, z } = object.position;
-      const color = {
-        hammer: '#ff8a2a',
-        moon: '#a9bcff',
-        arrows: '#ffe27a',
-        bolt: '#fff',
-        quake: '#fff',
-      }[each.weapon];
-      this.effects.scatter([x, y, z], color, {
+      const large = each.weapon === 'moon';
+      const [x, y, z] = from(model.position);
+      // Around the moon and not behind it, where the light would hide it from whoever threw it.
+      const angle = Math.random() * Math.PI * 2;
+      const wide = large ? MISSILES.moon.radius * 1.25 : 0;
+      this.effects.scatter([x + Math.cos(angle) * wide, y + Math.sin(angle) * wide, z], trail, {
         count: 2,
-        speed: 0.8,
-        size: 0.5,
-        life: 0.35,
+        speed: large ? 0.5 : 0.8,
+        size: large ? 0.35 : 0.5,
+        life: large ? 0.8 : 0.35,
         weight: 0,
       });
     }
-    for (const [id, object] of this.flying) {
+    for (const [id, { model, trail, weapon }] of this.flying) {
       if (arena.flying.some((each) => each.id === id)) continue;
-      const { x, y, z } = object.position;
-      this.effects.scatter([x, y, z], '#ffb03a', {
-        count: 18,
-        speed: 2.5,
-        life: 0.7,
-        weight: -0.1,
+      const isMoon = weapon === 'moon';
+      this.effects.scatter(from(model.position), trail, {
+        count: isMoon ? 90 : 18,
+        speed: isMoon ? 6 : 2.5,
+        size: isMoon ? 0.5 : 0.25,
+        life: isMoon ? 1.2 : 0.7,
+        weight: -0.05,
       });
-      this.scene.remove(object);
+      if (isMoon) this.effects.swell(from(model.position), 3, '#c3d0ff', 0.8);
+      this.scene.remove(model);
       this.flying.delete(id);
     }
   }
 
-  private launch({ id, weapon }: Flying): Object3D {
-    let object: Object3D;
-    if (weapon === 'moon') object = this.shop.moon(MISSILES.moon.radius);
-    else if (weapon === 'arrows') object = this.shop.arrow();
-    else {
-      const { model, head } = this.shop.hammer();
-      glow(head, this.bout.heat);
-      object = model;
-    }
-    this.flying.set(id, object);
-    this.scene.add(object);
-    return object;
+  private launch({ id, weapon, was }: Flying) {
+    const flight = {
+      ...this.armory.flight(weapon, this.bout.heat),
+      start: new Vector3(...was.at),
+      sunk: this.sunk,
+    };
+    this.flying.set(id, flight);
+    this.scene.add(flight.model);
+    return flight;
   }
 
   private look(seconds: number): void {
@@ -466,16 +541,20 @@ export class Stage {
     shown.z = toward(shown.z, z, rate, seconds);
     shown.zoom = toward(shown.zoom, this.zoom, this.calm ? 1000 : 10, seconds);
 
+    shown.moon = toward(shown.moon, bout.snapshot().weapon === 'moon' ? 1 : 0, rate / 2, seconds);
     const stand = standAt([shown.x, 0, shown.z], shown);
     const angle = (shown.yaw * Math.PI) / 180;
     this.shake = Math.max(0, this.shake - seconds * 1.6);
     const jolt = this.calm ? 0 : this.shake ** 2 * 0.35;
+    const steep = Math.atan2(stand[1] - bout.middle, RING) + MOON_EYE.above;
+    const back = EYE.back + (Math.cos(steep) * MOON_EYE.away - EYE.back) * shown.moon;
+    const up = EYE.up + (Math.sin(steep) * MOON_EYE.away - EYE.up) * shown.moon;
     camera.position.set(
-      stand[0] + Math.sin(angle) * EYE.back + Math.sin(this.time * 47) * jolt,
-      stand[1] + EYE.up + Math.sin(this.time * 61) * jolt,
-      stand[2] + Math.cos(angle) * EYE.back,
+      stand[0] + Math.sin(angle) * back + Math.sin(this.time * 47) * jolt,
+      stand[1] + up + Math.sin(this.time * 61) * jolt,
+      stand[2] + Math.cos(angle) * back,
     );
-    camera.lookAt(shown.x, bout.middle - 0.6, shown.z);
+    camera.lookAt(shown.x, lookedAt(bout.middle), shown.z);
     // A tall, narrow window needs a wider view to show as much.
     const wide = Math.max(1, 1.15 / camera.aspect);
     const fov = (2 * Math.atan(Math.tan((shown.zoom * Math.PI) / 360) * wide) * 180) / Math.PI;
@@ -485,7 +564,11 @@ export class Stage {
     }
     camera.updateMatrixWorld();
 
-    this.anvil.position.set(...stand).add(this.spare.one.set(0, -0.6, 0));
+    const floats = !['hammer', 'moon'].includes(bout.snapshot().weapon);
+    // The moon is looked at from further away, and hangs where it is thrown from.
+    const rest = stand[1] - HAND;
+    this.sunk = (rest - anvilHeight(stand[1], bout.middle)) * (1 - shown.moon);
+    this.anvil.position.set(stand[0], rest - this.sunk + (floats ? LIFT : 0), stand[2]);
     this.anvil.rotation.y = angle;
     this.column.position.copy(this.anvil.position).y -= 1.5 * ANVIL_SCALE;
     this.column.scale.y = Math.max(0.01, this.column.position.y);
@@ -500,30 +583,28 @@ export class Stage {
     const { phase, weapon, match } = bout.snapshot();
     const isTongs = match.rules.goal === 'tongs';
     const isReady = phase !== 'flying' && phase !== 'over' && !isTongs;
-    for (const [each, token] of this.tokens) token.visible = isReady && each === weapon;
-
-    const { model, head } = this.hammer;
-    const heat = phase === 'heating' ? bout.heat : 0;
-    glow(head, heat);
-    const raised = phase === 'heating' ? 1 : 0;
-    const rate = this.calm ? 1000 : 9;
-    model.position.y = toward(model.position.y, 0.42 + raised * 0.55, rate, seconds);
-    model.rotation.x = toward(model.rotation.x, raised ? -0.5 : -Math.PI / 2 + 0.18, rate, seconds);
-    model.rotation.y = 0;
-    if (phase === 'heating' && !this.calm && Math.random() < heat * 0.8) {
-      const { x, y, z } = this.anvil.position;
-      this.effects.scatter([x, y + 1, z], '#ffb03a', {
-        count: 1,
-        speed: 2.4,
-        size: 0.12,
-        life: 0.6,
-        weight: -0.1,
-      });
+    const isHeating = phase === 'heating';
+    this.bench.visible = this.column.visible = weapon === 'hammer';
+    this.charge = isHeating ? bout.heat : toward(this.charge, 0, this.calm ? 1000 : 12, seconds);
+    for (const [each, { model }] of this.arms) model.visible = isReady && each === weapon;
+    const arm = this.arms.get(weapon);
+    if (arm && isReady) {
+      arm.dress(this.charge, this.calm ? 0 : this.time);
+      if (isHeating && !this.calm) {
+        const { x, y, z } = this.anvil.position;
+        arm.spray(this.effects, [x, y + 0.6, z], bout.heat);
+      }
     }
+    this.pool.show(
+      weapon === 'quake' && (phase === 'aiming' || isHeating) ? bout.aim : null,
+      this.charge,
+      this.calm ? 0 : seconds,
+    );
 
     const { held } = bout.snapshot();
     const holding = held === null ? undefined : this.blocks[held];
     this.outline.visible = phase === 'aiming' && !!holding;
+    this.kindling.visible = weapon === 'ember';
     this.chain.visible = phase === 'pulling' && !!holding;
     if (held !== null && holding) {
       this.outline.position.copy(holding.position);
@@ -543,10 +624,81 @@ export class Stage {
     }
   }
 
+  /** The trident comes down and stands in the ground, with water leaping up around it. */
+  private plunge(x: number, z: number): void {
+    const trident = this.armory.plunging();
+    this.effects.pass(
+      trident,
+      1.6,
+      (gone) => {
+        const down = Math.min(1, gone / 0.12);
+        trident.position.set(x, 3.6 + (1 - down ** 2) * 12, z);
+        trident.scale.setScalar(1.8 * Math.min(1, (1 - gone) * 6));
+      },
+      () => undefined,
+    );
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      const [dx, dz] = [Math.sin(angle) * 3, Math.cos(angle) * 3];
+      this.effects.scatter([x + dx, 0.2, z + dz], '#8fdcff', {
+        count: 9,
+        speed: 9,
+        size: 0.4,
+        life: 0.9,
+        weight: 0.5,
+      });
+    }
+  }
+
+  /** A hole in the air that draws everything in, until it closes. */
+  private open(at: Vec, radius: number): void {
+    const { effects, shop } = this;
+    const dark = new Mesh(
+      shop.shape('orb', () => new SphereGeometry(1, 28, 20)),
+      shop.material('orb', () => new MeshBasicMaterial({ color: '#0a0413' })),
+    );
+    const rings = [0, 1, 2].map((i) => {
+      const ring = new Mesh(
+        shop.shape('shade', () => new TorusGeometry(1, 0.045, 8, 48)),
+        shop.material(
+          `shade${i % 2}`,
+          () => new MeshBasicMaterial({ color: '#a06bff', transparent: true, opacity: 0.85 }),
+        ),
+      );
+      ring.rotation.set(i * 1.1 + 0.5, i, 0);
+      dark.add(ring);
+      return ring;
+    });
+    dark.position.set(...at);
+    effects.pass(
+      dark,
+      1.5,
+      (gone) => {
+        const open = Math.min(1, gone * 6, (1 - gone) * 8);
+        dark.scale.setScalar(0.01 + open * 0.85);
+        rings.forEach((ring, i) => {
+          ring.scale.setScalar(
+            1.25 + i * 0.3 + (this.calm ? 0 : (1 - ((gone * 4 + i / 3) % 1)) * 0.8),
+          );
+          ring.rotation.z = gone * 9;
+        });
+        if (gone < 0.85) {
+          effects.gather(at, radius, Math.random() < 0.25 ? '#6ff0a8' : '#a06bff', 6, 0.55);
+        }
+      },
+      () => undefined,
+    );
+    this.shake = Math.min(1, this.shake + 0.35);
+  }
+
   private show(each: Happening): void {
     const { effects, bout } = this;
     switch (each.type) {
       case 'hit':
+        this.struck.set(
+          each.id,
+          from(nth(this.blocks, each.id).worldToLocal(new Vector3(...each.at))),
+        );
         if (each.force > 12) {
           effects.scatter(each.at, '#ffd08a', {
             count: Math.min(30, 6 + each.force / 6),
@@ -557,9 +709,67 @@ export class Stage {
         return;
       case 'broke': {
         const { kind, size } = nth(bout.setup.blocks, each.id);
-        effects.shatter(each.at, size, SHARD_COLORS[kind] ?? '#999');
+        const { frozen } = nth(bout.arena.pieces, each.id);
+        effects.shatter(each.at, size, frozen ? '#cfeaff' : DEBRIS_COLORS[kind]);
         return;
       }
+      case 'crumbled':
+      case 'burnt': {
+        const block = nth(bout.setup.blocks, each.id);
+        const color = each.type === 'burnt' ? '#3a2a22' : DEBRIS_COLORS[block.kind];
+        effects.crumble(nth(bout.arena.pieces, each.id), block, color);
+        return;
+      }
+      case 'cracked':
+        this.shop.crack(
+          nth(this.blocks, each.id),
+          nth(bout.setup.blocks, each.id),
+          each.id,
+          this.struck.get(each.id),
+        );
+        effects.shatter(
+          each.at,
+          nth(bout.setup.blocks, each.id).size,
+          DEBRIS_COLORS.concrete,
+          3,
+          8,
+        );
+        return;
+      case 'froze':
+        this.shop.freeze(nth(this.blocks, each.id), nth(bout.setup.blocks, each.id));
+        return;
+      case 'lit':
+        this.shop.burn(nth(this.blocks, each.id), nth(bout.setup.blocks, each.id).size);
+        effects.scatter(each.at, '#ff8a2a', { count: 14, speed: 2.5, life: 0.8, weight: -0.2 });
+        return;
+      case 'loosened':
+        effects.ripple(each.at, 2.4, '#e08ba0', 0.7);
+        effects.scatter(each.at, '#e08ba0', { count: 24, speed: 4 });
+        return;
+      case 'laurel':
+        effects.shatter(each.at, [0.8, 0.8, 0.8], DEBRIS_COLORS.laurel, 4, 18);
+        effects.scatter(each.at, '#ffd85a', { count: 24, speed: 4, size: 0.4, weight: 0.1 });
+        effects.ripple(each.at, 2.2, '#d9a4ff', 0.7);
+        effects.tell(each.at, '+1', '#e6c2ff', true);
+        return;
+      case 'swallowed':
+        effects.shatter(each.at, [0.4, 0.4, 0.4], '#3a2458', 2, 8);
+        effects.swell(each.at, 0.9, '#a06bff', 0.3);
+        return;
+      case 'frost':
+        effects.swell(each.at, each.radius, '#bfe6ff', 0.6);
+        effects.ripple([each.at[0], 0, each.at[2]], each.radius * 1.4, '#bfe6ff');
+        effects.scatter(each.at, '#e2f5ff', {
+          count: 110,
+          speed: each.radius * 2.6,
+          size: 0.4,
+          life: 1.4,
+          weight: 0.03,
+        });
+        return;
+      case 'abyss':
+        this.open(each.at, each.radius);
+        return;
       case 'burst':
         effects.swell(each.at, each.radius, '#ff9a3a', 0.5);
         effects.swell(each.at, each.radius * 0.55, '#fff0b8', 0.3);
@@ -575,15 +785,15 @@ export class Stage {
         this.shake = Math.min(1, this.shake + 0.6);
         return;
       case 'scored': {
-        const { worth, size } = nth(bout.setup.blocks, each.id);
+        const { worth } = nth(bout.setup.blocks, each.id);
         effects.scatter(each.at, '#ffd85a', {
-          count: 34,
+          count: 24,
           speed: 5,
           size: 0.4,
-          life: 0.9,
+          life: 0.8,
           weight: 0.1,
         });
-        effects.shatter(each.at, size, '#ffcf5a', 3);
+        effects.pay(each.at, worth);
         effects.tell(each.at, `+${worth}`, '#ffd85a');
         return;
       }
@@ -591,8 +801,11 @@ export class Stage {
         const { kind, worth } = nth(bout.setup.blocks, each.id);
         const [x, , z] = each.at;
         if (kind === 'gorgon') {
-          effects.tell(each.at, `−${worth}`, '#a5d66b');
-          effects.scatter(each.at, '#a5d66b', { count: 24, speed: 4, life: 0.9 });
+          // With gold to clear it costs a throw, and otherwise gold.
+          const isThrow = bout.snapshot().match.rules.goal === 'gold';
+          effects.tell(each.at, `−${worth}`, '#a5d66b', isThrow);
+          effects.hiss(each.at);
+          effects.shatter(each.at, nth(bout.setup.blocks, each.id).size, DEBRIS_COLORS.gorgon, 3.5);
         } else if (kind === 'eagle') {
           effects.ripple([x, 0, z], 3.2, '#ffd85a', 1.1);
           effects.scatter(each.at, '#ffd85a', { count: 30, speed: 5, size: 0.35, life: 0.9 });
@@ -631,14 +844,26 @@ export class Stage {
         effects.tell(each.at, '+1', '#ffd85a');
         return;
       case 'bolt':
-        effects.lightning(each.at);
+        effects.lightning(each.foot);
         effects.swell(each.at, 3, '#fff3b0', 0.4);
         effects.scatter(each.at, '#fff3b0', { count: 50, speed: 9, size: 0.35 });
         this.shake = Math.min(1, this.shake + 0.5);
         return;
+      case 'thunder': {
+        const [x, , z] = each.at;
+        effects.swell(each.at, each.radius, '#ffe46b', 0.5);
+        effects.swell(each.at, each.radius * 0.55, '#ffffff', 0.3);
+        effects.scatter(each.at, '#fff3b0', { count: 90, speed: 12, size: 0.45, life: 0.8 });
+        effects.scatter(each.at, '#7fb4ff', { count: 40, speed: 7, size: 0.4, life: 0.9 });
+        effects.shatter(each.at, [0.8, 0.8, 0.8], '#6b5a48', 9);
+        effects.ripple([x, 0, z], each.radius * 1.8, '#ffe46b');
+        this.shake = 1;
+        return;
+      }
       case 'quake': {
-        const [x, , z] = bout.center;
-        for (const [index, radius] of [6, 11, 17].entries()) {
+        const [x, , z] = bout.aim;
+        this.plunge(x, z);
+        for (const [index, radius] of [4, 7, QUAKE_RADIUS].entries()) {
           effects.ripple([x, 0, z], radius, '#6fb4d6', 1 + index * 0.35);
         }
         this.shake = 1;

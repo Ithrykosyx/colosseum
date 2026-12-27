@@ -3,8 +3,9 @@ import type { Arena, Happening, Piece } from '@/vulcan/engine/arena';
 import type { Vec } from '@/vulcan/engine/blocks';
 import { nth, pick } from '@/vulcan/engine/lists';
 import { tallyOf, type Goal, type Tally } from '@/vulcan/engine/match';
-import { standAt, type View } from '@/vulcan/engine/view';
-import type { Power, Shot, Weapon } from '@/vulcan/engine/weapons';
+import { minus } from '@/vulcan/engine/shapes';
+import { MOON_HEIGHTS, standAt, type View } from '@/vulcan/engine/view';
+import { isCharged, type Power, type Shot, type Weapon } from '@/vulcan/engine/weapons';
 
 /** How far a computer's hand strays from the best throw it found, either way. */
 export const ERROR = { heat: 0.1, degrees: 3 };
@@ -19,6 +20,8 @@ export interface Situation {
   own: number;
   center: Vec;
   powers: readonly Power[];
+  /** What it has already begun to throw, and has to go on with. */
+  drawn?: Power | undefined;
 }
 
 export interface Plan {
@@ -29,8 +32,6 @@ export interface Plan {
 }
 
 const YAWS = [0, 30, -30, 60, -60, 110, -110, 150, -150, 180];
-
-const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 /** What a turn is worth to whoever takes it. */
 export function worthOf(tally: Tally, goal: Goal, own: number): number {
@@ -69,15 +70,19 @@ function* ideas(arena: Arena, situation: Situation, random: Random): Generator<P
   for (let i = 0; ; i++) {
     const mark = pick(marks, random);
     const power =
-      i % 5 === 4 ? situation.powers[Math.floor(random() * situation.powers.length)] : undefined;
+      situation.drawn ??
+      (i % 5 === 4 ? situation.powers[Math.floor(random() * situation.powers.length)] : undefined);
     yield {
       weapon: power ?? 'hammer',
       view: {
         yaw: pick(YAWS, random),
-        height: mark.at[1] + between(random, -1, 5),
+        height:
+          power === 'moon'
+            ? between(random, MOON_HEIGHTS.min, MOON_HEIGHTS.max)
+            : mark.at[1] + between(random, -1, 5),
       },
       to: mark.at,
-      heat: random() < 0.6 ? 1 : between(random, 0.55, 1),
+      heat: (power && !isCharged(power)) || random() < 0.6 ? 1 : between(random, 0.55, 1),
     };
   }
 }
@@ -152,7 +157,9 @@ export function waver(plan: Plan, center: Vec, random: Random): Plan {
       from[1] + Math.sin(pitch) * length,
       from[2] + Math.cos(yaw) * Math.cos(pitch) * length,
     ],
-    heat: Math.min(1, Math.max(0, plan.heat * (1 + between(random, -ERROR.heat, ERROR.heat)))),
+    heat: isCharged(plan.weapon)
+      ? Math.min(1, Math.max(0, plan.heat * (1 + between(random, -ERROR.heat, ERROR.heat))))
+      : plan.heat,
   };
 }
 

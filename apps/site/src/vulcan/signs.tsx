@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { GOD_ICONS } from '@colosseum/ui/icons/pallasIcons';
-import { FORGE_ICONS } from '@colosseum/ui/icons/vulcanIcons';
+import { FORGE_ICONS, POWER_ICONS } from '@colosseum/ui/icons/vulcanIcons';
 import type { Weapon } from '@/vulcan/engine/weapons';
 
 export const NUMERALS = [
@@ -16,12 +15,21 @@ export const NUMERALS = [
   'X',
   'XI',
   'XII',
+  'XIII',
+  'XIV',
+  'XV',
 ] as const;
 
-export const WEAPON_ICONS: Record<Weapon, ReactNode> = {
-  hammer: <FORGE_ICONS.hammer colored />,
-  bolt: <GOD_ICONS.zeus colored />,
-  moon: <FORGE_ICONS.moon colored />,
-  quake: <GOD_ICONS.poseidon colored />,
-  arrows: <FORGE_ICONS.arrows colored />,
-};
+/** What a weapon looks like as a sign, in its own colors or in those of what is around it. */
+export function WeaponIcon({
+  of,
+  colored = true,
+  size,
+}: {
+  of: Weapon;
+  colored?: boolean;
+  size?: number;
+}): ReactNode {
+  const Icon = of === 'hammer' ? FORGE_ICONS.hammer : POWER_ICONS[of];
+  return <Icon colored={colored} size={size} />;
+}

@@ -33,6 +33,8 @@ Do not lower the baseline to get a change through. An `eslint-disable` needs a c
 - **No text in components.** Text shown to people lives in `packages/core/src/messages/en.json`.
 - **No icon libraries.** Every image is an SVG drawn for its purpose, in `packages/ui/src/icons`.
 - **Reuse before you build.** Shared components live in `packages/ui` and must appear in the component library at `/components`. A test checks this.
+- **Rules look alike everywhere.** The rules of a game are written on a `Scroll` in a `Drawer`, behind
+  the colored `QuestionIcon`.
 - **Accessible from the start.** Everything works by keyboard, in both themes and every color vision mode, and with reduced motion. Color is never the only signal.
 - **Imports** use `@/` inside `apps/site` and `@colosseum/…` for shared packages, never `./` or `../`.
 - **Comments** say what or why in three lines or fewer. Delete dead code.

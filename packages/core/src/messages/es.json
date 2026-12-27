@@ -1195,13 +1195,21 @@
       "chaos": "Caos"
     },
     "modeHints": {
-      "campaign": "Doce torres que los dioses han mandado derribar. Con menos lanzamientos ganas una medalla mejor.",
+      "campaign": "Treinta torres en Grecia y en Roma que los dioses han mandado derribar. Con menos lanzamientos ganas una medalla mejor.",
       "duel": "Dos castillos idénticos. Derriba antes que nadie las cinco águilas del otro bando.",
       "games": "Tres pruebas para entre uno y cuatro jugadores, pasándose el martillo.",
       "chaos": "Una torre que nadie ha visto antes. No hay dos iguales, y todas aguantan en pie hasta que llegas tú."
     },
     "lesson": "El aprendiz",
     "lessonHint": "Aprende a apuntar, calentar y lanzar",
+    "chapter": "Capítulo {number}",
+    "chapters": {
+      "greece": "Grecia",
+      "rome": "Roma"
+    },
+    "medalCount": "{count}/{all} {medal}",
+    "lent": "Prestado por los dioses: {names}",
+    "lentSecret": "{count, plural, one {Un dios presta algo que aún es secreto} other {Los dioses prestan # cosas que aún son secretas}}",
     "levels": {
       "kindling": "Leña menuda",
       "colonnade": "La columnata",
@@ -1213,8 +1221,26 @@
       "vault": "La cámara",
       "vesta": "La mesa de Vesta",
       "aqueduct": "El acueducto",
+      "underworld": "El inframundo",
       "moonrise": "La salida de la luna",
-      "colossus": "El coloso"
+      "horse": "El caballo de madera",
+      "cerberus": "Cerbero",
+      "colossus": "El coloso",
+      "insula": "La ínsula",
+      "archway": "El arco",
+      "testudo": "La tortuga",
+      "ranks": "Las filas",
+      "triumph": "El triunfo",
+      "mint": "La ceca",
+      "baths": "Las termas",
+      "granary": "El granero",
+      "lighthouse": "El faro",
+      "bridge": "El puente helado",
+      "market": "El mercado",
+      "column": "La columna",
+      "pantheon": "El Panteón",
+      "circus": "El circo",
+      "amphitheater": "El anfiteatro"
     },
     "locked": "Gana una medalla en el anterior",
     "medals": {
@@ -1240,7 +1266,7 @@
       "timber": "Ligera y fácil de romper",
       "marble": "Pesado y difícil de romper"
     },
-    "powerOf": "Poder de {name}",
+    "powerOf": "Poder para {name}",
     "game": "Juego",
     "games": {
       "spoils": "Botín",
@@ -1260,8 +1286,8 @@
     },
     "hardnessHints": {
       "ember": "Una o dos torres, casi todo madera",
-      "flame": "Más mármol, y gorgonas",
-      "inferno": "Hierro, gorgonas y poco margen"
+      "flame": "Mármol y hormigón, y gorgonas",
+      "inferno": "Hierro, bronce, gorgonas y poco margen"
     },
     "players": {
       "0": "Brontes",
@@ -1272,23 +1298,76 @@
     "weapons": {
       "hammer": "Martillo",
       "bolt": "Rayo de Zeus",
+      "arrows": "Flechas de Apolo",
+      "quake": "Tridente de Poseidón",
+      "abyss": "Bidente de Hades",
       "moon": "Luna de Artemisa",
-      "quake": "Terremoto de Poseidón",
-      "arrows": "Flechas de Apolo"
+      "spear": "Lanza de Atenea",
+      "feathers": "Plumas de Hera",
+      "ember": "Ascua de Hestia",
+      "winter": "Invierno de Deméter"
     },
     "weaponHints": {
-      "hammer": "Todas las veces que quieras.",
-      "bolt": "Cae desde arriba y atraviesa lo que haya bajo la mira. Una vez.",
-      "moon": "Llega flotando despacio y lo empuja todo. Una vez.",
-      "quake": "Sacude toda la estructura. Una vez.",
-      "arrows": "Tres a la vez, rápidas y rectas. Una vez."
+      "hammer": "Mantén pulsado Calentar y suelta para lanzar. Al rojo blanco vuela recto y golpea más fuerte. Lánzalo todas las veces que quieras.",
+      "bolt": "Cae desde arriba, perfora todo lo que haya bajo la mira y estalla al llegar abajo.",
+      "arrows": "Dos andanadas por un solo lanzamiento, cada una de tres flechas rápidas y rectas con su propia mira.",
+      "quake": "Sacude el suelo hasta soltar toda la estructura.",
+      "abyss": "Abre el inframundo, que se traga los bloques más cercanos a la mira.",
+      "moon": "Baja del cielo, y nada de lo que encuentra se queda en su sitio.",
+      "spear": "Atraviesa un bloque tras otro en línea recta.",
+      "feathers": "Hasta cinco rodean lo que haya en medio, cada una hacia su propio blanco.",
+      "ember": "Prende al instante una pieza de madera, y el fuego pasa a la madera que la toca. Dos ascuas por un solo lanzamiento.",
+      "winter": "Congela todo lo que rodea la mira, hasta que un golpe lo rompe como el hielo."
+    },
+    "volleysLeft": "{count, plural, one {Queda # andanada} other {Quedan # andanadas}}",
+    "embersLeft": "{count, plural, one {Queda # ascua} other {Quedan # ascuas}}",
+    "gifts": {
+      "hammer": "Vulcano te presta su martillo",
+      "bolt": "Zeus te presta su rayo",
+      "arrows": "Apolo te presta su arco",
+      "quake": "Poseidón te presta su tridente",
+      "abyss": "Hades te presta su bidente",
+      "moon": "Artemisa te presta la luna",
+      "spear": "Atenea te presta su lanza",
+      "feathers": "Hera te presta sus plumas",
+      "ember": "Hestia te presta un ascua",
+      "winter": "Deméter te presta el invierno"
+    },
+    "gift": {
+      "ready": "Ya puedes lanzarlo. Úsalo ahora, o cambia al martillo y guárdalo para después.",
+      "both": "El primero ya está listo. Cambia entre ellos y el martillo cuando quieras.",
+      "take": "Aceptar",
+      "takeAll": "Aceptarlos",
+      "news": "Nuevo aquí",
+      "begin": "Empezar"
     },
     "weapon": "Qué lanzar",
-    "heat": "Calentar",
-    "throw": "Lanzar",
+    "about": "{weapon}: qué hace",
+    "charge": {
+      "hammer": "Calentar",
+      "bolt": "Cargar",
+      "arrows": "Tensar",
+      "quake": "Agitar",
+      "abyss": "Invocar",
+      "moon": "Tensar",
+      "spear": "Afianzar",
+      "feathers": "Desplegar",
+      "winter": "Helar"
+    },
+    "release": {
+      "hammer": "Lanzar",
+      "bolt": "Fulminar",
+      "arrows": "Disparar",
+      "quake": "Sacudir",
+      "abyss": "Abrir",
+      "moon": "Disparar",
+      "spear": "Arrojar",
+      "feathers": "Enviar",
+      "ember": "Tirar",
+      "winter": "Soltar"
+    },
     "grip": "Tirar",
     "letGo": "Soltar",
-    "heatLevel": "Calor del martillo",
     "goldLeft": "{count, plural, one {Queda # bloque de oro} other {Quedan # bloques de oro}}",
     "eaglesLeft": "{name}: {count, plural, =0 {no quedan águilas} one {queda # águila} other {quedan # águilas}}",
     "scoreOf": "{name}: {count}",
@@ -1299,10 +1378,12 @@
     "turnOf": "Turno de {name}",
     "thinking": "{name} está pensando",
     "arena": "La arena",
-    "arenaHelp": "Arrastra sobre la torre para apuntar y sobre el aire para mirar alrededor. Las flechas apuntan, W A S D giran la vista, y Espacio calienta y lanza.",
+    "arenaHelp": "Arrastra sobre la torre para apuntar y sobre el aire para mirar alrededor. Las flechas apuntan, W A S D giran la vista, y Espacio carga y lanza.",
     "leave": "Salir",
     "again": "Empezar de nuevo",
-    "help": "Bloques y controles",
+    "restart": "Reiniciar",
+    "skip": "Saltar",
+    "help": "Reglas rápidas",
     "loading": "Encendiendo la fragua",
     "noPicture": "Tu navegador no puede dibujar la arena porque no tiene WebGL 2.",
     "stopped": "En la arena se ha roto algo que no debía. Empieza de nuevo para seguir.",
@@ -1328,11 +1409,24 @@
       "fire": "La vasija guarda fuego griego. Dale, y lanzará hacia fuera todo lo que tenga alrededor."
     },
     "controls": "Controles",
+    "ruleSteps": {
+      "aim": "Apunta",
+      "charge": "Carga",
+      "throw": "Lanza",
+      "topple": "Derriba"
+    },
+    "controlNames": {
+      "aim": "Apuntar",
+      "turn": "Mirar alrededor",
+      "zoom": "Acercarse",
+      "throw": "Lanzar",
+      "height": "Apuntar alto"
+    },
     "control": {
       "aim": "Arrastra sobre la torre para apuntar, o usa las flechas.",
       "turn": "Arrastra el aire para mirar alrededor, o usa W, A, S y D.",
       "zoom": "Usa la rueda o pellizca para acercarte.",
-      "throw": "Mantén pulsado Calentar o Espacio y suelta para lanzar. También valen dos toques: uno para calentar y otro para lanzar.",
+      "throw": "Mantén pulsado Espacio, o el botón junto a la barra, y suelta para lanzar. También valen dos toques: uno para cargar y otro para lanzar.",
       "height": "Los bloques altos se vuelcan con facilidad. Cuanto más abajo están, más firmes son."
     },
     "blocks": "Bloques",
@@ -1346,7 +1440,11 @@
       "mist": "Niebla",
       "eagle": "Águila",
       "hearth": "Fuego sagrado",
-      "adamant": "Adamantio"
+      "adamant": "Adamantio",
+      "concrete": "Hormigón",
+      "bronze": "Bronce",
+      "keystone": "Clave",
+      "laurel": "Laurel"
     },
     "blockHints": {
       "timber": "Ligera. Se rompe con un buen golpe.",
@@ -1358,8 +1456,13 @@
       "mist": "Desaparece al tocarla.",
       "eagle": "Lo que un castillo debe guardar. Se pierde cuando cae.",
       "hearth": "No debe caer.",
-      "adamant": "Lo que sostiene todo. Nada lo mueve."
-    }
+      "adamant": "Lo que sostiene todo. Nada lo mueve.",
+      "concrete": "El primer golpe fuerte solo lo agrieta. El segundo lo rompe.",
+      "bronze": "Nunca se rompe, y devuelve lo que lo golpea.",
+      "keystone": "Mantiene unido un arco. Rómpela, y sus vecinas se sueltan.",
+      "laurel": "Golpéalo o derríbalo para recuperar un lanzamiento."
+    },
+    "powersTitle": "Lo que prestan los dioses"
   },
   "trivia": {
     "you": "Quién juega",

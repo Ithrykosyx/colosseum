@@ -3,6 +3,7 @@ import type { Happening } from '@/vulcan/engine/arena';
 import { block } from '@/vulcan/engine/blocks';
 import {
   endTurn,
+  fallLate,
   medalFor,
   NOTHING,
   startMatch,
@@ -45,9 +46,36 @@ describe('one player bringing down gold', () => {
     expect(go(begin('gold', 1, 2), { gorgons: 2 }, { gold: 0 }).result?.winners).toEqual([]);
   });
 
+  it('gets a throw back for each laurel, but never more than were thrown', () => {
+    const third = go(go(go(begin('gold', 1))), { laurels: 1 });
+    expect(third.taken).toEqual([2]);
+    expect(go(begin('gold', 1), { laurels: 3 }).taken).toEqual([0]);
+  });
+
   it('loses when the sacred fire falls, even with the last of the gold', () => {
     const { result } = go(begin('gold', 1), { hearth: true, gold: 3 }, { gold: 0 });
     expect(result).toEqual({ winners: [], medal: null, hearth: true });
+  });
+});
+
+describe('what falls after the turn is over', () => {
+  const late = (match: Match, by: number, tally: Partial<Tally>, standing = STANDING) =>
+    fallLate(match, by, { ...NOTHING, ...tally }, standing);
+
+  it('wins with the throws there have been, and is not a throw of its own', () => {
+    const first = go(begin('gold', 1));
+    expect(late(first, 0, { gold: 1 }).taken).toEqual([1]);
+    const { result } = late(first, 0, { gold: 1 }, { ...STANDING, gold: 0 });
+    expect(result).toMatchObject({ winners: [0], medal: 3 });
+  });
+
+  it('still costs a throw for a gorgon', () => {
+    expect(late(go(begin('gold', 1)), 0, { gorgons: 1 }).taken).toEqual([2]);
+  });
+
+  it('goes to whoever threw, and leaves the turn with the next', () => {
+    const match = late(go(begin('spoils', 2)), 0, { gold: 3 });
+    expect(match).toMatchObject({ scores: [3, 0], taken: [1, 0], turn: 1 });
   });
 });
 
@@ -113,6 +141,7 @@ it('counts what happened by what each block is', () => {
     block('eagle', at, size, { side: 1 }),
     block('hearth', at, size),
     block('timber', at, size),
+    block('laurel', at, size),
   ];
   const happenings: Happening[] = [
     { type: 'quake' },
@@ -122,10 +151,14 @@ it('counts what happened by what each block is', () => {
     { type: 'fell', id: 3, at },
     { type: 'fell', id: 4, at },
     { type: 'broke', id: 4, at },
+    { type: 'laurel', id: 5, at },
+    { type: 'crumbled', id: 2, at },
+    { type: 'frost', at, radius: 2 },
   ];
   expect(tallyOf(happenings, blocks, 4)).toEqual({
     gold: 3,
     gorgons: 2,
+    laurels: 1,
     hearth: true,
     eagles: [0, 1],
     pulled: 1,

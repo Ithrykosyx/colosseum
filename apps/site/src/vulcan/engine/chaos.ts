@@ -31,6 +31,8 @@ interface Mix {
   /** How likely a part is marble instead of timber, and then iron. */
   marble: number;
   iron: number;
+  /** How much of the marble is concrete instead, and of the iron bronze. */
+  roman: number;
   gorgons: number;
   fires: number;
   mist: number;
@@ -44,6 +46,7 @@ const MIXES: Record<Hardness, Mix> = {
     towers: [1, 2],
     marble: 0.2,
     iron: 0,
+    roman: 0,
     gorgons: 0,
     fires: 0.8,
     mist: 0.1,
@@ -54,6 +57,7 @@ const MIXES: Record<Hardness, Mix> = {
     towers: [2, 3],
     marble: 0.5,
     iron: 0.06,
+    roman: 0.25,
     gorgons: 0.35,
     fires: 0.6,
     mist: 0.2,
@@ -64,6 +68,7 @@ const MIXES: Record<Hardness, Mix> = {
     towers: [3, 4],
     marble: 0.75,
     iron: 0.15,
+    roman: 0.4,
     gorgons: 0.7,
     fires: 0.45,
     mist: 0.2,
@@ -153,8 +158,12 @@ const PLACES: readonly (readonly (readonly [number, number])[])[] = [
 ];
 
 function tower(random: Random, mix: Mix, isLast: boolean): { blocks: Block[]; height: number } {
-  const stuff = (): Kind =>
-    random() < mix.iron ? 'iron' : random() < mix.marble ? 'marble' : 'timber';
+  const stuff = (): Kind => {
+    const isRoman = random() < mix.roman;
+    if (random() < mix.iron) return isRoman ? 'bronze' : 'iron';
+    if (random() < mix.marble) return isRoman ? 'concrete' : 'marble';
+    return 'timber';
+  };
   const blocks: Block[] = [];
   let height = 0;
   const parts = 2 + Math.floor(random() * 2);
@@ -210,6 +219,10 @@ export function holds(blocks: readonly Block[]): boolean {
   arena.dispose();
   return !happened && shift < 0.12;
 }
+
+/** What a level might look like, to be drawn and not played: nobody has checked that it stands. */
+export const sketch = (seed: number, hardness: Hardness): Block[] =>
+  draft(seeded(seed), MIXES[hardness]);
 
 /** A level nobody has seen. The same seed always gives the same one, and it always stands. */
 export function forge(seed: number, hardness: Hardness): Chaos {

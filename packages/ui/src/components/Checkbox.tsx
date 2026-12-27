@@ -7,6 +7,8 @@ interface OptionProps {
   hint?: string;
   lang?: string;
   icon?: ReactNode;
+  /** Shown over the full width above everything else. */
+  picture?: ReactNode;
   /** The mark goes above the label, for options too narrow to hold both side by side. */
   stacked?: boolean;
   /** Shared by options of which only one can be chosen. */
@@ -18,9 +20,10 @@ interface OptionProps {
 
 /** The one look for anything that can be chosen, whether alone or among others. */
 export function Option(props: OptionProps) {
-  const { label, hint, lang, icon, stacked = false, onChange, ...input } = props;
+  const { label, hint, lang, icon, picture, stacked = false, onChange, ...input } = props;
   return (
     <label className={styles.option} data-stacked={stacked} lang={lang}>
+      {picture && <span className={styles.picture}>{picture}</span>}
       <span className={styles.mark}>
         <input {...input} onChange={(event) => onChange(event.target.checked)} />
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

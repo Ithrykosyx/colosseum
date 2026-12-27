@@ -3,8 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MOTION_MS } from '@colosseum/ui/hooks/useLinger';
 import { TIP_DELAY, useTip } from '@colosseum/ui/hooks/useTip';
 
-function Control({ name, help }: { name: string | null; help?: string }) {
-  const { handlers, tip } = useTip(name, help);
+function Control(props: { name: string | null; help?: string; atOnce?: boolean }) {
+  const { handlers, tip } = useTip(props.name, props.help, { atOnce: props.atOnce });
   return (
     <>
       <button type="button" {...handlers}>
@@ -51,6 +51,25 @@ it('shows nothing to a pointer that only passes by, and goes when it leaves', ()
   pass(1000);
   screen.getByText('Pays when it closes');
   fireEvent.pointerLeave(screen.getByRole('button'));
+  pass(MOTION_MS);
+  expect(screen.queryByText('Pays when it closes')).toBeNull();
+});
+
+it('explains without the wait on a control made for that, and to a finger too', () => {
+  render(<Control name="Farm" help="Pays when it closes" atOnce />);
+  const button = screen.getByRole('button');
+  hover();
+  pass(TIP_DELAY.name);
+  screen.getByText('Pays when it closes');
+  fireEvent.pointerLeave(button);
+  pass(MOTION_MS);
+  expect(screen.queryByText('Pays when it closes')).toBeNull();
+  fireEvent.pointerDown(button, { pointerType: 'touch' });
+  fireEvent.pointerLeave(button, { pointerType: 'touch' });
+  fireEvent.click(button);
+  pass(MOTION_MS);
+  screen.getByText('Pays when it closes');
+  fireEvent.pointerDown(document.body);
   pass(MOTION_MS);
   expect(screen.queryByText('Pays when it closes')).toBeNull();
 });

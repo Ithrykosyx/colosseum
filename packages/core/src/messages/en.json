@@ -1195,13 +1195,21 @@
       "chaos": "Chaos"
     },
     "modeHints": {
-      "campaign": "Twelve towers, each ordered down by a god. Fewer throws earn a better medal.",
+      "campaign": "Thirty towers in Greece and in Rome, each ordered down by a god. Fewer throws earn a better medal.",
       "duel": "Two castles, just alike. Bring down all five of the other side’s eagles first.",
       "games": "Three contests for one to four, passing the hammer around.",
       "chaos": "A tower nobody has seen before. No two are the same, and all of them stand until you come along."
     },
     "lesson": "The apprentice",
     "lessonHint": "Learn to aim, heat and throw",
+    "chapter": "Chapter {number}",
+    "chapters": {
+      "greece": "Greece",
+      "rome": "Rome"
+    },
+    "medalCount": "{count}/{all} {medal}",
+    "lent": "Lent by a god: {names}",
+    "lentSecret": "{count, plural, one {A god lends something, still a secret} other {Gods lend # things, still a secret}}",
     "levels": {
       "kindling": "Kindling",
       "colonnade": "The colonnade",
@@ -1213,8 +1221,26 @@
       "vault": "The vault",
       "vesta": "Vesta’s table",
       "aqueduct": "The aqueduct",
+      "underworld": "The underworld",
       "moonrise": "Moonrise",
-      "colossus": "The colossus"
+      "horse": "The wooden horse",
+      "cerberus": "Cerberus",
+      "colossus": "The colossus",
+      "insula": "The insula",
+      "archway": "The archway",
+      "testudo": "The tortoise",
+      "ranks": "The ranks",
+      "triumph": "The triumph",
+      "mint": "The mint",
+      "baths": "The baths",
+      "granary": "The granary",
+      "lighthouse": "The lighthouse",
+      "bridge": "The frozen bridge",
+      "market": "The market",
+      "column": "The column",
+      "pantheon": "The Pantheon",
+      "circus": "The circus",
+      "amphitheater": "The amphitheater"
     },
     "locked": "Earn a medal in the one before",
     "medals": {
@@ -1240,7 +1266,7 @@
       "timber": "Light, and quick to break",
       "marble": "Heavy, and hard to break"
     },
-    "powerOf": "{name}’s power",
+    "powerOf": "Power for {name}",
     "game": "Game",
     "games": {
       "spoils": "Spoils",
@@ -1260,8 +1286,8 @@
     },
     "hardnessHints": {
       "ember": "One or two towers, mostly timber",
-      "flame": "More marble, and gorgons",
-      "inferno": "Iron, gorgons and little to spare"
+      "flame": "Marble and concrete, and gorgons",
+      "inferno": "Iron, bronze, gorgons and little to spare"
     },
     "players": {
       "0": "Brontes",
@@ -1271,24 +1297,77 @@
     },
     "weapons": {
       "hammer": "Hammer",
-      "bolt": "Zeus’s thunderbolt",
-      "moon": "Artemis’s moonshot",
-      "quake": "Poseidon’s earthquake",
-      "arrows": "Apollo’s arrows"
+      "bolt": "Zeus’ thunderbolt",
+      "arrows": "Apollo’s arrows",
+      "quake": "Poseidon’s trident",
+      "abyss": "Hades’ bident",
+      "moon": "Artemis’ moonshot",
+      "spear": "Athena’s spear",
+      "feathers": "Hera’s feathers",
+      "ember": "Hestia’s ember",
+      "winter": "Demeter’s winter"
     },
     "weaponHints": {
-      "hammer": "As often as you like.",
-      "bolt": "Strikes from above, through whatever is under the mark. Once.",
-      "moon": "Floats in slowly and pushes everything along. Once.",
-      "quake": "Shakes the whole structure loose. Once.",
-      "arrows": "Three at once, fast and straight. Once."
+      "hammer": "Hold Heat, and let go to throw. At white heat it flies true and hits hardest. Throw it as often as you like.",
+      "bolt": "Strikes from above, bores down through everything under the mark, and bursts at the bottom.",
+      "arrows": "Two volleys for one throw, each of three fast, straight arrows with a mark of their own.",
+      "quake": "Shakes the ground until the whole structure comes loose.",
+      "abyss": "Opens the underworld, which pulls the blocks nearest to the mark down into it.",
+      "moon": "Comes down from the sky, and nothing in its way stays where it was.",
+      "spear": "Goes straight through one block after another.",
+      "feathers": "Up to five of them fly around whatever is in the way, each to a target of its own.",
+      "ember": "Lights one piece of timber at once, and the fire spreads to the timber that touches it. Two embers for one throw.",
+      "winter": "Freezes everything around the mark, until a blow shatters it like ice."
+    },
+    "volleysLeft": "{count, plural, one {# volley left} other {# volleys left}}",
+    "embersLeft": "{count, plural, one {# ember left} other {# embers left}}",
+    "gifts": {
+      "hammer": "Vulcan lends you his hammer",
+      "bolt": "Zeus lends you his thunderbolt",
+      "arrows": "Apollo lends you his bow",
+      "quake": "Poseidon lends you his trident",
+      "abyss": "Hades lends you his bident",
+      "moon": "Artemis lends you the moon",
+      "spear": "Athena lends you her spear",
+      "feathers": "Hera lends you her feathers",
+      "ember": "Hestia lends you an ember",
+      "winter": "Demeter lends you the winter"
+    },
+    "gift": {
+      "ready": "It is ready to throw. Use it now, or switch to the hammer and save it for later.",
+      "both": "The first is ready to throw. Switch between them and the hammer as you like.",
+      "take": "Take it",
+      "takeAll": "Take them",
+      "news": "New here",
+      "begin": "Begin"
     },
     "weapon": "What to throw",
-    "heat": "Heat",
-    "throw": "Throw",
+    "about": "{weapon}: what it does",
+    "charge": {
+      "hammer": "Heat",
+      "bolt": "Charge",
+      "arrows": "Draw",
+      "quake": "Surge",
+      "abyss": "Summon",
+      "moon": "Draw",
+      "spear": "Steady",
+      "feathers": "Unfurl",
+      "winter": "Freeze"
+    },
+    "release": {
+      "hammer": "Throw",
+      "bolt": "Strike",
+      "arrows": "Loose",
+      "quake": "Shake",
+      "abyss": "Open",
+      "moon": "Loose",
+      "spear": "Cast",
+      "feathers": "Send",
+      "ember": "Toss",
+      "winter": "Release"
+    },
     "grip": "Pull",
     "letGo": "Let go",
-    "heatLevel": "Heat of the hammer",
     "goldLeft": "{count, plural, one {# block of gold left} other {# blocks of gold left}}",
     "eaglesLeft": "{name}: {count, plural, =0 {no eagles left} one {# eagle left} other {# eagles left}}",
     "scoreOf": "{name}: {count}",
@@ -1296,13 +1375,15 @@
     "round": "Turn {now} of {all}",
     "medalWithin": "{medal}: {count, plural, one {# throw} other {# throws}} or fewer",
     "isOut": "out",
-    "turnOf": "{name}’s turn",
+    "turnOf": "{name} is up",
     "thinking": "{name} is thinking",
     "arena": "The arena",
-    "arenaHelp": "Drag the tower to aim, and drag the air to look around it. Arrow keys aim, W A S D look around, and Space heats and throws.",
+    "arenaHelp": "Drag the tower to aim, and drag the air to look around it. Arrow keys aim, W A S D look around, and Space charges and throws.",
     "leave": "Leave",
     "again": "Start again",
-    "help": "Blocks and controls",
+    "restart": "Restart",
+    "skip": "Skip",
+    "help": "Quick rules",
     "loading": "Lighting the forge",
     "noPicture": "Your browser cannot draw the arena, because it lacks WebGL 2.",
     "stopped": "Something in the arena broke that should not have. Start again to go on.",
@@ -1328,11 +1409,24 @@
       "fire": "The pot holds Greek fire. Hit it, and it throws everything around it outward."
     },
     "controls": "Controls",
+    "ruleSteps": {
+      "aim": "Aim",
+      "charge": "Charge",
+      "throw": "Throw",
+      "topple": "Topple"
+    },
+    "controlNames": {
+      "aim": "Aim",
+      "turn": "Look around",
+      "zoom": "Look closer",
+      "throw": "Throw",
+      "height": "Aim high"
+    },
     "control": {
       "aim": "Drag on the tower to aim, or use the arrow keys.",
       "turn": "Drag the air to look around, or use W, A, S and D.",
       "zoom": "Scroll or pinch to look closer.",
-      "throw": "Hold Heat or Space, and let go to throw. A short press works too: once to heat, once to throw.",
+      "throw": "Hold Space, or the button beside the bar, and let go to throw. A short press works too: once to charge, once to throw.",
       "height": "Blocks high up are easy to topple. The lower they are, the firmer they sit."
     },
     "blocks": "Blocks",
@@ -1346,7 +1440,11 @@
       "mist": "Mist",
       "eagle": "Eagle",
       "hearth": "Sacred fire",
-      "adamant": "Adamant"
+      "adamant": "Adamant",
+      "concrete": "Concrete",
+      "bronze": "Bronze",
+      "keystone": "Keystone",
+      "laurel": "Laurel"
     },
     "blockHints": {
       "timber": "Light. A fair blow breaks it.",
@@ -1358,8 +1456,13 @@
       "mist": "Gone at a touch.",
       "eagle": "What a castle is there to keep. It is lost when it falls.",
       "hearth": "Must not fall.",
-      "adamant": "What everything stands on. Nothing moves it."
-    }
+      "adamant": "What everything stands on. Nothing moves it.",
+      "concrete": "The first hard blow only cracks it. The second breaks it.",
+      "bronze": "Never breaks, and throws back whatever strikes it.",
+      "keystone": "Holds an arch together. Break it, and its neighbors let go.",
+      "laurel": "Strike it or bring it down to get a throw back."
+    },
+    "powersTitle": "What the gods lend"
   },
   "trivia": {
     "you": "Who is playing",

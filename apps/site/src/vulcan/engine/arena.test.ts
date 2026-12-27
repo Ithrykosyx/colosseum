@@ -2,9 +2,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Arena, loadPhysics, type Happening } from '@/vulcan/engine/arena';
 import { block, type Block, type Kind, type Vec } from '@/vulcan/engine/blocks';
-import { crib } from '@/vulcan/engine/build';
+import { arch, crib } from '@/vulcan/engine/build';
 import { duel } from '@/vulcan/engine/castles';
-import { stack } from '@/vulcan/engine/levels';
+import { LEVEL_IDS, LEVELS, stack } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
 import type { Shot } from '@/vulcan/engine/weapons';
 
@@ -49,6 +49,55 @@ it('keeps an arena alive when the engine is asked for twice at once', () => {
   expect(settle(early).length).toBeGreaterThan(0);
 });
 
+it('comes to rest although what holds together still trembles in place', () => {
+  const arena = new Arena(nth(LEVELS, LEVEL_IDS.indexOf('amphitheater')).blocks());
+  arena.throw({ weapon: 'feathers', from: [0, 7, 18], to: [3, 6.9, 4.5], heat: 1 });
+  let ticks = 0;
+  while (!arena.settled && ticks < 1000) {
+    arena.step();
+    ticks++;
+  }
+  expect(ticks).toBeLessThan(300);
+});
+
+it.each(LEVELS)('leaves $id perfectly still until something is thrown', ({ blocks }) => {
+  const arena = new Arena(blocks());
+  const places = () => arena.pieces.map(({ at }) => at);
+  const before = places();
+  expect(arena.asleep).toBe(true);
+  for (let tick = 0; tick < 60; tick++) arena.step();
+  expect(places()).toEqual(before);
+});
+
+it('has everything resting on what is under it when a throw begins', () => {
+  for (const { id, blocks } of LEVELS) {
+    const arena = new Arena(blocks());
+    arena.throw({ weapon: 'hammer', from: [60, 40, 60], to: [80, 60, 80], heat: 1 });
+    for (let tick = 0; tick < 25; tick++) {
+      arena.step();
+      const sunk = arena.pieces.map(({ at, block: { at: before } }) => before[1] - at[1]);
+      expect(Math.max(...sunk), id).toBeLessThan(0.05);
+    }
+    arena.dispose();
+  }
+});
+
+it.each([0, 0.1, 0.2])('does not draw gold at %d back to what it rolls off', (x) => {
+  const { arena } = after(
+    [
+      FLOOR,
+      block('iron', [-0.6, 2.9, 0], [1.2, 1.8, 1.2]),
+      block('timber', [1, 2.9, 0], [2, 1.8, 1.2]),
+      block('gold', [x, 4.2, 0], [0.8, 0.8, 0.8]),
+      // Raises the heart, below which neighbors cling the hardest.
+      ...[2.8, 4.4, 6, 7.6].map((y) => block('iron', [-3, y, 0], [1.6, 1.6, 1.6])),
+    ],
+    hammer([1.4, 2.9, 0.6], 0.5),
+  );
+  expect(nth(arena.pieces, 2).state).toBe('gone');
+  expect(nth(arena.pieces, 3).at[0]).toBeGreaterThan(x);
+});
+
 describe('blows', () => {
   it('break timber where marble holds', () => {
     expect(after([FLOOR, cube('timber')], hammer([0, 2.6, 0], 0.6)).types).toContain('broke');
@@ -71,6 +120,65 @@ describe('blows', () => {
     expect(nth(arena.pieces, 1).state).toBe('gone');
   });
 
+  it('only crack concrete at first, and then break it', () => {
+    const arena = new Arena([FLOOR, block('concrete', [0, 3, 0], [2, 2, 2])]);
+    const blow = () => {
+      arena.throw(hammer([0, 2.6, 0], 1));
+      return settle(arena).map(({ type }) => type);
+    };
+    const first = blow();
+    expect(first).toContain('cracked');
+    expect(first).not.toContain('broke');
+    expect(blow()).toContain('broke');
+  });
+
+  // `to` is on the foot of a tower, and `off` is where it is thrown from, seen from there.
+  it.each<[string, Vec, Vec, number]>([
+    ['on its narrow side', [0.4, 2.8, 0], [13, 1, 0], 0.6],
+    ['on its broad side', [0, 2.8, 1], [0, 1, 13], 0.6],
+    ['at a slant', [0, 2.8, 1], [9, 1, 9], 0.6],
+    ['almost along it', [0, 2.8, 1], [12, 1, 4.4], 0.6],
+  ])('crack concrete at the foot of a tower %s', (_, to, off, heat) => {
+    const foot = block('concrete', [0, 2.8, 0], [0.8, 1.6, 2]);
+    const tower = [
+      FLOOR,
+      foot,
+      ...[4.4, 6, 7.6].map((y) => block('marble', [0, y, 0], [0.8, 1.6, 2])),
+    ];
+    const from: Vec = [to[0] + off[0], to[1] + off[1], to[2] + off[2]];
+    expect(after(tower, { weapon: 'hammer', from, to, heat }).types).toContain('cracked');
+  });
+
+  it('do not crack concrete by a feeble blow', () => {
+    const { types } = after([FLOOR, block('concrete', [0, 3, 0], [2, 2, 2])], hammer([0, 3, 0], 0));
+    expect(types).toContain('hit');
+    expect(types).not.toContain('cracked');
+  });
+
+  it('are thrown back by bronze, as they are not by iron', () => {
+    const back = (kind: Kind) => {
+      const arena = new Arena([FLOOR, block(kind, [0, 3.5, 0], [3, 3, 1])]);
+      arena.throw(hammer([0, 3.5, 0], 1));
+      for (let tick = 0; tick < 90; tick++) arena.step();
+      return arena.flying[0]?.at[2] ?? 0;
+    };
+    expect(back('bronze')).toBeGreaterThan(back('iron') + 5);
+  });
+
+  it('bring down an arch by its keystone', () => {
+    const blocks = [FLOOR, ...arch([0, 2, 0], 3, 2, 1.2, 'marble')];
+    const keystone = blocks.find(({ kind }) => kind === 'keystone');
+    if (!keystone) throw new Error('No keystone');
+    const { arena, types } = after(blocks, hammer(keystone.at, 1));
+    expect(types).toContain('loosened');
+    expect(toppled(arena)).toBe(blocks.length - 2);
+  });
+
+  it('win a laurel once, whether it is struck or falls', () => {
+    const { types } = after([FLOOR, cube('laurel')], hammer([0, 2.6, 0], 1));
+    expect(types.filter((type) => type === 'laurel')).toHaveLength(1);
+  });
+
   it('make mist vanish at a touch', () => {
     expect(after([FLOOR, cube('mist')], hammer([0, 2.6, 0], 0.6)).types).toContain('vanished');
   });
@@ -88,8 +196,20 @@ describe('falling', () => {
   });
 
   it('is reported once for anything else', () => {
-    expect(drop('eagle')).toEqual(['fell']);
+    expect(drop('eagle').filter((type) => type === 'fell')).toHaveLength(1);
     expect(drop('gorgon')).toEqual(['fell']);
+  });
+
+  it('ends in dust soon after, so that nothing is left lying around', () => {
+    const arena = new Arena([block('adamant', [20, 0.5, 0], [1, 1, 1]), cube('marble')], true);
+    const ticks = { fell: 0, crumbled: 0 };
+    for (let tick = 1; tick < 1000 && !arena.settled; tick++) {
+      for (const { type } of arena.step())
+        if (type === 'fell' || type === 'crumbled') ticks[type] = tick;
+    }
+    expect(nth(arena.pieces, 1).state).toBe('gone');
+    expect(ticks.crumbled - ticks.fell).toBeGreaterThan(10);
+    expect(ticks.crumbled - ticks.fell).toBeLessThan(90);
   });
 });
 
@@ -180,6 +300,20 @@ describe('powers', () => {
     expect(types.filter((type) => type === 'broke').length).toBeGreaterThan(1);
   });
 
+  it('bore down to the foot of a tower, and then burst there', () => {
+    const tower = [FLOOR, ...crib([0, 2, 0], 10, 'marble')];
+    const arena = new Arena(tower);
+    arena.throw({ weapon: 'bolt', from: [0, 8, 17], to: [0, 7.5, 0.9], heat: 1 });
+    const [first] = arena.step().filter(({ type }) => type === 'bolt');
+    if (first?.type !== 'bolt') throw new Error('No lightning');
+    expect(first.foot[1]).toBeLessThan(3);
+    expect(arena.settled).toBe(false);
+    const all = settle(arena);
+    expect(all.filter(({ type }) => type === 'thunder')).toHaveLength(1);
+    const standing = arena.pieces.filter(({ state }) => state === 'whole');
+    expect(standing.length).toBeLessThan((tower.length * 2) / 3);
+  });
+
   it('send three arrows and one moon', () => {
     const arena = new Arena([FLOOR, cube('iron')]);
     const shot = hammer([0, 2.6, 0], 1);
@@ -188,6 +322,117 @@ describe('powers', () => {
     arena.throw({ ...shot, weapon: 'moon' });
     expect(arena.flying).toHaveLength(4);
   });
+});
+
+describe('what the gods lend', () => {
+  const count = (types: readonly string[], wanted: string) =>
+    types.filter((type) => type === wanted).length;
+  const lent = (weapon: Shot['weapon'], at: Vec, heat = 1) => ({ ...hammer(at, heat), weapon });
+
+  it('is a spear that goes through more than a hammer does', () => {
+    const row = [2, 0, -2].map((z) => block('timber', [0, 2.6, z], [1.2, 1.2, 0.5]));
+    expect(count(after([FLOOR, ...row], lent('spear', [0, 2.6, 2])).types, 'broke')).toBe(3);
+    expect(count(after([FLOOR, ...row], hammer([0, 2.6, 2], 1)).types, 'broke')).toBeLessThan(3);
+  });
+
+  it('is a feather that finds gold behind a wall nothing can break', () => {
+    const wall = block('bronze', [0, 3.2, 1.5], [6, 2.4, 0.5]);
+    const gold = [-2, 0, 2].map((x) => cube('gold', [x, 2.6, -1]));
+    const { arena, types } = after([FLOOR, wall, ...gold], lent('feathers', [0, 3, 1.5]));
+    expect(count(types, 'scored')).toBeGreaterThan(1);
+    expect(nth(arena.pieces, 1).state).toBe('whole');
+    // Won where it stood, not pushed off the edge.
+    expect(nth(arena.pieces, 2).at[1]).toBeCloseTo(2.6, 1);
+  });
+
+  it('is an ember that burns timber and what timber it touches, and nothing else', () => {
+    const beams = [-1.3, 0, 1.3].map((x) => cube('timber', [x, 2.6, 0]));
+    const blocks = [FLOOR, ...beams, cube('marble', [3, 2.6, 0])];
+    const { arena, types } = after(blocks, lent('ember', [0, 2.6, 0.6]));
+    expect(count(types, 'burnt')).toBe(3);
+    expect(nth(arena.pieces, 4).state).toBe('whole');
+  });
+
+  it('is an ember whose fire spreads only once, however far the timber goes on', () => {
+    const beams = [-2.6, -1.3, 0, 1.3, 2.6].map((x) => cube('timber', [x, 2.6, 0]));
+    const { arena, types } = after([FLOOR, ...beams], lent('ember', [0, 2.6, 0.6]));
+    expect(count(types, 'burnt')).toBe(3);
+    for (const id of [1, 5]) expect(nth(arena.pieces, id).state).toBe('whole');
+  });
+
+  it('is an ember that lets fall what stood on the last thing to burn', () => {
+    const post = block('timber', [0, 3, 0], [1.2, 2, 1.2]);
+    const plank = block('timber', [0, 4.3, 0], [3, 0.6, 3]);
+    const load = cube('marble', [0, 5.2, 0]);
+    const { arena, types } = after([FLOOR, post, plank, load], lent('ember', [0, 3, 0.6]));
+    expect(count(types, 'burnt')).toBe(2);
+    expect(nth(arena.pieces, 3).at[1]).toBeLessThan(2.8);
+  });
+
+  it('is an ember that picks what it strikes, or else the timber next to that', () => {
+    const [timber, marble] = [cube('timber', [1.3, 2.6, 0]), cube('marble', [0, 2.6, 0])];
+    const arena = new Arena([FLOOR, marble, timber, cube('marble', [-3, 2.6, 0])]);
+    const pick = (x: number) => arena.tinder([x, 3.6, 13], [x, 2.6, 0.6])?.id;
+    expect([pick(1.3), pick(0.2), pick(-3)]).toEqual([2, 2, undefined]);
+  });
+
+  it('is an ember that lights what it picked and not what it passes close by', () => {
+    const posts = [-2, 2].map((x) => block('marble', [x, 2.9, 3], [1, 1.8, 1]));
+    const lintel = block('timber', [0, 4.1, 3], [5, 0.6, 1]);
+    const shot = { from: [0, 5.2, 13], to: [0, 2.6, -2.4] } as const;
+    const arena = new Arena([FLOOR, cube('timber', [0, 2.6, -3]), ...posts, lintel]);
+    expect(arena.tinder(shot.from, shot.to)?.id).toBe(1);
+    arena.throw({ weapon: 'ember', heat: 1, ...shot });
+    const lit: Happening[] = [];
+    for (let tick = 0; tick < 60; tick++) lit.push(...arena.step());
+    expect(lit.filter(({ type }) => type === 'lit')).toMatchObject([{ id: 1 }]);
+  });
+
+  it('is an ember that lights what it picked even when it is thrown past it', () => {
+    const [from, to] = [
+      [0, 3.5, 13],
+      [0, 3.5, 0],
+    ] as const;
+    const { types } = after([FLOOR, cube('timber')], { weapon: 'ember', heat: 1, from, to });
+    expect(count(types, 'burnt')).toBe(1);
+  });
+
+  it('is a winter after which even iron shatters', () => {
+    const iron = [0, 2.4].map((x) => cube('iron', [x, 2.6, 0]));
+    const arena = new Arena([FLOOR, ...iron]);
+    arena.throw(lent('winter', [0, 2.6, 0.6]));
+    settle(arena);
+    expect(nth(arena.pieces, 2).frozen).toBe(true);
+    arena.throw(hammer([2.4, 2.6, 0.6], 0.6));
+    expect(settle(arena).map(({ type }) => type)).toContain('broke');
+  });
+
+  it('is an underworld that swallows more the longer it is summoned', () => {
+    const pile = [FLOOR, ...crib([0, 2, 0], 6, 'timber')];
+    const swallowed = (heat: number) =>
+      count(after(pile, lent('abyss', [0, 3.5, 0], heat)).types, 'swallowed');
+    expect(swallowed(0)).toBeGreaterThan(0);
+    expect(swallowed(1)).toBeGreaterThan(swallowed(0));
+  });
+
+  it('is a moon that no tower of marble throws back', () => {
+    const tower = [FLOOR, ...crib([0, 2, 0], 10, 'marble')];
+    const from: Vec = [0, 18, 17];
+    const { arena } = after(tower, { weapon: 'moon', from, to: [0, 6, 0], heat: 1 });
+    expect(toppled(arena)).toBeGreaterThan(tower.length / 2);
+  });
+});
+
+it('foresees where each of three arrows lands', () => {
+  const arena = new Arena([FLOOR, block('iron', [0, 4, 0], [7, 4, 1])]);
+  const shot: Shot = { ...hammer([0, 4, 0.5], 1), weapon: 'arrows' };
+  const [left, middle, right] = arena.foresee(shot);
+  if (!left || !middle || !right) throw new Error('Not three');
+  expect(middle[0]).toBeCloseTo(0);
+  expect(left[0]).toBeCloseTo(-right[0]);
+  expect(Math.abs(left[0])).toBeGreaterThan(0.5);
+  for (const [, , z] of [left, middle, right]) expect(z).toBeCloseTo(0.5, 1);
+  expect(arena.flying).toHaveLength(0);
 });
 
 describe('tongs', () => {

@@ -22,8 +22,8 @@ it('previews every shared component', () => {
       <Gallery />
     </IntlProvider>,
   );
-  // Matched by card heading, because a sample may itself be a region with the component's name.
+  // Matched by the code in the card's heading, because a sample may carry the component's name too.
   for (const name of components) {
-    expect(screen.getByRole('heading', { level: 3, name })).toBeTruthy();
+    expect(screen.getByText(name, { selector: 'h3 > code' })).toBeTruthy();
   }
 });

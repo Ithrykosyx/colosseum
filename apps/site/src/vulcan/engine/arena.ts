@@ -7,14 +7,35 @@ import {
   toughnessOf,
   volumeOf,
   type Block,
+  type Kind,
   type Shape,
   type Vec,
 } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
 import {
+  cornersOf,
+  lengthOf,
+  meeting,
+  minus,
+  plus,
+  reachOf,
+  rotate,
+  scaled,
+  turnOf,
+  type Turn,
+} from '@/vulcan/engine/shapes';
+import {
+  abyssHunger,
+  abyssRadius,
+  boltDepth,
+  featherCount,
+  frostRadius,
   GRAVITY,
   isMissile,
   MISSILES,
+  QUAKE_RADIUS,
+  spearDepth,
+  thunderRadius,
   velocitiesOf,
   type Shot,
   type Weapon,
@@ -22,29 +43,68 @@ import {
 
 export const TICK = 1 / 60;
 
-/** How firmly neighbors cling, as a share of the lighter one's weight, by height over the heart. */
-const CLING = { below: 5, above: 0.9 };
-/** Neighbors that have been pulled this far apart let go of each other for good. */
-const REACH = 0.22;
-const STIFFNESS = 260;
-/** How many times as heavy the lowest and highest blocks are as what they are made of. */
-const BALLAST = { low: 2.8, high: 0.8 };
+/**
+ * How neighbors cling below the heart and above it, as a share of the lighter one's weight. They
+ * let go for good once they are too far apart, or lean too many degrees away from each other.
+ */
+const HOLD = {
+  below: { share: 5, reach: 0.22, lean: 26, stiffness: 260, fades: false },
+  above: { share: 0.9, reach: 0.1, lean: 8, stiffness: 120, fades: true },
+};
+/** What is only set down on top, and rolls off as soon as it tips. */
+const LOOSE: ReadonlySet<Kind> = new Set(['gold', 'laurel']);
+/** How much of the swing between two neighbors is lost, or they would tremble for ever. */
+const GIVE = 4;
+/** How far a drum's rim is rounded off. What stands on a sharp one falls into it before it holds. */
+const RIM = 0.02;
+/** How many times as heavy as what they are made of blocks are at the foot, the heart and the top. */
+const BALLAST = { low: 5, heart: 1.8, high: 0.8 };
 /** How much harder the lowest blocks are to break. It fades to nothing at the heart. */
 const FOOTING = 2;
 
 const MISSILE_LIFE = 260;
-/** A quake sways what is within its radius of the mark, and the top of it more than the foot. */
-const QUAKE = { ticks: 110, radius: 9, pace: 0.22, foot: 0.3, top: 2.2 };
-/** Everything has come to rest once nothing moved faster than this for this many ticks. */
-const STILL = { speed: 0.16, ticks: 24, longest: 900 };
-/** After so many ticks what still rocks is slowed more and more, or it could go on for ages. */
-const TIRING = { after: 240, spin: 0.1, speed: 0.015 };
+/** Arrows are gone sooner, because the next ones are waiting. */
+const ARROW_LIFE = 110;
+/** A quake sways the top more than the foot. */
+const QUAKE = { ticks: 110, pace: 0.22, foot: 0.3, top: 2.2 };
+/**
+ * Everything has come to rest once nothing got further than this in so many ticks. Speed would not
+ * do, because what is held by its neighbors can tremble in place for ages.
+ */
+const STILL = { stray: 0.06, ticks: 24, longest: 900 };
 const DRAG = { speed: 0.05, spin: 0.35 };
+/**
+ * What trembles is on average where it was from one spell of ticks to the next. What creeps goes
+ * no faster than before, and would lie still in reality. What gives way does neither.
+ */
+const TREMBLE = { spell: 60, stray: 0.004, creep: 0.02, faster: 1.1 };
+/**
+ * What has rocked on one spot for so many ticks loses its swing, as anything real does. It is far
+ * too little to hold up what is falling, and is over once a piece gets this far from the spot.
+ */
+const ROCKING = { after: 120, spot: 0.5, drag: { speed: 0.3, spin: 3 } };
 /** What lies on the ground stays there instead of rolling about. */
 const LYING = { speed: 1.6, spin: 3 };
 const TUG_SPEED = 1.5;
-
-type Turn = readonly [x: number, y: number, z: number, w: number];
+/** What has fallen lies there for so many ticks, and then crumbles away. */
+const LYING_FOR = 34;
+/**
+ * What a thrown thing cracks concrete with, as a share of what breaks it, however low it stands.
+ * A crack only counts as the first blow once it is over.
+ */
+const CRACKED = { from: 0.4, after: 10, left: 0.45 };
+/** Frozen, even iron breaks like thin marble, and nothing has a hold on anything. */
+const FROZEN = { hardest: 52, left: 0.22, friction: 0.04 };
+/** Ticks until timber has burned up, and until it has set light to what it touches. */
+const BURNING = { ticks: 84, spreads: 34, reach: 0.14 };
+/** An ember that lands no further than this from something that burns sets it on fire. */
+const TINDER = 1.4;
+/** What the abyss draws in is swallowed once it is this close to the mark. */
+const ABYSS = { ticks: 84, mouth: 1.15, pull: 55 };
+/** A thunderbolt lies buried for so many ticks before it bursts. */
+const FUSE = 14;
+/** Feathers rise for so many ticks before they look for gold, and may go around to reach it. */
+const FEATHERS = { rise: 14, around: 3, up: 0.3, near: 1.2, speed: 26, turn: 0.22, blow: 42 };
 
 export interface Pose {
   at: Vec;
@@ -60,6 +120,9 @@ export interface Piece extends Pose {
   state: 'whole' | 'gone';
   /** Has reached the ground, or come to rest below where everything stood. */
   fallen: boolean;
+  /** Has had the first of the two blows that concrete takes. */
+  cracked: boolean;
+  frozen: boolean;
 }
 
 export interface Flying extends Pose {
@@ -70,10 +133,16 @@ export interface Flying extends Pose {
 
 export type Happening =
   | { type: 'hit'; id: number; at: Vec; force: number }
-  | { type: 'broke' | 'vanished' | 'taken'; id: number; at: Vec }
-  | { type: 'scored' | 'fell'; id: number; at: Vec }
+  | {
+      type: 'broke' | 'vanished' | 'taken' | 'crumbled' | 'burnt' | 'swallowed';
+      id: number;
+      at: Vec;
+    }
+  | { type: 'cracked' | 'loosened' | 'lit' | 'froze'; id: number; at: Vec }
+  | { type: 'scored' | 'laurel' | 'fell'; id: number; at: Vec }
   | { type: 'burst'; id: number; at: Vec; radius: number }
-  | { type: 'bolt'; at: Vec }
+  | { type: 'frost' | 'abyss' | 'thunder'; at: Vec; radius: number }
+  | { type: 'bolt'; at: Vec; foot: Vec }
   | { type: 'quake' };
 
 interface Bond {
@@ -82,6 +151,7 @@ interface Bond {
   /** Where the two meet, as each of them sees it. */
   onA: Vec;
   onB: Vec;
+  hold: (typeof HOLD)[keyof typeof HOLD];
   cap: number;
 }
 
@@ -95,6 +165,13 @@ interface Thrown extends Flying {
   rigid: Rapier.RigidBody;
   age: number;
   struck: boolean;
+  heat: number;
+  /** How it flew before whatever it struck. */
+  velocity: Vec;
+  /** What a spear has gone through, or the one block a feather or an ember is after. */
+  met: number[];
+  /** Where a feather goes first. */
+  via: Vec | null;
 }
 
 let rapier: typeof Rapier | null = null;
@@ -116,51 +193,8 @@ export function loadPhysics(): Promise<void> {
   return loading;
 }
 
-const turnOf = (degrees: number): Turn => {
-  const half = (degrees * Math.PI) / 360;
-  return [0, Math.sin(half), 0, Math.cos(half)];
-};
-
-/** Turns a direction, or turns it back. */
-function rotate([x, y, z]: Vec, [a, b, c, w]: Turn, back = false): Vec {
-  const [i, j, k] = back ? [-a, -b, -c] : [a, b, c];
-  const [tx, ty, tz] = [2 * (j * z - k * y), 2 * (k * x - i * z), 2 * (i * y - j * x)];
-  return [x + w * tx + j * tz - k * ty, y + w * ty + k * tx - i * tz, z + w * tz + i * ty - j * tx];
-}
-
-const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const plus = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const scaled = ([x, y, z]: Vec, by: number): Vec => [x * by, y * by, z * by];
 const xyz = ([x, y, z]: Vec) => ({ x, y, z });
 const from = ({ x, y, z }: Rapier.Vector): Vec => [x, y, z];
-
-/** The half of the space a block takes up along each axis. */
-function reachOf({ size: [w, h, d], turn }: Block): Vec {
-  const angle = (turn * Math.PI) / 180;
-  const [cos, sin] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))];
-  return [(w * cos + d * sin) / 2, h / 2, (w * sin + d * cos) / 2];
-}
-
-/** The middle of where two blocks touch, or null if they do not. */
-export function meeting(a: Block, b: Block): Vec | null {
-  const [reachA, reachB] = [reachOf(a), reachOf(b)];
-  const middle: number[] = [];
-  let apart = 0;
-  for (const axis of [0, 1, 2] as const) {
-    const low = Math.max(a.at[axis] - reachA[axis], b.at[axis] - reachB[axis]);
-    const high = Math.min(a.at[axis] + reachA[axis], b.at[axis] + reachB[axis]);
-    if (high - low < -0.03) return null;
-    // Sharing only an edge is not touching.
-    if (high - low < 0.06) apart++;
-    middle.push((low + high) / 2);
-  }
-  return apart > 1 ? null : [nth(middle, 0), nth(middle, 1), nth(middle, 2)];
-}
-
-export function wedgeCorners([w, h, d]: Vec): Float32Array {
-  const [x, y, z] = [w / 2, h / 2, d / 2];
-  return new Float32Array([-x, -y, -z, x, -y, -z, 0, y, -z, -x, -y, z, x, -y, z, 0, y, z]);
-}
 
 /** What stands in the arena and everything that happens to it, one sixtieth of a second a time. */
 export class Arena {
@@ -177,8 +211,22 @@ export class Arena {
   private happenings: Happening[] = [];
   private quake: { left: number; at: Vec; along: Vec; strength: number } | null = null;
   private tug: { id: number; toward: Vec } | null = null;
+  private buried: { left: number; at: Vec; heat: number } | null = null;
+  private abyss: { left: number; at: Vec; radius: number; hunger: number } | null = null;
+  /** Ticks left of what lies on the ground, and of what burns. */
+  private readonly lying = new Map<number, number>();
+  private readonly burning = new Map<number, { left: number; spreads: boolean }>();
+  private readonly cracks = new Map<number, number>();
   private quiet: number = STILL.ticks;
+  /** Where each piece was when it last got anywhere. */
+  private readonly rests: Pose[];
+  /** The spot each piece is on, and for how many ticks it has been moving there. */
+  private readonly spots: { at: Vec; rocked: number }[];
+  /** Sums of where the top of each piece was, for this spell of ticks and the last one. */
+  private sums: { ticks: number; now: Vec[]; before: Vec[] | null; strides: number[] };
   private restless = 0;
+  /** Ticks since it was made. */
+  private age = 0;
   private count = 0;
 
   /**
@@ -211,6 +259,8 @@ export class Arena {
         was: pose,
         state: old && !near(old) ? 'gone' : (old?.state ?? 'whole'),
         fallen: old?.fallen ?? false,
+        cracked: old?.cracked ?? false,
+        frozen: old?.frozen ?? false,
       };
     });
 
@@ -219,25 +269,42 @@ export class Arena {
       rapier.ColliderDesc.cuboid(200, 1, 200).setTranslation(0, -1, 0).setFriction(1),
       ground,
     );
+    this.rests = this.pieces.map(({ at, turn }) => ({ at, turn }));
+    this.spots = this.pieces.map(({ at }) => ({ at, rocked: 0 }));
+    this.sums = { ticks: 0, now: this.pieces.map(() => [0, 0, 0]), before: null, strides: [] };
     this.bodies = this.pieces.map((piece) =>
       piece.state === 'gone' ? null : this.embody(piece, awake),
     );
+    for (const { id, state, fallen } of this.pieces) {
+      if (fallen && state === 'whole') this.lying.set(id, LYING_FOR);
+    }
     this.bonds = before ? before.bonds.map((bond) => ({ ...bond })) : this.bind(blocks);
     if (awake) this.quiet = 0;
-    // Nothing can be looked for before the first step.
+    // Nothing can be looked for before the first step, which wakes what touches.
     this.world.step();
+    if (!before && !awake) this.bodies.forEach((body) => body?.rigid.sleep());
   }
 
   get flying(): readonly Flying[] {
     return this.thrown;
   }
 
+  /** Whether a turn may end. Something may still be about to give way, slowly. */
   get settled(): boolean {
     return (
       !this.thrown.length &&
       !this.quake &&
+      !this.abyss &&
+      !this.buried &&
+      !this.lying.size &&
+      !this.burning.size &&
       (this.quiet >= STILL.ticks || this.restless > STILL.longest)
     );
+  }
+
+  /** Whether nothing moves at all any more, so that time makes no difference. */
+  get asleep(): boolean {
+    return this.settled && this.bodies.every((body) => !body || idle(body));
   }
 
   /** The same arena at this moment, to try something out in around one place. */
@@ -260,7 +327,11 @@ export class Arena {
     const { weapon } = shot;
     if (isMissile(weapon)) this.hurl(shot, weapon);
     else if (weapon === 'bolt') this.strike(shot);
-    else {
+    else if (weapon === 'abyss') {
+      const radius = abyssRadius(shot.heat);
+      this.abyss = { left: ABYSS.ticks, at: shot.to, radius, hunger: abyssHunger(shot.heat) };
+      this.happenings.push({ type: 'abyss', at: shot.to, radius });
+    } else {
       const [x, , z] = minus(shot.to, shot.from);
       const length = Math.hypot(x, z) || 1;
       this.quake = {
@@ -289,48 +360,85 @@ export class Arena {
     for (const bond of this.bonds) this.cling(bond);
     this.bonds = this.bonds.filter(({ cap }) => cap > 0);
     this.shake();
+    this.devour();
+    this.thunder();
+    this.seek();
     this.drag();
-    this.tire();
     world.step(this.queue);
 
     const blows = this.readBlows();
-    let fastest = 0;
+    let strays = 0;
     this.bodies.forEach((body, id) => {
       const piece = nth(this.pieces, id);
       if (!body || piece.block.kind === 'adamant') return;
       const blow = blows.get(id) ?? 0;
       if (body.rigid.isSleeping() && !blow) {
         piece.was = piece;
+        nth(this.spots, id).rocked = 0;
         return;
       }
-      fastest = Math.max(fastest, this.follow(piece, body));
+      this.follow(piece, body);
+      if (strayOf(nth(this.rests, id), piece) > STILL.stray) {
+        this.rests[id] = { at: piece.at, turn: piece.turn };
+        strays++;
+      }
+      this.steady(piece, body);
       this.judge(piece, body, blow);
     });
     this.track();
-    this.quiet = fastest < STILL.speed ? this.quiet + 1 : 0;
+    this.burn();
+    this.crumble();
+    this.quiet = strays ? 0 : this.quiet + 1;
     this.restless++;
+    this.lull();
+    this.age++;
     return this.happenings.splice(0);
   }
 
   /** The nearest standing block that a line meets, and where. */
-  look(start: Vec, toward: Vec): { id: number; at: Vec; normal: Vec } | null {
+  look(
+    start: Vec,
+    toward: Vec,
+    furthest = 200,
+    past: readonly number[] = [],
+  ): { id: number; at: Vec } | null {
     const ray = new this.engine.Ray(xyz(start), xyz(toward));
-    const hit = this.world.castRayAndGetNormal(
+    const hit = this.world.castRay(
       ray,
-      200,
+      furthest,
       true,
       undefined,
       undefined,
       undefined,
       undefined,
-      (each) => this.owners.has(each.handle),
+      ({ handle }) => {
+        const id = this.owners.get(handle);
+        return id !== undefined && !past.includes(id);
+      },
     );
-    if (!hit) return null;
-    return {
-      id: this.owners.get(hit.collider.handle) ?? -1,
-      at: from(ray.pointAt(hit.timeOfImpact)),
-      normal: from(hit.normal),
-    };
+    const id = hit && this.owners.get(hit.collider.handle);
+    if (!hit || id === null || id === undefined) return null;
+    return { id, at: from(ray.pointAt(hit.timeOfImpact)) };
+  }
+
+  /** Where everything a shot sends flying would land, if nothing moved until then. */
+  foresee(shot: Shot): Vec[] {
+    if (!isMissile(shot.weapon)) return [shot.to];
+    const missile = MISSILES[shot.weapon];
+    return velocitiesOf(shot, missile).map((velocity) => {
+      const [x, rise, z] = velocity;
+      let [at, y] = [shot.from, rise];
+      for (let i = 0; i < 60; i++) {
+        const step: Vec = [x / 20, y / 20, z / 20];
+        const hit = this.look(at, step, 1);
+        if (hit) return hit.at;
+        const next = plus(at, step);
+        if (next[1] <= 0) return scaled(plus(at, next), 0.5);
+        at = next;
+        y -= (GRAVITY * missile.gravity) / 20;
+      }
+      return at;
+    });
   }
 
   /** With the tongs, only a block that something else rests on may be pulled. */
@@ -355,8 +463,11 @@ export class Arena {
   private shapeOf(shape: Shape, size: Vec): Rapier.ColliderDesc {
     const { ColliderDesc } = this.engine;
     const [w, h, d] = size;
-    if (shape === 'drum') return ColliderDesc.cylinder(h / 2, Math.min(w, d) / 2);
-    const hull = shape === 'wedge' ? ColliderDesc.convexHull(wedgeCorners(size)) : null;
+    if (shape === 'drum') {
+      return ColliderDesc.roundCylinder(h / 2 - RIM, Math.min(w, d) / 2 - RIM, RIM);
+    }
+    const corners = cornersOf(shape, size);
+    const hull = corners && ColliderDesc.convexHull(corners);
     return hull ?? ColliderDesc.cuboid(w / 2, h / 2, d / 2);
   }
 
@@ -367,10 +478,12 @@ export class Arena {
 
   /** Low blocks weigh more for their size than high ones, which is what keeps them in place. */
   private ballast(height: number): number {
-    return BALLAST.low + (BALLAST.high - BALLAST.low) * this.rise(height);
+    const { low, heart, high } = BALLAST;
+    const over = 2 * this.rise(height) - 1;
+    return heart + (over < 0 ? heart - low : high - heart) * over;
   }
 
-  private embody({ id, block, at, turn, fallen }: Piece, awake: boolean): Body {
+  private embody({ id, block, at, turn, fallen, frozen }: Piece, awake: boolean): Body {
     const { RigidBodyDesc } = this.engine;
     const fixed = block.kind === 'adamant';
     const mass = densityOf(block) * volumeOf(block);
@@ -378,17 +491,19 @@ export class Arena {
       (fixed ? RigidBodyDesc.fixed() : RigidBodyDesc.dynamic())
         .setTranslation(...at)
         .setRotation({ x: turn[0], y: turn[1], z: turn[2], w: turn[3] })
+        // Left to itself, the engine puts what teeters to sleep in the middle of its fall.
+        .setCanSleep(false)
         .setSleeping(!awake && !fixed),
     );
     const collider = this.world.createCollider(
       this.shapeOf(block.shape, block.size)
         .setMass(mass * (fallen ? 1 : this.ballast(block.at[1])))
-        .setFriction(MATTER[block.kind].friction)
+        .setFriction(frozen ? FROZEN.friction : MATTER[block.kind].friction)
         .setRestitution(0),
       rigid,
     );
     this.owners.set(collider.handle, id);
-    slow(rigid, fallen);
+    drag(rigid, fallen ? LYING : DRAG);
     return { rigid, mass, velocity: [0, 0, 0] };
   }
 
@@ -398,18 +513,20 @@ export class Arena {
       for (let j = i + 1; j < blocks.length; j++) {
         const b = nth(blocks, j);
         if (a.kind === 'adamant' && b.kind === 'adamant') continue;
+        if (LOOSE.has(a.kind) || LOOSE.has(b.kind)) continue;
         const at = meeting(a, b);
         if (!at) continue;
         const weights = [a, b]
           .filter(({ kind }) => kind !== 'adamant')
           .map((each) => densityOf(each) * volumeOf(each) * GRAVITY);
-        const share = at[1] < this.heart ? CLING.below : CLING.above;
+        const hold = at[1] < this.heart ? HOLD.below : HOLD.above;
         bonds.push({
           a: i,
           b: j,
           onA: rotate(minus(at, a.at), turnOf(a.turn), true),
           onB: rotate(minus(at, b.at), turnOf(b.turn), true),
-          cap: Math.min(...weights) * share,
+          hold,
+          cap: Math.min(...weights) * hold.share,
         });
       }
     });
@@ -430,15 +547,20 @@ export class Arena {
     const onB = plus(two.at, rotate(bond.onB, two.turn));
     const gap = minus(onB, onA);
     const distance = Math.hypot(...gap);
-    if (distance > REACH) {
+    const { reach, lean, stiffness, fades } = bond.hold;
+    if (distance > reach || leanOf(one, two) > lean) {
       bond.cap = 0;
       return;
     }
     if (distance < 0.004) return;
     const lighter = Math.min(a.mass, b.mass);
-    const loose = this.quake ? 0.1 : 1;
-    const force = Math.min(bond.cap * loose, STIFFNESS * lighter * distance) * TICK;
-    const push = (sign: number) => xyz(scaled(gap, (force * sign) / distance));
+    const most = bond.cap * (this.quake ? 0.1 : 1) * (fades ? 1 - distance / reach : 1);
+    // It gives like a spring, and swallows some of the swing as anything real does.
+    const apart = minus(paceAt(b, two.at, onB), paceAt(a, one.at, onA));
+    const pull = plus(scaled(gap, stiffness * lighter), scaled(apart, GIVE * lighter));
+    const strength = lengthOf(pull) || 1;
+    const share = (Math.min(most, strength) / strength) * TICK;
+    const push = (sign: number) => xyz(scaled(pull, share * sign));
     if (a.rigid.isDynamic()) a.rigid.applyImpulseAtPoint(push(1), xyz(onA), false);
     if (b.rigid.isDynamic()) b.rigid.applyImpulseAtPoint(push(-1), xyz(onB), false);
   }
@@ -446,7 +568,10 @@ export class Arena {
   private hurl(shot: Shot, weapon: keyof typeof MISSILES): void {
     const { RigidBodyDesc, ColliderDesc, ActiveEvents } = this.engine;
     const missile = MISSILES[weapon];
-    for (const velocity of velocitiesOf(shot, missile)) {
+    const picked = weapon === 'ember' ? this.tinder(shot.from, shot.to) : undefined;
+    const prey = weapon === 'feathers' ? this.preyNear(shot.to) : picked ? [picked.id] : [];
+    const most = weapon === 'feathers' ? Math.min(prey.length || 1, featherCount(shot.heat)) : 9;
+    for (const [index, velocity] of velocitiesOf(shot, missile).slice(0, most).entries()) {
       const across = Math.hypot(velocity[0], velocity[2]) || 1;
       const turn = turnOf((Math.atan2(velocity[0], velocity[2]) * 180) / Math.PI);
       const spin = weapon === 'hammer' ? 11 : 0;
@@ -467,6 +592,8 @@ export class Arena {
       this.world.createCollider(
         shape
           .setMass(missile.mass)
+          // These find what is in their way by themselves.
+          .setSensor(weapon === 'spear' || weapon === 'feathers' || weapon === 'ember')
           .setFriction(0.5)
           .setRestitution(0.1)
           .setActiveEvents(ActiveEvents.CONTACT_FORCE_EVENTS)
@@ -482,29 +609,52 @@ export class Arena {
         was: pose,
         age: 0,
         struck: false,
+        heat: shot.heat,
+        velocity,
+        met: prey.slice(index, index + 1),
+        via: null,
       });
     }
   }
 
-  /** Lightning comes down on the mark and goes through what is under it. */
+  /** Lightning comes down on the mark, bores through what is under it and stays at the foot. */
   private strike({ to, heat }: Shot): void {
-    this.happenings.push({ type: 'bolt', at: to });
     const under = this.pieces
       .filter(({ id, at, block }) => {
         const reach = reachOf(block);
         return (
           this.bodies[id] &&
           block.kind !== 'adamant' &&
-          Math.abs(at[0] - to[0]) < reach[0] + 0.1 &&
-          Math.abs(at[2] - to[2]) < reach[2] + 0.1
+          Math.abs(at[0] - to[0]) < reach[0] + 0.3 &&
+          Math.abs(at[2] - to[2]) < reach[2] + 0.3
         );
       })
       .sort((a, b) => b.at[1] - a.at[1])
-      .slice(0, 2 + Math.round(heat * 2));
+      .slice(0, boltDepth(heat));
+    const foot: Vec = [to[0], Math.min(to[1], under.at(-1)?.at[1] ?? to[1]), to[2]];
+    this.happenings.push({ type: 'bolt', at: to, foot });
+    this.buried = { left: FUSE, at: foot, heat };
     this.blast(to, 2 + heat * 1.6, 5 + heat * 7);
     for (const piece of under) {
       const body = this.bodies[piece.id];
-      if (body) this.judge(piece, body, 20 + heat * 60);
+      if (body) this.judge(piece, body, 40 + heat * 80);
+    }
+  }
+
+  /** What the lightning left at the foot bursts, and breaks and throws up all that is around it. */
+  private thunder(): void {
+    if (!this.buried || this.buried.left-- > 0) return;
+    const { at, heat } = this.buried;
+    this.buried = null;
+    const radius = thunderRadius(heat);
+    this.happenings.push({ type: 'thunder', at, radius });
+    this.blast(at, radius, 6 + heat * 7);
+    for (const piece of this.pieces) {
+      const body = this.bodies[piece.id];
+      const near = 1 - lengthOf(minus(piece.at, at)) / radius;
+      if (body && near > 0 && piece.block.kind !== 'adamant') {
+        this.judge(piece, body, near * (20 + heat * 40));
+      }
     }
   }
 
@@ -533,12 +683,254 @@ export class Arena {
     this.bodies.forEach((body, id) => {
       const piece = nth(this.pieces, id);
       if (!body?.rigid.isDynamic()) return;
-      if (Math.hypot(piece.at[0] - at[0], piece.at[2] - at[2]) > QUAKE.radius) return;
+      if (Math.hypot(piece.at[0] - at[0], piece.at[2] - at[2]) > QUAKE_RADIUS) return;
       const sway = QUAKE.foot + (QUAKE.top - QUAKE.foot) * this.rise(piece.at[1]);
       const push = body.rigid.mass() * wave * sway;
       body.rigid.applyImpulse({ x: along[0] * push, y: 0, z: along[2] * push }, true);
     });
     this.quake = left > 1 ? { ...this.quake, left: left - 1 } : null;
+  }
+
+  /** Draws everything near the mark into it, and swallows what gets there until it is full. */
+  private devour(): void {
+    if (!this.abyss) return;
+    const { at, radius, left } = this.abyss;
+    const swell = Math.min(1, (ABYSS.ticks - left) / 20);
+    for (const piece of this.pieces) {
+      const body = this.bodies[piece.id];
+      if (!body?.rigid.isDynamic()) continue;
+      const way = minus(at, piece.at);
+      const distance = lengthOf(way);
+      if (distance > radius) continue;
+      if (distance < ABYSS.mouth && this.abyss.hunger > 0) {
+        this.abyss.hunger--;
+        this.swallow(piece);
+        continue;
+      }
+      const pull = body.rigid.mass() * ABYSS.pull * swell * (1 - distance / radius / 2) * TICK;
+      body.rigid.applyImpulse(xyz(scaled(way, pull / (distance || 1))), true);
+    }
+    this.abyss.left--;
+    if (left <= 1) this.abyss = null;
+  }
+
+  private swallow(piece: Piece): void {
+    const { kind } = piece.block;
+    if (kind === 'fire') this.explode(piece);
+    else if (kind === 'gold') this.remove(piece, 'scored');
+    else if (kind === 'laurel') this.remove(piece, 'laurel');
+    else if (kind === 'gorgon' || kind === 'eagle' || kind === 'hearth') {
+      if (!piece.fallen) this.happenings.push({ type: 'fell', id: piece.id, at: piece.at });
+      piece.fallen = true;
+      this.remove(piece, null);
+    } else this.remove(piece, 'swallowed');
+  }
+
+  /** What feathers look for, the closest to the mark first. */
+  private preyNear(at: Vec): number[] {
+    const away = (piece: Piece) => lengthOf(minus(piece.at, at));
+    return this.pieces
+      .filter(
+        ({ state, fallen, block: { kind } }) =>
+          state === 'whole' && !fallen && (kind === 'gold' || kind === 'eagle'),
+      )
+      .sort((a, b) => away(a) - away(b))
+      .map(({ id }) => id);
+  }
+
+  /** Somewhere a feather can see what it is after from, or null if it sees it already. */
+  private wayAround(start: Vec, prey: Piece): Vec | null {
+    const sees = (place: Vec) => this.look(place, minus(prey.at, place), 1)?.id === prey.id;
+    if (sees(start)) return null;
+    const places: Vec[] = Array.from({ length: 8 }, (_, i) => {
+      const angle = (i * Math.PI) / 4;
+      const { around, up } = FEATHERS;
+      return plus(prey.at, [Math.sin(angle) * around, up, Math.cos(angle) * around]);
+    });
+    const [closest] = [plus(prey.at, [0, FEATHERS.around, 0]), ...places]
+      .filter(sees)
+      .sort((a, b) => lengthOf(minus(a, start)) - lengthOf(minus(b, start)));
+    return closest ?? null;
+  }
+
+  /** Feathers rise, and then come around whatever is in their way to what they are after. */
+  private seek(): void {
+    for (const each of this.thrown) {
+      const prey = this.pieces[each.met[0] ?? -1];
+      if (each.weapon !== 'feathers' || prey?.state !== 'whole') continue;
+      if (each.age < FEATHERS.rise) continue;
+      if (each.age === FEATHERS.rise) each.via = this.wayAround(each.at, prey);
+      if (each.via && lengthOf(minus(each.via, each.at)) < FEATHERS.near) each.via = null;
+      const way = minus(each.via ?? prey.at, each.at);
+      const wanted = scaled(way, FEATHERS.speed / (lengthOf(way) || 1));
+      const now = from(each.rigid.linvel());
+      const turn = each.via || each.age < FEATHERS.rise * 2 ? FEATHERS.turn : 1;
+      each.rigid.setLinvel(xyz(plus(now, scaled(minus(wanted, now), turn))), true);
+    }
+  }
+
+  /** Whether a feather is still on its way: it strikes the first thing on its last stretch. */
+  private alight(each: Thrown): boolean {
+    if (each.via || each.age <= FEATHERS.rise) return true;
+    const hit = this.look(each.was.at, minus(each.at, each.was.at), 1);
+    if (!hit) return true;
+    const body = this.bodies[hit.id];
+    this.happenings.push({ type: 'hit', id: hit.id, at: hit.at, force: FEATHERS.blow });
+    if (body) {
+      body.rigid.applyImpulse(xyz(scaled(each.velocity, MISSILES.feathers.mass)), true);
+      // The gold it was sent for is won, however firmly it stands.
+      this.judge(nth(this.pieces, hit.id), body, hit.id === each.met[0] ? Infinity : FEATHERS.blow);
+    }
+    return false;
+  }
+
+  /** Runs a spear on through whatever it met on the way, until it has gone through enough. */
+  private pierce(each: Thrown): boolean {
+    const way = minus(each.at, each.was.at);
+    const distance = lengthOf(way);
+    if (!distance) return true;
+    const toward = scaled(way, 1 / distance);
+    for (;;) {
+      const hit = this.look(each.was.at, toward, distance, each.met);
+      if (!hit) return true;
+      each.met.push(hit.id);
+      const piece = nth(this.pieces, hit.id);
+      const body = this.bodies[hit.id];
+      this.happenings.push({ type: 'hit', id: hit.id, at: hit.at, force: 60 });
+      if (!body || piece.block.kind === 'adamant') return false;
+      body.rigid.applyImpulseAtPoint(xyz(scaled(toward, 9 + each.heat * 9)), xyz(hit.at), true);
+      this.judge(piece, body, 60 + each.heat * 60);
+      this.blast(hit.at, 1.7, 3 + each.heat * 5);
+      if (piece.block.kind === 'bronze' || each.met.length >= spearDepth(each.heat)) return false;
+    }
+  }
+
+  /** Whether an ember is still on its way to what it is to light, or to whatever else is there. */
+  private drift(each: Thrown): boolean {
+    const way = minus(each.at, each.was.at);
+    const distance = lengthOf(way);
+    if (!distance) return true;
+    const hit = this.look(each.was.at, scaled(way, 1 / distance), distance);
+    const chosen = this.pieces[each.met[0] ?? -1];
+    if (hit) this.happenings.push({ type: 'hit', id: hit.id, at: hit.at, force: 1 });
+    else if (each.at[1] > 0 && !(chosen && this.gapTo(chosen, each.at) < TINDER)) return true;
+    this.land(hit ? { ...each, at: hit.at } : each);
+    return false;
+  }
+
+  /** What the frost and the ember do where they land. */
+  private land({ weapon, at, heat, met }: Thrown): void {
+    if (weapon === 'winter') {
+      const radius = frostRadius(heat);
+      this.happenings.push({ type: 'frost', at, radius });
+      for (const piece of this.pieces) {
+        if (piece.block.kind !== 'adamant' && lengthOf(minus(piece.at, at)) < radius) {
+          this.freeze(piece);
+        }
+      }
+      this.blast(at, radius * 1.3, 6);
+      return;
+    }
+    const chosen = met[0] === undefined ? undefined : nth(this.pieces, met[0]);
+    // What was picked may have shifted a little since.
+    const isNear = chosen && this.burns(chosen) && this.gapTo(chosen, at) < TINDER * 2;
+    const piece = isNear ? chosen : this.tinderNear(at);
+    if (piece?.block.kind === 'fire') this.explode(piece);
+    else if (piece) this.ignite(piece, true);
+  }
+
+  /** What an ember thrown from one place at another sets on fire. */
+  tinder(start: Vec, to: Vec): Piece | undefined {
+    const hit = this.look(start, minus(to, start));
+    if (!hit) return this.tinderNear(to);
+    const struck = nth(this.pieces, hit.id);
+    return this.burns(struck) ? struck : this.tinderNear(hit.at);
+  }
+
+  /** Whether anything is left that an ember could set on fire. */
+  get hasTinder(): boolean {
+    return this.pieces.some((piece) => this.burns(piece));
+  }
+
+  private burns({ id, block: { kind } }: Piece): boolean {
+    return !!this.bodies[id] && !this.burning.has(id) && (kind === 'timber' || kind === 'fire');
+  }
+
+  private tinderNear(at: Vec): Piece | undefined {
+    return this.pieces
+      .filter((piece) => this.burns(piece))
+      .map((piece) => ({ piece, away: this.gapTo(piece, at) }))
+      .filter(({ away }) => away < TINDER)
+      .sort((a, b) => a.away - b.away)[0]?.piece;
+  }
+
+  /** How far a place is from the outside of a block. */
+  private gapTo({ at, block }: Piece, [x, y, z]: Vec): number {
+    const [w, h, d] = reachOf(block);
+    return Math.hypot(
+      Math.max(0, Math.abs(x - at[0]) - w),
+      Math.max(0, Math.abs(y - at[1]) - h),
+      Math.max(0, Math.abs(z - at[2]) - d),
+    );
+  }
+
+  private freeze(piece: Piece): void {
+    const body = this.bodies[piece.id];
+    if (!body || piece.frozen) return;
+    piece.frozen = true;
+    this.burning.delete(piece.id);
+    body.rigid.collider(0).setFriction(FROZEN.friction);
+    this.letGo(piece.id);
+    this.happenings.push({ type: 'froze', id: piece.id, at: piece.at });
+  }
+
+  private letGo(id: number): void {
+    for (const bond of this.bonds) if (bond.a === id || bond.b === id) bond.cap = 0;
+  }
+
+  private ignite(piece: Piece, spreads: boolean): void {
+    if (this.burning.has(piece.id) || !this.bodies[piece.id]) return;
+    this.burning.set(piece.id, { left: BURNING.ticks, spreads });
+    this.happenings.push({ type: 'lit', id: piece.id, at: piece.at });
+  }
+
+  /** Fire runs once from what was lit to the timber, the pots and the mist that touch it. */
+  private burn(): void {
+    for (const [id, { left, spreads }] of [...this.burning]) {
+      const piece = nth(this.pieces, id);
+      if (!this.bodies[id]) this.burning.delete(id);
+      else if (left > 0) this.burning.set(id, { left: left - 1, spreads });
+      else {
+        this.burning.delete(id);
+        this.remove(piece, 'burnt');
+      }
+      if (!spreads || left !== BURNING.ticks - BURNING.spreads) continue;
+      const reach = reachOf(piece.block);
+      for (const other of this.pieces) {
+        if (other === piece || !this.bodies[other.id]) continue;
+        const theirs = reachOf(other.block);
+        const touches = ([0, 1, 2] as const).every(
+          (axis) =>
+            Math.abs(other.at[axis] - piece.at[axis]) < reach[axis] + theirs[axis] + BURNING.reach,
+        );
+        if (!touches) continue;
+        if (other.block.kind === 'timber') this.ignite(other, false);
+        else if (other.block.kind === 'fire') this.explode(other);
+        else if (other.block.kind === 'mist') this.remove(other, 'vanished');
+      }
+    }
+  }
+
+  /** Nothing stays on the ground for long. */
+  private crumble(): void {
+    for (const [id, left] of [...this.lying]) {
+      if (!this.bodies[id]) this.lying.delete(id);
+      else if (left > 0) this.lying.set(id, left - 1);
+      else {
+        this.lying.delete(id);
+        this.remove(nth(this.pieces, id), 'crumbled');
+      }
+    }
   }
 
   private drag(): void {
@@ -559,28 +951,55 @@ export class Arena {
     }
   }
 
-  private tire(): void {
-    if (this.restless <= TIRING.after) return;
-    this.bodies.forEach((body, id) => {
-      if (!body || body.rigid.isSleeping()) return;
-      slow(body.rigid, nth(this.pieces, id).fallen, this.restless - TIRING.after);
+  /** Takes the swing out of what only rocks on the spot. */
+  private steady({ id, at, fallen }: Piece, { rigid }: Body): void {
+    if (fallen) return;
+    const spot = nth(this.spots, id);
+    if (lengthOf(minus(at, spot.at)) > ROCKING.spot) {
+      this.spots[id] = { at, rocked: 0 };
+      drag(rigid, DRAG);
+    } else if (++spot.rocked === ROCKING.after) drag(rigid, ROCKING.drag);
+  }
+
+  /** Puts everything to sleep once it only trembles, and nothing is about to give way. */
+  private lull(): void {
+    if (this.asleep) return;
+    const { sums } = this;
+    this.pieces.forEach(({ id, at, turn }) => {
+      // The top of a piece moves when it leans, even if its middle does not.
+      sums.now[id] = plus(nth(sums.now, id), plus(at, rotate([0, 1, 0], turn)));
     });
+    if (++sums.ticks < TREMBLE.spell) return;
+    const { now, before } = sums;
+    const strides = now.map((sum, id) =>
+      !this.bodies[id] ? 0 : before ? lengthOf(minus(sum, nth(before, id))) / sums.ticks : Infinity,
+    );
+    const isGoing = (stride: number, id: number) =>
+      stride > TREMBLE.creep ||
+      (stride > TREMBLE.stray && stride > (sums.strides[id] ?? 0) * TREMBLE.faster);
+    if (this.settled && !strides.some(isGoing)) this.bodies.forEach((body) => body?.rigid.sleep());
+    this.sums = { ticks: 0, now: this.pieces.map(() => [0, 0, 0]), before: now, strides };
   }
 
   /** Something is about to happen, so everything moves freely again. */
   private rouse(): void {
+    this.sums = { ticks: 0, now: this.pieces.map(() => [0, 0, 0]), before: null, strides: [] };
     this.quiet = 0;
-    if (this.restless > TIRING.after) {
-      this.bodies.forEach((body, id) => {
-        if (body) slow(body.rigid, nth(this.pieces, id).fallen);
-      });
-    }
     this.restless = 0;
+    this.pieces.forEach(({ id, at, fallen }) => {
+      this.spots[id] = { at, rocked: 0 };
+      const body = this.bodies[id];
+      if (!body?.rigid.isDynamic()) return;
+      if (!fallen) drag(body.rigid, DRAG);
+      // Together, because what sleeps is not told when what it stands on drops away.
+      body.rigid.wakeUp();
+    });
   }
 
   /** How hard each block was struck by something thrown, over and above being leaned on. */
   private readBlows(): Map<number, number> {
     const blows = new Map<number, number>();
+    const landed = new Set<Thrown>();
     this.queue.drainContactForceEvents((event) => {
       const [one, two] = [event.collider1(), event.collider2()];
       const id = this.owners.get(one) ?? this.owners.get(two);
@@ -589,6 +1008,7 @@ export class Arena {
         return own === one || own === two;
       });
       if (!thrown) return;
+      if (thrown.weapon === 'winter') landed.add(thrown);
       if (id === undefined) {
         thrown.struck = true;
         return;
@@ -598,21 +1018,28 @@ export class Arena {
       if (!thrown.struck || blow > 6) {
         this.happenings.push({ type: 'hit', id, at: thrown.at, force: blow });
       }
+      if (nth(this.pieces, id).block.kind === 'bronze' && !thrown.struck) {
+        // Bronze throws back what hits it, a little upward.
+        const [x, y, z] = scaled(thrown.velocity, -0.7);
+        thrown.rigid.setLinvel({ x, y: Math.abs(y) + 4, z }, true);
+      }
       thrown.struck = true;
-      thrown.rigid.setGravityScale(thrown.weapon === 'moon' ? 0.3 : 1, false);
+      thrown.rigid.setGravityScale(missile.spent, false);
       blows.set(id, (blows.get(id) ?? 0) + blow);
     });
+    for (const each of landed) {
+      this.land(each);
+      each.age = MISSILE_LIFE;
+    }
     return blows;
   }
 
-  /** Brings a piece up to date with its body, and says how fast it moves. */
-  private follow(piece: Piece, body: Body): number {
+  /** Brings a piece up to date with its body. */
+  private follow(piece: Piece, body: Body): void {
     const { x, y, z, w } = body.rigid.rotation();
     piece.was = { at: piece.at, turn: piece.turn };
     piece.at = from(body.rigid.translation());
     piece.turn = [x, y, z, w];
-    const spin = body.rigid.angvel();
-    return Math.hypot(...from(body.rigid.linvel())) + Math.hypot(spin.x, spin.y, spin.z) * 0.3;
   }
 
   private judge(piece: Piece, body: Body, blow: number): void {
@@ -622,25 +1049,71 @@ export class Arena {
     body.velocity = velocity;
     const knock = Math.max(0, Math.hypot(jolt[0], jolt[1] + GRAVITY * TICK, jolt[2])) * body.mass;
     const footing = Math.max(0, 1 - 2 * this.rise(block.at[1]));
-    const limit = toughnessOf(block) * (1 + (FOOTING - 1) * footing);
+    const limit = this.hardness(piece) * (1 + (FOOTING - 1) * footing);
 
     const hardest = Math.max(blow, knock);
     if (block.kind === 'mist' && blow) this.remove(piece, 'vanished');
     else if (block.kind === 'gold' && blow >= limit) this.remove(piece, 'scored');
+    else if (block.kind === 'laurel' && blow >= limit) this.remove(piece, 'laurel');
     else if (block.kind === 'fire' && hardest >= limit) this.explode(piece);
-    else if ((block.kind === 'timber' || block.kind === 'marble') && hardest >= limit) {
-      this.remove(piece, 'broke');
-    }
+    else if (BREAKS.has(block.kind) && hardest >= limit) this.shatter(piece);
+    else if (this.cracksAt(piece, blow)) this.crack(piece);
 
     if (piece.fallen || !this.bodies[piece.id]) return;
     const low = piece.at[1] - Math.min(...block.size) / 2;
-    const resting = Math.hypot(...velocity) < 0.6 && piece.at[1] < this.deck - 0.1;
+    const resting = lengthOf(velocity) < 0.6 && piece.at[1] < this.deck - 0.1;
     if (low > 0.2 && !resting) return;
     piece.fallen = true;
-    slow(body.rigid, true);
+    drag(body.rigid, LYING);
     if (block.kind === 'gold') this.remove(piece, 'scored');
+    else if (block.kind === 'laurel') this.remove(piece, 'laurel');
     else if (block.kind === 'fire') this.explode(piece);
-    else this.happenings.push({ type: 'fell', id: piece.id, at: piece.at });
+    else {
+      this.happenings.push({ type: 'fell', id: piece.id, at: piece.at });
+      if (block.kind === 'gorgon') this.remove(piece, null);
+      else this.lying.set(piece.id, LYING_FOR);
+    }
+  }
+
+  /** The blow that breaks a block as it is now. */
+  private hardness({ block, cracked, frozen }: Piece): number {
+    const whole = toughnessOf(block);
+    if (frozen && BREAKS.has(block.kind)) {
+      return Math.min(whole, FROZEN.hardest * Math.sqrt(volumeOf(block))) * FROZEN.left;
+    }
+    return whole * (cracked ? CRACKED.left : 1);
+  }
+
+  private cracksAt({ block, cracked, frozen }: Piece, blow: number): boolean {
+    if (block.kind !== 'concrete' || cracked || frozen) return false;
+    return blow >= toughnessOf(block) * CRACKED.from;
+  }
+
+  private crack(piece: Piece): void {
+    piece.cracked = true;
+    this.cracks.set(piece.id, this.age);
+    this.happenings.push({ type: 'cracked', id: piece.id, at: piece.at });
+  }
+
+  /** Breaks a block, unless it is concrete that has not been cracked before. */
+  private shatter(piece: Piece): void {
+    const { id, at, block } = piece;
+    if (block.kind === 'concrete' && !piece.frozen) {
+      const since = this.age - (this.cracks.get(id) ?? this.age);
+      if (!piece.cracked) {
+        this.crack(piece);
+        return;
+      }
+      if (this.cracks.has(id) && since < CRACKED.after) return;
+    }
+    if (block.kind === 'keystone') {
+      // Whatever it held between its sides has nothing to lean on any more.
+      for (const { a, b } of this.bonds.filter((bond) => bond.a === id || bond.b === id)) {
+        this.letGo(a === id ? b : a);
+      }
+      this.happenings.push({ type: 'loosened', id, at });
+    }
+    this.remove(piece, 'broke');
   }
 
   private explode(piece: Piece): void {
@@ -651,13 +1124,18 @@ export class Arena {
     this.blast(piece.at, radius, 11 + size * 6);
   }
 
-  private remove(piece: Piece, as: 'broke' | 'vanished' | 'taken' | 'scored' | null): void {
+  private remove(
+    piece: Piece,
+    as: Exclude<Extract<Happening, { id: number }>['type'], 'hit' | 'burst'> | null,
+  ): void {
     const body = this.bodies[piece.id];
     if (!body) return;
     this.owners.delete(body.rigid.collider(0).handle);
     this.world.removeRigidBody(body.rigid);
     this.bodies[piece.id] = null;
     piece.state = 'gone';
+    // Whatever stood on it is about to fall, however still it was until now.
+    this.quiet = 0;
     if (as) this.happenings.push({ type: as, id: piece.id, at: piece.at });
   }
 
@@ -668,19 +1146,57 @@ export class Arena {
       each.at = from(each.rigid.translation());
       each.turn = [x, y, z, w];
       each.age++;
+      if (each.weapon === 'spear' && !this.pierce(each)) each.age = MISSILE_LIFE;
+      if (each.weapon === 'feathers' && !this.alight(each)) each.age = MISSILE_LIFE;
+      if (each.weapon === 'ember' && !this.drift(each)) each.age = MISSILE_LIFE;
+      each.velocity = from(each.rigid.linvel());
       const { x: vx, y: vy, z: vz } = each.rigid.linvel();
       const spent = each.struck && Math.hypot(vx, vy, vz) < 0.8;
-      if (each.age < MISSILE_LIFE && !spent && Math.hypot(...each.at) < 90) return true;
+      const life = each.weapon === 'arrows' ? ARROW_LIFE : MISSILE_LIFE;
+      if (each.age < life && !spent && Math.hypot(...each.at) < 90) return true;
       this.world.removeRigidBody(each.rigid);
       return false;
     });
   }
 }
 
+/** What breaks when it is struck or dropped hard enough. Iron and bronze only do when frozen. */
+const BREAKS: ReadonlySet<Kind> = new Set([
+  'timber',
+  'marble',
+  'iron',
+  'concrete',
+  'bronze',
+  'keystone',
+]);
+
+/** How far something got, with a share for how far it turned. */
+function strayOf(before: Pose, now: Pose): number {
+  const alike = before.turn.reduce((sum, part, axis) => sum + part * nth(now.turn, axis), 0);
+  return lengthOf(minus(now.at, before.at)) + 0.6 * Math.sqrt(Math.max(0, 1 - alike ** 2));
+}
+
+/** The degrees between what was up for each of two pieces. */
+function leanOf(one: Pose, two: Pose): number {
+  const [x, y, z] = rotate([0, 1, 0], one.turn);
+  const [a, b, c] = rotate([0, 1, 0], two.turn);
+  return (Math.acos(Math.min(1, x * a + y * b + z * c)) * 180) / Math.PI;
+}
+
+/** How fast a body moves at one place on it. */
+function paceAt({ rigid }: Body, middle: Vec, at: Vec): Vec {
+  const spin = rigid.angvel();
+  const [x, y, z] = minus(at, middle);
+  return plus(from(rigid.linvel()), [
+    spin.y * z - spin.z * y,
+    spin.z * x - spin.x * z,
+    spin.x * y - spin.y * x,
+  ]);
+}
+
 const idle = ({ rigid }: Body) => rigid.isSleeping() || rigid.isFixed();
 
-function slow(rigid: Rapier.RigidBody, isLying: boolean, late = 0): void {
-  const drag = isLying ? LYING : DRAG;
-  rigid.setLinearDamping(drag.speed + late * TIRING.speed);
-  rigid.setAngularDamping(drag.spin + late * TIRING.spin);
+function drag(rigid: Rapier.RigidBody, { speed, spin }: { speed: number; spin: number }): void {
+  rigid.setLinearDamping(speed);
+  rigid.setAngularDamping(spin);
 }

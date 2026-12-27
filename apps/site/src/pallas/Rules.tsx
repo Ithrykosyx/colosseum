@@ -1,6 +1,16 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import { ChevronIcon, LaurelIcon } from '@colosseum/ui/icons/icons';
+import {
+  Chapter,
+  Chapters,
+  FoldedScroll,
+  Rule,
+  Scroll,
+  Scrolls,
+  Steps,
+  type ScrollIcon as Icon,
+} from '@colosseum/ui/components/Scroll';
+import { LaurelIcon } from '@colosseum/ui/icons/icons';
 import {
   GOD_ICONS,
   GOOD_ICONS,
@@ -15,8 +25,6 @@ import { GODS, GOLDEN, GOODS, HEAD_START, LANDS, RANGES, YIELD } from '@/pallas/
 import { GREY, WAR } from '@/pallas/engine/war';
 import { numberName, useGoods } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
-
-type Icon = (props: { size?: number; colored?: boolean }) => ReactNode;
 
 /** What is written on the scroll: rules that belong together, each beside a picture of it. */
 const PEACE = {
@@ -116,13 +124,13 @@ export function Rules({ atWar }: { atWar: boolean }) {
   const peace = (
     <Scroll key="peace" title={t('rulesPeace')}>
       <Steps of={entries(TURN).map(([step, icon]) => ({ icon, name: t(`steps.${step}`) }))} />
-      <div className={styles.chapters}>
+      <Chapters>
         {entries(PEACE).map(([group, rules]) => (
           <Chapter key={group} icon={CHAPTERS[group]} title={t(`chapters.${group}`)}>
-            {entries<Record<string, Icon>>(rules).map(([rule, Icon]) => (
+            {entries<Record<string, Icon>>(rules).map(([rule, icon]) => (
               <Fragment key={rule}>
                 <Rule
-                  icon={<Icon size={28} colored />}
+                  icon={icon}
                   title={t(`peace.${rule as PeaceRule}.title`)}
                   text={t(`peace.${rule as PeaceRule}.text`, values)}
                 />
@@ -131,7 +139,7 @@ export function Rules({ atWar }: { atWar: boolean }) {
             ))}
           </Chapter>
         ))}
-      </div>
+      </Chapters>
     </Scroll>
   );
   const war = (
@@ -139,101 +147,41 @@ export function Rules({ atWar }: { atWar: boolean }) {
       <Steps
         of={entries(WAR_TURN).map(([step, icon]) => ({ icon, name: t(`warSteps.${step}`) }))}
       />
-      <div className={styles.chapters}>
+      <Chapters>
         {entries(WAGED).map(([group, rules]) => (
           <Chapter key={group} icon={CHAPTERS[group]} title={t(`chapters.${group}`)}>
-            {entries<Record<string, Icon>>(rules).map(([rule, Icon]) => (
+            {entries<Record<string, Icon>>(rules).map(([rule, icon]) => (
               <Rule
                 key={rule}
-                icon={<Icon size={28} colored />}
+                icon={icon}
                 title={t(`war.${rule as WarRule}.title`)}
                 text={t(`war.${rule as WarRule}.text`, values)}
               />
             ))}
           </Chapter>
         ))}
-      </div>
+      </Chapters>
     </Scroll>
   );
   return (
-    <div className={styles.scrolls}>
+    <Scrolls>
       {atWar ? [war, peace] : [peace, war]}
-      <details className={`${styles.scroll} ${styles.folded}`}>
-        <summary>
-          <RULE_ICONS.temple size={28} colored />
-          <strong>{t('godsTitle')}</strong>
-          <ChevronIcon size={22} />
-        </summary>
-        <div className={styles.gods}>
-          {GODS.map((god) => {
-            const Icon = GOD_ICONS[god];
-            return (
-              <Rule
-                key={god}
-                icon={<Icon size={28} colored />}
-                title={t(`gods.${god}.name`)}
-                text={t(`gods.${god}.power`)}
-              />
-            );
-          })}
-        </div>
-      </details>
-    </div>
+      <FoldedScroll icon={RULE_ICONS.temple} title={t('godsTitle')}>
+        {GODS.map((god) => (
+          <Rule
+            key={god}
+            icon={GOD_ICONS[god]}
+            title={t(`gods.${god}.name`)}
+            text={t(`gods.${god}.power`)}
+          />
+        ))}
+      </FoldedScroll>
+    </Scrolls>
   );
 }
 type KeysOfEach<T> = T extends unknown ? keyof T : never;
 type PeaceRule = KeysOfEach<(typeof PEACE)[keyof typeof PEACE]>;
 type WarRule = KeysOfEach<(typeof WAGED)[keyof typeof WAGED]>;
-
-function Scroll({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className={styles.scroll}>
-      <h3>{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-/** What the whole of it comes down to. */
-function Steps({ of }: { of: readonly { icon: Icon; name: string }[] }) {
-  return (
-    <ol className={styles.steps}>
-      {of.map(({ icon: Icon, name }) => (
-        <li key={name}>
-          <Icon size={30} colored />
-          {name}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function Chapter(props: { icon: Icon; title: string; children: ReactNode }) {
-  const { icon: Icon, title, children } = props;
-  return (
-    <section className={styles.chapter}>
-      <h4>
-        <span aria-hidden="true">
-          <Icon size={22} colored />
-        </span>
-        {title}
-      </h4>
-      {children}
-    </section>
-  );
-}
-
-function Rule({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
-  return (
-    <div className={styles.rule}>
-      <span>{icon}</span>
-      <div>
-        <h5>{title}</h5>
-        <p>{text}</p>
-      </div>
-    </div>
-  );
-}
 
 function Yields() {
   const t = useTranslations('pallas');

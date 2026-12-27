@@ -5,6 +5,7 @@ import { choosePull, consider, shotOf, waver, type Plan } from '@/vulcan/engine/
 import { nth } from '@/vulcan/engine/lists';
 import {
   endTurn,
+  fallLate,
   startMatch,
   tallyOf,
   type Match,
@@ -12,8 +13,9 @@ import {
   type Rules,
   type Standing,
 } from '@/vulcan/engine/match';
-import { clampHeight, standAt, type View } from '@/vulcan/engine/view';
-import type { Weapon } from '@/vulcan/engine/weapons';
+import { lengthOf, minus } from '@/vulcan/engine/shapes';
+import { clampHeight, standAt, START, type View } from '@/vulcan/engine/view';
+import { isCharged, volleysOf, type Weapon } from '@/vulcan/engine/weapons';
 
 /**
  * - `opening`: a look around before the first turn, and `passing` between turns.
@@ -37,19 +39,21 @@ export interface Snapshot {
   phase: Phase;
   match: Match;
   weapon: Weapon;
+  /** How often it has been drawn before in this throw. */
+  volley: number;
   standing: Standing;
-  /** The block the tongs are at, if they may take it. */
+  /** The block the tongs are at, if they may take it, or that an ember would set on fire. */
   held: number | null;
 }
 
 /** Seconds from cold to white, and as long back again. */
 const HEATING = 1.5;
 const PAUSES = { opening: 1.6, passing: 1.4, settled: 0.7 };
+/** Seconds after a throw until the next one may come, however much is still falling. */
+export const LONGEST = { alone: 5, together: 10 };
 /** Of each frame, for a computer to think in. */
 const THINKING_MS = 7;
 const LEAST_THOUGHT = 1;
-
-const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 /** One game from its first look around to its end: whose turn it is, their aim and the arena. */
 export class Bout {
@@ -73,6 +77,9 @@ export class Bout {
   private seen: Happening[] = [];
   private pulled: number | undefined;
   private spent: Weapon = 'hammer';
+  private flown = 0;
+  /** Whose throw it was that still has things falling. */
+  private thrower = 0;
   private thought: Generator<undefined, Plan | null> | null = null;
   private pullThought: ReturnType<typeof choosePull> | null = null;
   private plan: Plan | null = null;
@@ -85,7 +92,7 @@ export class Bout {
     this.middle = (this.arena.deck + top) / 2;
     this.views = setup.players.map((_, index) => ({
       yaw: setup.rules.goal === 'duel' ? (index === 0 ? 180 : 0) : 24,
-      height: clampHeight(this.middle + 2.5),
+      height: clampHeight(this.middle + START),
     }));
     this.lastHeat = setup.players.map(() => null);
     this.aim = this.startingAim(0);
@@ -93,6 +100,7 @@ export class Bout {
       phase: 'opening',
       match: startMatch(setup.rules, setup.players),
       weapon: 'hammer',
+      volley: 0,
       standing: this.standing(),
       held: null,
     };
@@ -112,8 +120,20 @@ export class Bout {
     return nth(this.setup.centers, this.current.match.turn);
   }
 
+  /** The moon is only thrown from the sky, and whoever puts it down is back where they were. */
   get view(): View {
-    return nth(this.views, this.current.match.turn);
+    const { yaw, height } = nth(this.views, this.current.match.turn);
+    return { yaw, height: clampHeight(height, this.current.weapon) };
+  }
+
+  /** Everywhere a throw would land, with the mark that is steered first. */
+  marks(): readonly Vec[] {
+    const { weapon } = this.current;
+    if (weapon !== 'arrows') return [this.aim];
+    const [, ...sides] = this.arena
+      .foresee({ weapon, from: this.stand, to: this.aim, heat: 1 })
+      .toSorted((a, b) => lengthOf(minus(a, this.aim)) - lengthOf(minus(b, this.aim)));
+    return [this.aim, ...sides];
   }
 
   /** Where the anvil stands. */
@@ -130,6 +150,7 @@ export class Bout {
     const { match, phase } = this.current;
     if (nth(match.players, match.turn).bot || phase === 'heating') return;
     this.look({ yaw: this.view.yaw + yaw, height: this.view.height + height });
+    this.change({ held: this.aimed() });
   }
 
   /** Where a line of sight meets something that can be aimed at. */
@@ -161,16 +182,19 @@ export class Bout {
   }
 
   choose(weapon: Weapon): void {
-    if (this.current.phase === 'aiming') this.change({ weapon });
+    if (this.current.phase !== 'aiming' || this.current.volley) return;
+    this.change({ weapon });
+    this.change({ held: this.aimed() });
   }
 
-  /** Starts heating the hammer, or closes the tongs. */
+  /** Starts heating the hammer, throws what needs no charge, or closes the tongs. */
   begin(): void {
     if (this.current.phase !== 'aiming') return;
     if (this.current.match.rules.goal !== 'tongs') {
       this.heatedFor = 0;
       this.heat = 0;
-      this.change({ phase: 'heating' });
+      if (isCharged(this.current.weapon)) this.change({ phase: 'heating' });
+      else this.launch();
       return;
     }
     const { held } = this.current;
@@ -196,7 +220,7 @@ export class Bout {
     this.clock += passed;
     this.act(passed);
     const news: Happening[] = [];
-    if (this.arena.settled && this.current.phase !== 'pulling') {
+    if (this.arena.asleep && this.current.phase !== 'pulling') {
       this.lag = 0;
       this.between = 1;
       return news;
@@ -207,13 +231,35 @@ export class Bout {
       news.push(...this.arena.step());
     }
     this.between = this.lag / TICK;
-    this.seen.push(...news);
-    if (news.length) this.change({ standing: this.standing() });
+    if (news.length) this.count(news);
     if (this.current.phase === 'pulling' && this.isOut()) {
       this.arena.release();
       this.change({ phase: 'flying' });
     }
     return news;
+  }
+
+  /** Keeps what happened for the end of the turn, or adds it to a turn that is over already. */
+  private count(news: Happening[]): void {
+    const { phase, volley } = this.current;
+    this.change({ standing: this.standing() });
+    if (phase === 'over') return;
+    if (phase === 'flying' || phase === 'pulling' || volley) {
+      this.seen.push(...news);
+      // Nothing is left for the second volley that somebody is getting ready.
+      if (phase !== 'flying' && volley && !this.isAnythingLeft()) this.finishTurn();
+      return;
+    }
+    const tally = tallyOf(news, this.setup.blocks);
+    const match = fallLate(this.current.match, this.thrower, tally, this.standing());
+    this.change({ match, ...(match.result && { phase: 'over' }) });
+  }
+
+  /** Nobody waits for long. With the tongs, waiting for the tower to hold is what it is about. */
+  private get isLongEnough(): boolean {
+    const { players, rules } = this.current.match;
+    if (rules.goal === 'tongs') return false;
+    return this.flown >= (players.length > 1 ? LONGEST.together : LONGEST.alone);
   }
 
   private act(passed: number): void {
@@ -237,8 +283,9 @@ export class Bout {
         return;
       }
       case 'flying':
+        this.flown += passed;
         if (!this.arena.settled) this.clock = 0;
-        else if (this.clock > PAUSES.settled) this.finishTurn();
+        if (this.clock > PAUSES.settled || this.isLongEnough) this.finishTurn();
         return;
       case 'pulling':
         if (nth(match.players, match.turn).bot && this.clock > 9) {
@@ -252,14 +299,22 @@ export class Bout {
   }
 
   private startTurn(): void {
-    const { match } = this.current;
-    this.plan = null;
     this.pulled = undefined;
     this.seen = [];
+    this.takeAim(0);
+  }
+
+  /** A person or a computer gets ready to throw, or to draw once more for the same throw. */
+  private takeAim(volley: number): void {
+    const { match } = this.current;
+    const drawn = volley && this.spent !== 'hammer' ? this.spent : undefined;
+    this.plan = null;
     this.heat = 0;
     this.aim = this.startingAim(match.turn);
     if (!nth(match.players, match.turn).bot) {
-      this.change({ phase: 'aiming', weapon: 'hammer', held: this.aimed() });
+      const weapon = drawn ?? this.ready();
+      this.change({ phase: 'aiming', weapon, volley });
+      this.change({ held: this.aimed() });
       return;
     }
     if (match.rules.goal === 'tongs') this.pullThought = choosePull(this.arena, this.random);
@@ -269,10 +324,18 @@ export class Bout {
         own: match.turn,
         center: this.center,
         powers: nth(match.left, match.turn),
+        drawn,
       };
       this.thought = consider(this.arena, situation, this.random);
     }
-    this.change({ phase: 'thinking', weapon: 'hammer' });
+    this.change({ phase: 'thinking', weapon: drawn ?? 'hammer', volley });
+  }
+
+  /** What a god lends is in hand from the start. After that it is chosen when it is wanted. */
+  private ready(): Weapon {
+    const { rules, taken, left, turn } = this.current.match;
+    const isFirst = rules.goal !== 'duel' && nth(taken, turn) === 0;
+    return (isFirst ? nth(left, turn)[0] : undefined) ?? 'hammer';
   }
 
   private think(): void {
@@ -293,14 +356,14 @@ export class Bout {
         this.thought = null;
         const best = next.value ?? {
           view: this.view,
-          weapon: 'hammer' as const,
+          weapon: this.current.weapon,
           to: this.startingAim(this.current.match.turn),
           heat: 1,
         };
         this.plan = waver(best, this.center, this.random);
+        this.change({ weapon: this.plan.weapon });
         this.look(this.plan.view);
         this.aim = this.plan.to;
-        this.change({ weapon: this.plan.weapon });
       } else break;
       this.clock = 0;
     }
@@ -319,10 +382,12 @@ export class Bout {
     const { weapon, match } = this.current;
     const shot = this.plan
       ? shotOf(this.plan, this.center)
-      : { weapon, from: this.stand, to: this.aim, heat: this.heat };
+      : { weapon, from: this.stand, to: this.aim, heat: isCharged(weapon) ? this.heat : 1 };
     this.spent = weapon;
-    this.lastHeat[match.turn] = this.heat;
+    if (isCharged(weapon)) this.lastHeat[match.turn] = this.heat;
     this.arena.throw(shot);
+    this.flown = 0;
+    this.thrower = match.turn;
     this.change({ phase: 'flying' });
   }
 
@@ -334,9 +399,17 @@ export class Bout {
       this.startTurn();
       return;
     }
+    const { volley } = this.current;
+    if (volley + 1 < volleysOf(this.spent) && !tally.hearth && this.isAnythingLeft()) {
+      this.takeAim(volley + 1);
+      return;
+    }
     const next = endTurn(match, this.spent, tally, this.standing());
+    // A last throw is not lost while something may still fall.
+    if (next.result && !this.arena.settled && !tally.hearth && this.isAnythingUp) return;
     this.change({
       match: next,
+      volley: 0,
       phase: next.result ? 'over' : next.players.length > 1 ? 'passing' : 'aiming',
     });
     if (next.result) return;
@@ -344,8 +417,23 @@ export class Bout {
     if (next.players.length === 1) this.startTurn();
   }
 
+  /** Whether another volley of the same throw could still bring something down. */
+  private isAnythingLeft(): boolean {
+    return this.isAnythingUp && (this.spent !== 'ember' || this.arena.hasTinder);
+  }
+
+  private get isAnythingUp(): boolean {
+    const { match, standing } = this.current;
+    return match.rules.goal === 'duel'
+      ? nth(standing.eagles, 1 - match.turn) > 0
+      : standing.gold > 0;
+  }
+
   private look({ yaw, height }: View): void {
-    this.views[this.current.match.turn] = { yaw, height: clampHeight(height) };
+    this.views[this.current.match.turn] = {
+      yaw,
+      height: clampHeight(height, this.current.weapon),
+    };
   }
 
   private haul(): void {
@@ -358,8 +446,11 @@ export class Bout {
     return !piece || piece.state === 'gone' || piece.fallen;
   }
 
-  /** The block under the mark, if the tongs may take it. */
+  /** The block under the mark, if the tongs may take it or the ember would light it. */
   private aimed(): number | null {
+    if (this.current.weapon === 'ember') {
+      return this.arena.tinder(this.stand, this.aim)?.id ?? null;
+    }
     if (this.setup.rules.goal !== 'tongs') return null;
     const hit = this.arena.look(this.stand, minus(this.aim, this.stand));
     return hit && this.arena.isPullable(hit.id) ? hit.id : null;
