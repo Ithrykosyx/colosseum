@@ -14,6 +14,8 @@ const shared: NextConfig = {
 /** A static export has no server, so in production the host does this routing. See ADR 1. */
 const development: NextConfig = {
   ...shared,
+  // Phones on the same network, which reach this computer by its address.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '172.*.*.*', '*.local'],
   rewrites: () =>
     Promise.resolve({
       // Any app, by name: a list would be read only once, and miss apps added while this runs.

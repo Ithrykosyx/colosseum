@@ -205,6 +205,39 @@ function VulcanArt() {
   );
 }
 
+/** Where three roads meet under the moon, with Hecate's torches on either side. */
+function TriviaArt() {
+  return (
+    <>
+      <rect width="96" height="96" fill="#1d1436" />
+      <path d="M0 58C18 50 34 52 48 55 62 52 78 50 96 58V96H0Z" fill="#33235c" />
+      <path
+        d="M42 96 45 68 4 60 5 56 47 60 47 44H49L49 60 91 56 92 60 51 68 54 96Z"
+        fill="#d9c39a"
+        stroke="#1d1436"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="48" cy="27" r="16" fill="#f3e7c0" />
+      <path d="M56 13.100A16 16 0 0 1 56 40.900 18 18 0 0 0 56 13.100Z" fill="#c9b6e8" />
+      {[20, 76].map((x) => (
+        <g key={x} transform={`translate(${x} 0)`} strokeLinejoin="round">
+          <path d="M-4 56H4L2 86H-2Z" fill="#8a5a34" stroke="#1d1436" strokeWidth="2" />
+          <path d="M-7 51H7L4.500 58H-4.500Z" fill="#e0b252" stroke="#1d1436" strokeWidth="2" />
+          <path
+            d="M0 27C7 34 9 39 8 44A8 8 0 0 1-8 44C-8.500 40-6 37-4 35-3.500 37-2.500 38-1.500 38.500-2.500 34-2 30 0 27Z"
+            fill="#ff8f2e"
+          />
+          <path
+            d="M0 38C3 41 4 43.500 3.500 46A3.500 3.500 0 0 1-3.500 46C-3.500 43-1 41 0 38Z"
+            fill="#ffe07a"
+          />
+        </g>
+      ))}
+    </>
+  );
+}
+
 const ART: Record<AppId, () => ReactNode> = {
   erebus: ErebusArt,
   prometheus: PrometheusArt,
@@ -212,6 +245,7 @@ const ART: Record<AppId, () => ReactNode> = {
   sophrosyne: SophrosyneArt,
   pallas: PallasArt,
   vulcan: VulcanArt,
+  trivia: TriviaArt,
 };
 
 export function AppArt({ app }: { app: AppId }) {

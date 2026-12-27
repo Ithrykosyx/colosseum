@@ -20,10 +20,11 @@ Colosseum will eventually be hosted at `ithrykosyx.com`, where it will also link
 | Goals and journal, as Sophrosyne | Set goals, mark each day, and write down what helped              | First version is here; expand it |
 | Strategy game, as Pallas         | Carcassonne and Catan that turn into Risk, devised with my uncle  | First version is here; expand it |
 | Boom Blox, as Vulcan             | Hurl red-hot hammers at towers and castles, alone or in turns     | First version is here; expand it |
+| Trivia, named for Hecate         | A quiz for family and friends, each on their own phone            | First version is here; expand it |
 
 ## Status
 
-Early days, and not hosted yet. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas and the demolition game Vulcan work locally. This is the immediate intent, and I expect it to grow and change over time.
+Early days, and not hosted yet. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas, the demolition game Vulcan and the quiz Trivia work locally. This is the immediate intent, and I expect it to grow and change over time.
 
 ## Running it
 
@@ -42,7 +43,10 @@ yarn dev
 | http://sophrosyne.localhost:7777/ | Sophrosyne             |
 | http://pallas.localhost:7777/     | Pallas                 |
 | http://vulcan.localhost:7777/     | Vulcan                 |
+| http://trivia.localhost:7777/     | Trivia                 |
 | http://erebus.localhost:7777/     | Erebus, on a subdomain |
+
+To join a game of Trivia from a phone on the same Wi-Fi, open `http://<this computer's address>:7777/trivia/` on it and type the room code. The host has to use this computer, as the AI key is only shared with `localhost` addresses.
 
 | Folder          | What is in it                                                   |
 | --------------- | --------------------------------------------------------------- |

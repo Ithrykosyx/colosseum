@@ -38,6 +38,7 @@ import {
   SunIcon,
 } from '@colosseum/ui/icons/icons';
 import { GOD_ICONS, GOOD_ICONS, LAND_ICONS, PIECE_ICONS } from '@colosseum/ui/icons/pallasIcons';
+import { SIGIL_ICONS, TRIVIA_ICONS } from '@colosseum/ui/icons/triviaIcons';
 import { BLOCK_ICONS, FORGE_ICONS } from '@colosseum/ui/icons/vulcanIcons';
 import styles from '@/hub/Gallery.module.css';
 
@@ -246,6 +247,8 @@ export function Gallery() {
           ...GOD_ICONS,
           ...BLOCK_ICONS,
           ...FORGE_ICONS,
+          ...TRIVIA_ICONS,
+          ...Object.fromEntries(SIGIL_ICONS.map((Sigil, i) => [`sigil${i}`, Sigil])),
         }).map(([icon, Icon]) => (
           <li key={icon}>
             <Icon size={36} />
