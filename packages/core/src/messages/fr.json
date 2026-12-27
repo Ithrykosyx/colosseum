@@ -817,7 +817,6 @@
       "struck": "{name} frappe {victim} : {attack} à {defence}.",
       "conquered": "{land} : {name} s’en empare. Avant : {victim}.",
       "fallen": "{name} n’a plus de terre.",
-      "conceded": "{name} dépose les armes. Ses terres vont à {heirs}.",
       "held": "{land} : fermé par {names}. Désormais, un {number} donne : {good}.",
       "drilled": "{count, plural, one {Un soldat} other {# soldats}} de {name} : de l’expérience en plus.",
       "flooded": "Plus rien n’entre dans ce vide, qui devient un lac.",
@@ -857,9 +856,6 @@
     "claimNothing": "Ne rien revendiquer",
     "trade": "Commercer",
     "endTurn": "Finir le tour",
-    "concede": "Se rendre",
-    "concedeSure": "Céder vos terres aux rivaux les plus proches ?",
-    "fightOn": "Continuer le combat",
     "hand": "Vos biens",
     "tradeWith": "Commercer avec",
     "market": "Marché",
@@ -890,7 +886,6 @@
     "endings": {
       "peace": "Les terres restent en paix, et personne n’en a mieux profité.",
       "conquest": "Aucun rival n’a plus de terre. Bien combattu, {others}.",
-      "surrender": "Le dernier rival a déposé les armes. Bien combattu, {others}.",
       "grey": "Les Gris ont pris toutes les terres, et personne ne gagne."
     },
     "rules": "Règles rapides",
@@ -975,17 +970,21 @@
         "title": "La mer",
         "text": "Un chenal relie les pâturages et les fermes de la côte qui se font face aux deux bouts d’une rangée de tuiles. On peut y débarquer, mais sans l’aide de ses villages. Personne ne débarque dans une forêt ou une carrière."
       },
-      "win": {
+      "worth": {
         "title": "Valeur",
         "text": "Une forêt ou carrière vaut 2 par tuile, un champ 1 pour 2 tuiles. Un temple ajoute 1."
       },
-      "concede": {
-        "title": "Se rendre",
-        "text": "À votre tour, vous pouvez vous rendre. Chacune de vos zones va au rival le plus proche avec un soldat pour la tenir, et les autres rentrent chez eux."
+      "win": {
+        "title": "Toutes les terres",
+        "text": "Qui tient toutes les zones, y compris celles des Gris, gagne la guerre. Qui n’a plus de zone est éliminé. Si les Gris prennent tout, personne ne gagne."
+      },
+      "back": {
+        "title": "Le retour des Gris",
+        "text": "Si vous les battez alors qu’il vous reste des rivaux, ils reviennent à la fin de ce tour : dans une forêt et une carrière nouvelles sur la côte, avec au moins {returning} soldats dans chacune. Ils se reposent ensuite une manche."
       },
       "grey": {
         "title": "Les Gris",
-        "text": "Ils tiennent toutes les terres sans maître, et ne font jamais la paix. Après chaque manche ils grandissent, et peuvent prendre jusqu’à {captures} zones. Pour gagner, il faut les vaincre aussi. Tant qu’il vous reste des rivaux, ils reviennent à la fin du tour où ils ont été vaincus : dans une forêt et une carrière nouvelles sur la côte, avec au moins {returning} soldats dans chacune. Ils se reposent ensuite une manche."
+        "text": "Ils tiennent toutes les terres sans maître, et ne font jamais la paix. Après chaque manche ils grandissent, et peuvent prendre jusqu’à {captures} zones."
       },
       "ramp": {
         "title": "La guerre s’accélère",

@@ -32,7 +32,6 @@ import {
   type Building,
   type Game,
   type Hand,
-  type War,
   type Zone,
 } from '@/pallas/engine/state';
 import { GOODS, isWalled, waysToRoll, type Good, type Tile } from '@/pallas/engine/tiles';
@@ -47,7 +46,6 @@ import {
   strengthOf,
   targets,
   waysFrom,
-  worthHeld,
   zoneOf,
 } from '@/pallas/engine/war';
 
@@ -277,8 +275,6 @@ const AGAINST_LEADER = 3;
 const DARING = 0.6;
 /** A rival this many times as large makes a computer look for a truce. */
 const LOOMING = 2;
-/** Below these shares of all the land, and of the strongest army, a computer gives up. */
-const HOPELESS = { land: 0.1, army: 0.2 };
 
 /** Zones that could attack this one and be attacked from it, the Grey's among them. */
 function foesNear(game: Game, { region, owner }: Zone): Zone[] {
@@ -333,20 +329,9 @@ function invoke(game: Game): Action | null {
   return null;
 }
 
-/** Nobody enjoys chasing the last few soldiers of an army that has lost. */
-function isHopeless(game: Game, war: War): boolean {
-  const all = war.zones.reduce((sum, { worth }) => sum + worth, 0);
-  const strongest = Math.max(...war.order.map((player) => fieldedBy(war, player)));
-  return (
-    worthHeld(war, game.turn) < all * HOPELESS.land &&
-    fieldedBy(war, game.turn) + war.levy < strongest * HOPELESS.army
-  );
-}
-
 function levy(game: Game): Action | null {
   const { war } = game;
   if (!war) return null;
-  if (isHopeless(game, war)) return { type: 'concede' };
   const mine = heldBy(war, game.turn);
   const prayer = invoke(game);
   if (prayer) return prayer;

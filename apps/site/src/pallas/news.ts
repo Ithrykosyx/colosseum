@@ -133,11 +133,6 @@ export function useNews(game: Game) {
       case 'truce':
       case 'truceOver':
         return t(`news.${news.kind}`, { name: name(news.player), other: name(news.other) });
-      case 'conceded':
-        return t('news.conceded', {
-          name: name(news.player),
-          heirs: format.list(news.heirs.map(name)),
-        });
     }
   };
   // Not every name begins with a capital, but every sentence does.

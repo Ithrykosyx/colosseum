@@ -817,7 +817,6 @@
       "struck": "{name} ataca a {victim}: {attack} a {defence}.",
       "conquered": "{land}: {name} la conquista. Antes: {victim}.",
       "fallen": "A {name} no le queda tierra.",
-      "conceded": "{name} depuso las armas. La tierra pasó a {heirs}.",
       "held": "{land}: cierre de {names}. Desde ahora, un {number} da {good}.",
       "drilled": "{count, plural, one {Un soldado} other {# soldados}} de {name} ha aprendido algo.",
       "flooded": "Ya nada encaja en el hueco, así que se ha vuelto un lago.",
@@ -857,9 +856,6 @@
     "claimNothing": "No reclamar nada",
     "trade": "Comerciar",
     "endTurn": "Terminar turno",
-    "concede": "Rendirse",
-    "concedeSure": "¿Ceder tu tierra a los rivales más cercanos?",
-    "fightOn": "Seguir luchando",
     "hand": "Tus bienes",
     "tradeWith": "Comerciar con",
     "market": "Mercado",
@@ -890,7 +886,6 @@
     "endings": {
       "peace": "La tierra sigue en paz, y nadie le sacó más provecho.",
       "conquest": "A ningún rival le queda tierra. Bien luchado, {others}.",
-      "surrender": "El último rival ha depuesto las armas. Bien luchado, {others}.",
       "grey": "Los Grises se han quedado con toda la tierra, y nadie gana."
     },
     "rules": "Reglas rápidas",
@@ -975,17 +970,21 @@
         "title": "El mar",
         "text": "Un canal une los pastos y granjas de la costa que se miran desde los dos extremos de una fila de losetas. Se puede desembarcar allí, pero sin la ayuda de tus pueblos. Nadie desembarca en un bosque ni en una cantera."
       },
-      "win": {
+      "worth": {
         "title": "Valor",
         "text": "Un bosque o cantera vale 2 por loseta, y un campo, 1 por cada 2. Un templo suma 1."
       },
-      "concede": {
-        "title": "Rendirse",
-        "text": "En tu turno puedes rendirte. Cada zona tuya pasa al rival más cercano con un soldado que la guarde, y los demás vuelven a casa."
+      "win": {
+        "title": "Toda la tierra",
+        "text": "Quien domina todas las zonas, también las de los Grises, gana la guerra. Quien se queda sin zonas queda fuera. Si los Grises lo toman todo, nadie gana."
+      },
+      "back": {
+        "title": "Los Grises regresan",
+        "text": "Si los vences cuando aún te quedan rivales, vuelven al acabar ese turno: a un bosque y una cantera nuevos en la costa, con al menos {returning} soldados en cada uno. Luego descansan una ronda."
       },
       "grey": {
         "title": "Los Grises",
-        "text": "Tienen toda la tierra que nadie reclamó, y nunca hacen la paz. Tras cada ronda crecen, y pueden tomar hasta {captures} zonas. Para ganar también hay que vencerlos. Mientras te queden rivales, vuelven al final del turno en que fueron vencidos: a un bosque y una cantera nuevos en la costa, con al menos {returning} soldados en cada uno. Después descansan una ronda."
+        "text": "Tienen toda la tierra que nadie reclamó, y nunca hacen la paz. Tras cada ronda crecen, y pueden tomar hasta {captures} zonas."
       },
       "ramp": {
         "title": "La guerra se acelera",

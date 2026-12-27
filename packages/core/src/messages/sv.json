@@ -817,7 +817,6 @@
       "struck": "{name} anföll {victim}, {attack} mot {defence}.",
       "conquered": "{land}: {name} tog över. Tidigare: {victim}.",
       "fallen": "{name} har inget land kvar.",
-      "conceded": "{name} lade ner vapnen. Landet gick till {heirs}.",
       "held": "{land}: slutet av {names}. Från och med nu ger {number} {good}.",
       "drilled": "{count, plural, one {En soldat} other {# soldater}} hos {name} lärde sig något.",
       "flooded": "Inget passar i luckan längre, så den blev en sjö.",
@@ -857,9 +856,6 @@
     "claimNothing": "Inget anspråk",
     "trade": "Handla",
     "endTurn": "Avsluta draget",
-    "concede": "Ge upp",
-    "concedeSure": "Ge ditt land till de närmaste rivalerna?",
-    "fightOn": "Kämpa vidare",
     "hand": "Dina varor",
     "tradeWith": "Handla med",
     "market": "Marknad",
@@ -890,7 +886,6 @@
     "endings": {
       "peace": "Landet får behålla freden, och ingen vann mer på den.",
       "conquest": "Ingen rival har något land kvar. Väl kämpat, {others}.",
-      "surrender": "Den sista rivalen har lagt ner vapnen. Väl kämpat, {others}.",
       "grey": "De Grå har tagit allt land, och ingen vinner."
     },
     "rules": "Snabbregler",
@@ -975,17 +970,21 @@
         "title": "Havet",
         "text": "En farled förbinder beten och åkrar vid kusten som vetter mot varandra från de två ändarna av en rad brickor. Där kan arméer landstiga, men utan hjälp av sina byar. Ingen kan landstiga i en skog eller ett stenbrott."
       },
-      "win": {
+      "worth": {
         "title": "Värde",
         "text": "En skog eller ett stenbrott är värt 2 per bricka och ett fält 1 för varannan. Ett tempel ger 1 till."
       },
-      "concede": {
-        "title": "Ge upp",
-        "text": "På ditt drag får du ge upp. Var och en av dina zoner går till den närmaste rivalen med en soldat som håller den, och resten går hem."
+      "win": {
+        "title": "Allt land",
+        "text": "Den som håller alla zoner, även de Grås, vinner kriget. Den som inte har någon zon kvar är ute. Om de Grå tar allt vinner ingen."
+      },
+      "back": {
+        "title": "De Grå återvänder",
+        "text": "Besegrar du dem medan du har rivaler kvar kommer de tillbaka när det draget är slut: till en ny skog och ett nytt stenbrott vid kusten, med minst {returning} soldater i varje. Sedan vilar de en runda."
       },
       "grey": {
         "title": "De Grå",
-        "text": "De håller allt land som ingen gjort anspråk på, och sluter aldrig fred. Efter varje runda växer de, och kan ta upp till {captures} zoner. För att vinna måste du besegra dem också. Så länge du har rivaler kvar kommer de tillbaka i slutet av det drag då de besegrades: till en ny skog och ett nytt stenbrott vid kusten, med minst {returning} soldater i varje. Sedan vilar de en runda."
+        "text": "De håller allt land som ingen gjort anspråk på, och sluter aldrig fred. Efter varje runda växer de, och kan ta upp till {captures} zoner."
       },
       "ramp": {
         "title": "Kriget trappas upp",

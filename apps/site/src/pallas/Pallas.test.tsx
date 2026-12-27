@@ -332,19 +332,6 @@ it('can end where the peace does, and the most points win', async () => {
   screen.getByText(/The land stays at peace/);
 });
 
-it('lets a player concede, once they are sure, and goes on while the Grey hold land', async () => {
-  const game = playUntil(({ phase }) => phase === 'levy', [0, 1]);
-  const { user } = open();
-  await user.click(screen.getByRole('button', { name: 'Concede' }));
-  await user.click(screen.getByRole('button', { name: 'Give your land to your nearest rivals?' }));
-  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'concede' });
-  const standings = screen.getByRole('list', { name: 'How everyone is doing' });
-  const [first, second, grey] = within(standings).getAllByRole('listitem');
-  expect((game.turn === 0 ? first : second)?.textContent).toContain('0 zones');
-  expect(grey?.textContent).toMatch(/^the Grey/);
-  screen.getByText(/to place. Choose one of your zones/);
-});
-
 it('makes a truce once the other player has agreed', async () => {
   const game = playUntil(({ phase }) => phase === 'levy', [0, 1, 2], 3);
   const partner = (game.turn + 1) % 3;

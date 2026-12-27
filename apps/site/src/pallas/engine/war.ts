@@ -480,7 +480,7 @@ export function occupy(game: Game, { count }: ActionOf<'occupy'>): boolean {
   move(from, to, count);
   war.assault = null;
   game.phase = 'attack';
-  finishIfAlone(game, 'conquest');
+  finishIfAlone(game);
   return true;
 }
 
@@ -741,7 +741,7 @@ export function raid(game: Game): boolean {
   if (!isTakenBy(game, from, to)) return true;
   take(game, from, to);
   move(from, to, Math.max(1, Math.floor(soldiers(from) / 2)));
-  finishIfAlone(game, 'conquest');
+  finishIfAlone(game);
   return true;
 }
 
@@ -751,57 +751,10 @@ function finish(game: Game, reason: Outcome['reason'], winner: number | null): v
 }
 
 /** The war lasts until all the land is one player's, or the Grey's. */
-function finishIfAlone(game: Game, reason: 'conquest' | 'surrender'): boolean {
+function finishIfAlone(game: Game): void {
   const owners = new Set(game.war?.zones.map(({ owner }) => owner));
   const [winner = null] = owners;
-  if (owners.size > 1) return false;
-  finish(game, winner === null ? 'grey' : reason, winner);
-  return true;
-}
-
-/** How many zones lie between a player and each of the others. */
-function distancesFrom(game: Game, player: number): Map<number, number> {
-  const start = game.war ? heldBy(game.war, player) : [];
-  const steps = new Map(start.map(({ region }): [number, number] => [region, 0]));
-  for (const [region, step] of steps) {
-    const { land, sea } = waysFrom(game, region);
-    for (const next of [...land, ...sea]) if (!steps.has(next)) steps.set(next, step + 1);
-  }
-  return steps;
-}
-
-/**
- * Gives a player's zones to whoever is nearest to each. Those as near to several are shared out, and
- * the last player leaves them to the Grey.
- */
-export function concede(game: Game): boolean {
-  const { war, turn } = game;
-  if (!war) return false;
-  const others = standingIn(war)
-    .filter((player) => player !== turn)
-    .map((player) => ({ player, steps: distancesFrom(game, player), given: 0 }));
-  const zones = heldBy(war, turn).sort((a, b) => b.worth - a.worth);
-  const heirs = new Set<number>();
-  for (const zone of zones) {
-    const far = ({ steps }: (typeof others)[number]) => steps.get(zone.region) ?? Infinity;
-    const nearest = Math.min(...others.map(far));
-    const [heir] = others.filter((o) => far(o) === nearest).sort((a, b) => a.given - b.given);
-    if (heir) {
-      heir.given += zone.worth;
-      heirs.add(heir.player);
-    }
-    // One soldier holds it. The rest go home.
-    const owner = heir?.player ?? null;
-    Object.assign(zone, { owner, fit: 1, hurt: 0, stamina: WAR.stamina });
-  }
-  war.reserves[turn] = 0;
-  war.levy = 0;
-  game.news.push(
-    heirs.size > 0
-      ? { kind: 'conceded', player: turn, heirs: [...heirs] }
-      : { kind: 'fallen', player: turn },
-  );
-  return finishIfAlone(game, 'surrender') || endWarTurn(game);
+  if (owners.size === 1) finish(game, winner === null ? 'grey' : 'conquest', winner);
 }
 
 /** Gods that act on one zone, and which zones each may be asked to act on. */
@@ -869,7 +822,7 @@ export function invoke(game: Game, { god, region }: ActionOf<'invoke'>): boolean
   } else war.blessings.push({ god, player: game.turn, region });
   who.favors = who.favors.filter((each) => each !== god);
   game.news.push({ kind: 'prayed', player: game.turn, god, region });
-  finishIfAlone(game, 'conquest');
+  finishIfAlone(game);
   return true;
 }
 

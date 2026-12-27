@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { Button } from '@colosseum/ui/components/Button';
-import { ConfirmButton } from '@colosseum/ui/components/ConfirmButton';
 import { Slider } from '@colosseum/ui/components/Slider';
 import { DieIcon, GOD_ICONS, RULE_ICONS, SignIcon } from '@colosseum/ui/icons/pallasIcons';
 import { wantsTruce } from '@/pallas/engine/bot';
@@ -93,12 +92,6 @@ export function useWar({ game, act, step }: DockProps): Dock {
 
   const ends = (
     <div className={styles.ends}>
-      <ConfirmButton
-        label={t('concede')}
-        question={t('concedeSure')}
-        cancel={t('fightOn')}
-        onConfirm={() => act({ type: 'concede' })}
-      />
       <Button
         variant={phase === 'attack' && to === null ? 'primary' : 'quiet'}
         icon={<RULE_ICONS.hourglass />}

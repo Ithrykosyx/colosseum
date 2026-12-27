@@ -40,15 +40,22 @@ const PEACE = {
   },
 } as const satisfies Record<string, Record<string, Icon>>;
 const WAGED = {
-  before: { muster: RULE_ICONS.helmet, lead: LaurelIcon, grey: GreyIcon, sea: RULE_ICONS.ship },
+  before: {
+    muster: RULE_ICONS.helmet,
+    lead: LaurelIcon,
+    worth: RULE_ICONS.scales,
+    grey: GreyIcon,
+    sea: RULE_ICONS.ship,
+  },
   turn: {
     levy: HopliteIcon,
     strike: RULE_ICONS.swords,
     ramp: RULE_ICONS.ramp,
     wounds: RULE_ICONS.wounds,
     march: RULE_ICONS.march,
+    truce: RULE_ICONS.truce,
   },
-  end: { win: RULE_ICONS.scales, truce: RULE_ICONS.truce, concede: RULE_ICONS.flag },
+  end: { win: RULE_ICONS.flag, back: GreyIcon },
 } as const satisfies Record<string, Record<string, Icon>>;
 
 const entries = <T extends object>(from: T) => Object.entries(from) as [keyof T, T[keyof T]][];

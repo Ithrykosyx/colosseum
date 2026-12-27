@@ -29,7 +29,6 @@ import {
 } from '@/pallas/engine/state';
 import {
   beginTurn,
-  concede,
   endWarTurn,
   invoke,
   judge,
@@ -149,7 +148,6 @@ const ALLOWED: Record<Action['type'], readonly Phase[]> = {
   march: ['attack'],
   truce: ['levy', 'attack'],
   raid: ['raid'],
-  concede: ['levy', 'attack'],
   end: ['build', 'last', 'attack'],
 };
 
@@ -199,8 +197,6 @@ function perform(game: Game, action: Action): boolean {
       return truce(game, action);
     case 'raid':
       return raid(game);
-    case 'concede':
-      return concede(game);
     case 'end':
       if (game.phase === 'attack') return endWarTurn(game);
       endTurn(game);

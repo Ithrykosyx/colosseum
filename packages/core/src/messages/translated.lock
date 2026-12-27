@@ -304,8 +304,6 @@ pallas.coin.heads b909fd558952
 pallas.coin.question 62d939aba1ef
 pallas.coin.tails cc43566b300e
 pallas.computer 76ed42d22129
-pallas.concede 696320fb22da
-pallas.concedeSure b45195c86227
 pallas.conquests 9bc237ee4d09
 pallas.contests 77419dae3bb6
 pallas.continue 31fbef162594
@@ -316,12 +314,10 @@ pallas.endTurn dacb1c83f36c
 pallas.endings.conquest d5170e0a9a98
 pallas.endings.grey bf8819325f40
 pallas.endings.peace a58a7157a211
-pallas.endings.surrender 3a206b0cb580
 pallas.exchange d60a318dd8a0
 pallas.fast a7a1a968a518
 pallas.favorsHeld a030aa9608f1
 pallas.fewer b7e7722089ae
-pallas.fightOn db1b12581763
 pallas.fought a2df6437159e
 pallas.gameOver c18225cc2ef4
 pallas.get 5fb9c3aba7ad
@@ -419,7 +415,6 @@ pallas.news.built.road 5bfae5ef0bd2
 pallas.news.built.town 6e2f09a7b0dc
 pallas.news.closed 43ac33b48102
 pallas.news.coin 6cd896a259a2
-pallas.news.conceded ed25ab9811d2
 pallas.news.conquered dc098f1ef655
 pallas.news.drilled ef77ff1a600e
 pallas.news.exchanged d6b754232c62
@@ -544,9 +539,9 @@ pallas.turnLeft 7519d664e55a
 pallas.turnRight 9571b92b8877
 pallas.upcoming c62fd1d6ec51
 pallas.verdict 6355e64a6fd8
-pallas.war.concede.text 5020c1d46b15
-pallas.war.concede.title 65065a816e30
-pallas.war.grey.text 1b6464e50067
+pallas.war.back.text daa9768e30e0
+pallas.war.back.title b17085997b29
+pallas.war.grey.text bc7a1165acb2
 pallas.war.grey.title b9805d9a7739
 pallas.war.lead.text d98080e19b6b
 pallas.war.lead.title 23e0258fe223
@@ -564,8 +559,10 @@ pallas.war.strike.text 31ce6857cbef
 pallas.war.strike.title ac63e0e5ea13
 pallas.war.truce.text 50e0b385bf21
 pallas.war.truce.title 4fbbaec40e6c
-pallas.war.win.text 5a71221223eb
-pallas.war.win.title 9230ee73603d
+pallas.war.win.text 2fbdbdeca0ac
+pallas.war.win.title 255d880db596
+pallas.war.worth.text 5a71221223eb
+pallas.war.worth.title 9230ee73603d
 pallas.war.wounds.text e514e630d586
 pallas.war.wounds.title c010d1465ff9
 pallas.warSteps.march 9d95a2cf0d71

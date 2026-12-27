@@ -224,14 +224,13 @@ export type News =
   /** The Grey came back, to these zones. */
   | { kind: 'returned'; regions: number[] }
   | { kind: 'truce'; player: number; other: number }
-  | { kind: 'truceOver'; player: number; other: number }
-  | { kind: 'conceded'; player: number; heirs: number[] };
+  | { kind: 'truceOver'; player: number; other: number };
 
 export type NewsOf<T extends News['kind']> = Extract<News, { kind: T }>;
 
 export interface Outcome {
-  /** Ended with the peace, by whoever took or was given the last of the land, or by the Grey. */
-  reason: 'peace' | 'conquest' | 'surrender' | 'grey';
+  /** Ended with the peace, by whoever took the last of the land, or by the Grey. */
+  reason: 'peace' | 'conquest' | 'grey';
   /** Null if the Grey took everything. */
   winner: number | null;
 }
@@ -322,7 +321,6 @@ export const actionSchema = z.discriminatedUnion('type', [
   /** Agreed by both before it is played. */
   z.object({ type: z.literal('truce'), with: seat }),
   z.object({ type: z.literal('raid') }),
-  z.object({ type: z.literal('concede') }),
   z.object({ type: z.literal('end') }),
 ]);
 export type Action = z.infer<typeof actionSchema>;

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { areaOf, boardOf } from '@/pallas/engine/board';
-import { truceToOffer, wantsTruce } from '@/pallas/engine/bot';
+import { choose, truceToOffer, wantsTruce } from '@/pallas/engine/bot';
 import { chanceToBeat } from '@/pallas/engine/dice';
 import { newGame, play } from '@/pallas/engine/game';
 import { cornerKey, edgeKey, hexKey, neighbour, SIDES } from '@/pallas/engine/hex';
@@ -370,39 +370,6 @@ it('is also won when a god takes that last zone', () => {
   });
 });
 
-it('ends when one of two concedes', () => {
-  const game = war([
-    [0, 5],
-    [0, 5],
-  ]);
-  const next = play(game, { type: 'concede' });
-  expect(next).toMatchObject({ phase: 'over', outcome: { reason: 'surrender', winner: 1 } });
-  expect(next?.war?.zones.every(({ owner }) => owner === 1)).toBe(true);
-});
-
-it('splits the land of whoever concedes between the nearest others', () => {
-  const game = war([
-    [1, 5],
-    [0, 9],
-    [0, 9],
-    [0, 9],
-    [2, 5],
-    [null, 0],
-  ]);
-  const [first] = game.players;
-  if (first) game.players.push({ ...first, patron: 'helios' });
-  if (game.war) Object.assign(game.war, { order: [0, 1, 2], reserves: [4, 0, 0] });
-  const next = play(game, { type: 'concede' });
-  const owners = next?.war?.zones.map(({ owner }) => owner);
-  // The zone in the middle is as near to both, and goes to one of them.
-  expect([owners?.[1], owners?.[3]]).toEqual([1, 2]);
-  expect([1, 2]).toContain(owners?.[2]);
-  expect(owners?.[5]).toBeNull();
-  // The soldiers go home, but for one to hold each zone.
-  expect(next && zoneOf(next, idAt(1))).toMatchObject({ fit: 1, hurt: 0 });
-  expect(next).toMatchObject({ phase: 'levy', turn: 1, outcome: null });
-});
-
 it('lets a player take one zone in the first round, and one more in each after it', () => {
   const taking = (round: number) => {
     const start = war([
@@ -601,21 +568,6 @@ it('finds landings apart from land of the same kind, and none where a channel en
   expect(landingsFor(grown, 'quarry').some((each) => beside.has(hexKey(each)))).toBe(true);
 });
 
-it('leaves the land to the Grey when the last player gives up', () => {
-  const game = war([
-    [0, 5],
-    [0, 5],
-    [0, 5],
-    [0, 5],
-    [0, 5],
-    [null, 5],
-  ]);
-  expect(play(game, { type: 'concede' })).toMatchObject({
-    phase: 'over',
-    outcome: { reason: 'grey', winner: null },
-  });
-});
-
 /** Three players, of whom only the first is a person. */
 function trio(zones: [owner: number | null, fit: number][], bots = [false, true, true]) {
   const game = war(zones);
@@ -634,6 +586,15 @@ const EVEN: [number, number][] = [
   [1, 5],
   [2, 5],
 ];
+
+it('has a computer fight on, however little it has left', () => {
+  const strong = Array.from({ length: 5 }, (): [number, number] => [1, 40]);
+  const game = trio([[0, 1], ...strong], [true, true, true]);
+  for (const zone of game.war?.zones.slice(1) ?? []) zone.worth = 9;
+  if (game.war) game.war.levy = 3;
+  game.phase = 'levy';
+  expect(choose(game)).toEqual({ type: 'levy', region: idAt(0), count: 3 });
+});
 
 it('keeps two players from attacking each other until three more turns of whoever asked', () => {
   let game: Game | null = play(trio(EVEN), { type: 'truce', with: 1 });

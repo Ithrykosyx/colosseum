@@ -12,7 +12,7 @@ import {
 import { MODES } from '@/pallas/engine/tiles';
 
 /** Raise it when a rule changes, because an older game would no longer play out the same way. */
-const RULES = 9;
+const RULES = 10;
 
 export interface Saved {
   rules: typeof RULES;
