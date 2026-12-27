@@ -197,6 +197,31 @@ it('trades only what both have', () => {
   ]);
 });
 
+it('lets the same offer be made to a player only once a turn', () => {
+  const ready: Game = { ...game(3), phase: 'last', turns: 3 };
+  for (const player of ready.players) player.hand = { ...EMPTY_HAND, food: 3, wool: 3 };
+  const [food, wool] = [
+    { ...EMPTY_HAND, food: 1 },
+    { ...EMPTY_HAND, wool: 1 },
+  ];
+  const deal = { with: 1, give: food, get: wool };
+  for (const type of ['refuse', 'barter'] as const) {
+    const asked = must(ready, { type, ...deal });
+    expect(play(asked, { type: 'barter', ...deal })).toBeNull();
+    expect(play(asked, { type: 'refuse', ...deal })).toBeNull();
+    // Anything else is another offer, and so is the same one to someone else.
+    must(asked, { type: 'barter', ...deal, get: { ...EMPTY_HAND, wool: 2 } });
+    must(asked, { type: 'barter', ...deal, with: 2 });
+
+    // The other player may offer it the other way around, and next time it can be offered again.
+    const theirs = must(asked, { type: 'end' });
+    must(theirs, { type: 'barter', with: 0, give: wool, get: food });
+    must({ ...theirs, turn: 0 }, { type: 'barter', ...deal });
+  }
+  const refused = must(ready, { type: 'refuse', ...deal });
+  expect(refused.players).toEqual(ready.players);
+});
+
 it('pays land with a two for a twelve, and the other way around', () => {
   const corner = cornerKey(MIDDLE, 1);
   const on = (number: number): Game => ({

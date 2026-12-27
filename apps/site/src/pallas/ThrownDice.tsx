@@ -38,7 +38,7 @@ export function ThrownDice({
   /** Flipped once the dice lie still, and what comes of it. */
   coin?: { side: Side; result: ReactNode } | null;
   caption?: ReactNode;
-  /** Shown once they lie still. */
+  /** Shown once they lie still, if it is more than what they add up to. */
   result: ReactNode;
   onDone: () => void;
 }) {
@@ -83,7 +83,7 @@ export function ThrownDice({
           </div>
         ))}
       </div>
-      <p className={styles.throwResult}>{still && result}</p>
+      {still && result && <p className={styles.throwResult}>{result}</p>}
       {isFlipping && <Coin {...coin} />}
     </div>
   );

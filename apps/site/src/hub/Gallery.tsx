@@ -38,6 +38,7 @@ import {
   SunIcon,
 } from '@colosseum/ui/icons/icons';
 import { GOD_ICONS, GOOD_ICONS, LAND_ICONS, PIECE_ICONS } from '@colosseum/ui/icons/pallasIcons';
+import { BLOCK_ICONS, FORGE_ICONS } from '@colosseum/ui/icons/vulcanIcons';
 import styles from '@/hub/Gallery.module.css';
 
 const GODS = ['artemis', 'apollo', 'athena'] as const;
@@ -71,11 +72,17 @@ export function Gallery() {
       </>
     ),
     IconButton: (
-      <IconButton
-        label={night ? tAccess('useLight') : tAccess('useDark')}
-        icon={night ? <SunIcon /> : <MoonIcon />}
-        onClick={() => setNight(!night)}
-      />
+      <>
+        {(['plain', 'round', 'quiet'] as const).map((variant) => (
+          <IconButton
+            key={variant}
+            variant={variant}
+            label={night ? tAccess('useLight') : tAccess('useDark')}
+            icon={night ? <SunIcon size={20} /> : <MoonIcon size={20} />}
+            onClick={() => setNight(!night)}
+          />
+        ))}
+      </>
     ),
     BackLink: <BackLink />,
     Card: (
@@ -237,6 +244,8 @@ export function Gallery() {
           ...LAND_ICONS,
           ...PIECE_ICONS,
           ...GOD_ICONS,
+          ...BLOCK_ICONS,
+          ...FORGE_ICONS,
         }).map(([icon, Icon]) => (
           <li key={icon}>
             <Icon size={36} />

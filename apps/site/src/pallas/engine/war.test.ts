@@ -4,7 +4,14 @@ import { choose, truceToOffer, wantsTruce } from '@/pallas/engine/bot';
 import { chanceToBeat } from '@/pallas/engine/dice';
 import { newGame, play } from '@/pallas/engine/game';
 import { cornerKey, edgeKey, hexKey, neighbour, SIDES } from '@/pallas/engine/hex';
-import { PATRONS, soldiers, type Action, type Game, type Zone } from '@/pallas/engine/state';
+import {
+  MOST_WORKS,
+  PATRONS,
+  soldiers,
+  type Action,
+  type Game,
+  type Zone,
+} from '@/pallas/engine/state';
 import type { Land, Tile } from '@/pallas/engine/tiles';
 import {
   blessable,
@@ -58,7 +65,7 @@ function war(zones: [owner: number | null, fit: number][], change: Partial<Game>
   judge(game);
   const held = ROW.map((_, index): Zone => {
     const [owner, fit] = zones[index] ?? [1, 1];
-    return { region: idAt(index), owner, fit, hurt: 0, stamina: WAR.stamina, worth: 1 };
+    return { region: idAt(index), owner, fit, hurt: 0, stamina: WAR.stamina, worth: 1, works: 0 };
   });
   if (!game.war) throw new Error('No war');
   Object.assign(game.war, { zones: held });
@@ -458,7 +465,7 @@ it('lets the Grey dig in when they hold little: they raise more, and dare less',
       const isGrey = held.includes(index);
       const owner = isGrey ? null : index % 2;
       const fit = isGrey ? 2 : 9;
-      return { region: idAt(index), owner, fit, hurt: 0, stamina: WAR.stamina, worth: 1 };
+      return { region: idAt(index), owner, fit, hurt: 0, stamina: WAR.stamina, worth: 1, works: 0 };
     });
     Object.assign(game.war ?? {}, { zones, order: [1, 0] });
     const next = play(game, { type: 'end' });
@@ -674,4 +681,45 @@ it('lets a computer agree only while another computer towers over it', () => {
   expect(wantsTruce(looming(20, [false, true, false]), 1, 0)).toBe(false);
   expect(truceToOffer({ ...looming(20), turn: 1 })).toEqual({ type: 'truce', with: 0 });
   expect(truceToOffer({ ...trio(EVEN), turn: 1 })).toBeNull();
+});
+
+it('fortifies a zone on each turn of its owner, and starts anew once it is taken', () => {
+  const works = (game: Game, index: number) => zoneOf(game, idAt(index))?.works;
+  let game = war([
+    [0, 40],
+    [1, 1],
+    [null, 60],
+  ]);
+  const round = () => {
+    // Everyone places their soldiers far from the first zones, and does nothing else.
+    const turns = game.war?.round;
+    for (let step = 0; step < 50 && game.war?.round === turns; step++) {
+      const { phase, turn } = game;
+      const zone = game.war?.zones.findLast(({ owner }) => owner === turn);
+      const action: Action | null =
+        phase === 'levy'
+          ? { type: 'levy', region: zone?.region ?? 0, count: game.war?.levy ?? 0 }
+          : phase === 'raid'
+            ? choose(game)
+            : { type: 'end' };
+      const next = action && play(game, action);
+      if (!next) throw new Error(`Stuck in ${phase}`);
+      game = next;
+    }
+  };
+  const seen = [1, 2, 3, 4].map(() => {
+    round();
+    return works(game, 0);
+  });
+  expect(seen.at(-1)).toBe(MOST_WORKS);
+  expect(seen).toEqual([...seen].sort());
+
+  const ready = war([
+    [0, 40],
+    [1, 1],
+  ]);
+  for (const zone of ready.war?.zones ?? []) zone.works = MOST_WORKS;
+  const taken = play(ready, strike(0, 1));
+  expect(taken && works(taken, 1)).toBe(0);
+  expect(taken && works(taken, 0)).toBe(MOST_WORKS);
 });

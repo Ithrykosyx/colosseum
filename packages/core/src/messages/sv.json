@@ -122,6 +122,11 @@
       "name": "Pallas",
       "tag": "Strategi",
       "tagline": "Bosätt landet i fred och strid sedan om det."
+    },
+    "vulcan": {
+      "name": "Vulcanus",
+      "tag": "Rivning",
+      "tagline": "Hetta upp hammaren och fäll tornet."
     }
   },
   "erebus": {
@@ -859,15 +864,17 @@
     "hand": "Dina varor",
     "tradeWith": "Handla med",
     "market": "Marknad",
-    "give": "Ge",
-    "get": "Få",
+    "give": "Erbjud",
+    "get": "Ta emot",
     "rate": "{rate} {good}",
     "exchange": "Byt",
-    "offer": "Erbjud",
+    "propose": "Föreslå",
+    "cancel": "Avbryt",
     "asking": "{name}, ger du {give} mot {get}?",
     "accept": "Godta",
     "refuse": "Avböj",
     "refused": "{name} vill inte ha det.",
+    "alreadyAsked": "Du har redan erbjudit {name} det under det här draget.",
     "fewer": "Mindre {good}",
     "more": "Mer {good}",
     "verdict": "Allt land är lagt. {name} leder. Ta nederlaget med värdighet, eller gå i krig för den verkliga segern! {name} får ett litet försprång, men det går att ta igen.",
@@ -918,7 +925,7 @@
       },
       "trade": {
         "title": "Handel",
-        "text": "Från din andra tur köper tre av en vara vilken annan som helst på marknaden, eller två om du har lett slutet land som ger den. Spelare får byta som de vill."
+        "text": "Från din andra tur köper tre av en vara vilken annan som helst på marknaden, eller två om du har lett slutet land som ger den. Spelare får byta som de vill. Samma erbjudande kan bara ges till en spelare en gång per drag."
       },
       "numbers": {
         "title": "Nummer",
@@ -1165,5 +1172,181 @@
     "channel": "Farled {letter}, från {from} till {to}",
     "chance": "{chance, number, percent} chans att vinna",
     "dice": "{count, plural, one {# tärning} other {# tärningar}} +{bonus}"
+  },
+  "vulcan": {
+    "begin": "Börja",
+    "modes": "Sätt att spela",
+    "mode": {
+      "campaign": "Uppdrag",
+      "duel": "Borgar",
+      "games": "Spel",
+      "chaos": "Kaos"
+    },
+    "modeHints": {
+      "campaign": "Tolv torn som gudarna vill ha rivna. Färre kast ger en finare medalj.",
+      "duel": "Två likadana borgar. Fäll den andra sidans fem örnar först.",
+      "games": "Tre tävlingar för en till fyra, där hammaren går runt.",
+      "chaos": "Ett torn som ingen har sett förut. Inga två är lika, och alla står tills du kommer."
+    },
+    "lesson": "Lärlingen",
+    "lessonHint": "Lär dig sikta, hetta och kasta",
+    "levels": {
+      "kindling": "Tändved",
+      "colonnade": "Kolonnaden",
+      "greekFire": "Grekisk eld",
+      "steps": "Trappan",
+      "shelf": "Gorgonens hylla",
+      "twins": "Castor och Pollux",
+      "mist": "Dimporten",
+      "vault": "Valvet",
+      "vesta": "Vestas bord",
+      "aqueduct": "Akvedukten",
+      "moonrise": "Månuppgång",
+      "colossus": "Kolossen"
+    },
+    "locked": "Ta medalj på den förra",
+    "medals": {
+      "1": "Brons",
+      "2": "Silver",
+      "3": "Guld"
+    },
+    "noMedal": "Ingen medalj än",
+    "people": "Människor",
+    "computers": "Datorer",
+    "playedBy": "Spelas av",
+    "person": "Människa",
+    "computer": "Dator",
+    "castle": "Borg",
+    "anyCastle": "Vilken som helst",
+    "castleNumber": "Ritning {number}",
+    "stuff": "Byggd av",
+    "stuffs": {
+      "timber": "Timmer",
+      "marble": "Marmor"
+    },
+    "stuffHints": {
+      "timber": "Lätt, och går fort sönder",
+      "marble": "Tung, och svår att slå sönder"
+    },
+    "powerOf": "Kraft för {name}",
+    "game": "Spel",
+    "games": {
+      "spoils": "Byte",
+      "vigil": "Vaka",
+      "tongs": "Tång"
+    },
+    "gameHints": {
+      "spoils": "Kasta i tur och ordning på samma skatt. Mest guld vinner.",
+      "vigil": "Mest guld vinner, men den som låter den heliga elden falla åker ut.",
+      "tongs": "Dra i tur och ordning ut block som håller upp något. Den som får ett annat block att falla åker ut."
+    },
+    "hardness": "Svårighet",
+    "hardnesses": {
+      "ember": "Glöd",
+      "flame": "Låga",
+      "inferno": "Inferno"
+    },
+    "hardnessHints": {
+      "ember": "Ett eller två torn, mest timmer",
+      "flame": "Mer marmor, och gorgoner",
+      "inferno": "Järn, gorgoner och små marginaler"
+    },
+    "players": {
+      "0": "Brontes",
+      "1": "Steropes",
+      "2": "Arges",
+      "3": "Pyrakmon"
+    },
+    "weapons": {
+      "hammer": "Hammare",
+      "bolt": "Zeus åskvigg",
+      "moon": "Artemis måne",
+      "quake": "Poseidons jordbävning",
+      "arrows": "Apollons pilar"
+    },
+    "weaponHints": {
+      "hammer": "Så ofta du vill.",
+      "bolt": "Slår ner uppifrån, genom det som finns under siktet. En gång.",
+      "moon": "Svävar sakta in och knuffar allt framför sig. En gång.",
+      "quake": "Skakar loss hela bygget. En gång.",
+      "arrows": "Tre på en gång, snabba och raka. En gång."
+    },
+    "weapon": "Vad du kastar",
+    "heat": "Hetta",
+    "throw": "Kasta",
+    "grip": "Dra",
+    "letGo": "Släpp",
+    "heatLevel": "Hammarens hetta",
+    "goldLeft": "{count, plural, one {# guldblock kvar} other {# guldblock kvar}}",
+    "eaglesLeft": "{name}: {count, plural, =0 {inga örnar kvar} one {# örn kvar} other {# örnar kvar}}",
+    "scoreOf": "{name}: {count}",
+    "throws": "{count, plural, one {# kast} other {# kast}}",
+    "round": "Tur {now} av {all}",
+    "medalWithin": "{medal}: {count, plural, one {# kast} other {# kast}} eller färre",
+    "isOut": "ute",
+    "turnOf": "Din tur, {name}",
+    "thinking": "{name} tänker",
+    "arena": "Arenan",
+    "arenaHelp": "Dra på tornet för att sikta och i luften för att se runt det. Piltangenterna siktar, W A S D vrider vyn, och blanksteg hettar och kastar.",
+    "leave": "Lämna",
+    "again": "Börja om",
+    "help": "Block och kontroller",
+    "loading": "Smedjan tänds",
+    "noPicture": "Din webbläsare kan inte rita arenan eftersom den saknar WebGL 2.",
+    "stopped": "Något i arenan gick sönder som inte skulle göra det. Börja om för att fortsätta.",
+    "noPhysics": "Smedjan tändes inte. Kontrollera anslutningen och försök igen.",
+    "retry": "Försök igen",
+    "done": "Där föll det",
+    "failed": "Står fortfarande",
+    "failedHint": "Inga kast kvar. Leta efter det som håller upp resten.",
+    "hearthFell": "Den heliga elden föll",
+    "wins": "{name} vinner",
+    "draw": "Ingen vinner ensam",
+    "collected": "{count, plural, one {# guld} other {# guld}}",
+    "pulled": "{count, plural, one {# block utdraget} other {# block utdragna}}",
+    "best": "Bäst: {count}",
+    "next": "Nästa",
+    "anotherOne": "Ett till",
+    "toMenu": "Alla spel",
+    "steps": {
+      "turn": "Ta tag i luften bredvid tornet och dra för att se runt det.",
+      "aim": "Dra nu på tornet för att sätta siktet på något.",
+      "heat": "Håll in Hetta och släpp för att kasta. Vitglödgad flyger hammaren rakt. Svalare än så faller den för kort.",
+      "gold": "Få ner allt guld: slå hårt på det eller låt det falla till marken.",
+      "fire": "Krukan rymmer grekisk eld. Träffa den, så slungas allt runt omkring utåt."
+    },
+    "controls": "Kontroller",
+    "control": {
+      "aim": "Dra på tornet för att sikta, eller använd piltangenterna.",
+      "turn": "Dra i luften för att se dig om, eller använd W, A, S och D.",
+      "zoom": "Rulla eller nyp för att komma närmare.",
+      "throw": "Håll in Hetta eller blanksteg och släpp för att kasta. Två korta tryck går också: ett för att hetta, ett för att kasta.",
+      "height": "Block högt upp är lätta att välta. Ju lägre de ligger, desto stadigare sitter de."
+    },
+    "blocks": "Block",
+    "block": {
+      "timber": "Timmer",
+      "marble": "Marmor",
+      "iron": "Järn",
+      "fire": "Grekisk eld",
+      "gold": "Guld",
+      "gorgon": "Gorgon",
+      "mist": "Dimma",
+      "eagle": "Örn",
+      "hearth": "Helig eld",
+      "adamant": "Adamant"
+    },
+    "blockHints": {
+      "timber": "Lätt. Ett bra slag knäcker det.",
+      "marble": "Tung. Bara ett hårt slag spräcker den.",
+      "iron": "Mycket tungt, och går aldrig sönder.",
+      "fire": "Exploderar när den träffas eller faller. Större krukor når längre.",
+      "gold": "Räknas när det träffas hårt eller når marken. Siffran är dess värde.",
+      "gorgon": "Låt den inte falla. Den kostar ett kast, eller guld i en tävling.",
+      "mist": "Borta vid minsta beröring.",
+      "eagle": "Det en borg är till för att bevara. Den är förlorad när den faller.",
+      "hearth": "Får inte falla.",
+      "adamant": "Det allt står på. Ingenting rubbar den."
+    }
   }
 }

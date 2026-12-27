@@ -208,9 +208,8 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
           values={roll.dice}
           caption={roll.kind === 'held' && t('closing', { land: t(`lands.${roll.land}`) })}
           result={
-            roll.kind === 'rolled'
-              ? numberName(roll.dice[0] + roll.dice[1])
-              : `${roll.dice[0] + roll.dice[1]} → ${numberName(roll.coin ? GOLDEN : roll.number)}`
+            roll.kind === 'held' &&
+            `${roll.dice[0] + roll.dice[1]} → ${numberName(roll.coin ? GOLDEN : roll.number)}`
           }
           coin={
             roll.kind === 'held' && roll.coin
@@ -249,6 +248,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
               onAnswer={(isAgreed) => {
                 setOffer(null);
                 if (isAgreed) commit([offer]);
+                else if (offer.type === 'barter') commit([{ ...offer, type: 'refuse' }]);
               }}
             />
           ) : (

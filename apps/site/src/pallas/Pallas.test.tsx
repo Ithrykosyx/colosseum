@@ -114,6 +114,46 @@ it('rolls for the turns, and settles with the keyboard', async () => {
   expect(gameStore.get()?.setup.players[0]).toEqual({ patron: 'nike', bot: false });
 });
 
+it('takes everything off the map while the window changes its size, and only then', () => {
+  vi.useFakeTimers();
+  let resize: () => void = vi.fn();
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  const width = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(900);
+  playUntil(({ phase }) => phase === 'build', [0, 1]);
+  open();
+  const isAway = () => document.querySelector('[data-resizing="true"]') !== null;
+  const change = (to: number) => {
+    width.mockReturnValue(to);
+    resize();
+  };
+  try {
+    // It is measured once when it opens, and again when only the room around it changes.
+    resize();
+    resize();
+    expect(isAway()).toBe(false);
+
+    change(800);
+    expect(isAway()).toBe(true);
+    vi.advanceTimersByTime(400);
+    change(700);
+    vi.advanceTimersByTime(499);
+    expect(isAway()).toBe(true);
+    vi.advanceTimersByTime(2);
+    expect(isAway()).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('offers each player the patrons that nobody else has', async () => {
   const { user } = open();
   await user.click(screen.getByRole('combobox', { name: 'Player 1' }));
@@ -320,7 +360,57 @@ it('begins a trade with the best deal there is, for what is missing', () => {
       <Trade game={{ ...game, deeds: [] }} act={vi.fn()} onBack={vi.fn()} />
     </I18nProvider>,
   );
-  expect([shown('Trade with'), shown('Give'), shown('Get')]).toEqual(['Market', '3 Stone', 'Food']);
+  expect([shown('Trade with'), shown('Offer'), shown('Receive')]).toEqual([
+    'Market',
+    '3 Stone',
+    'Food',
+  ]);
+});
+
+it('keeps an offer for the next player, and makes it to each only once a turn', async () => {
+  let game = playUntil(({ phase, turns }) => phase === 'build' && turns === 3, [0], 3);
+  // The others have nothing, so they refuse whatever they are asked for.
+  game.players.forEach((player, index) => {
+    player.hand = { wood: 0, stone: 0, wool: 0, food: index === game.turn ? 2 : 0, gold: 0 };
+  });
+  const user = userEvent.setup();
+  const act = (...actions: Action[]) => {
+    for (const action of actions) game = play(game, action) ?? game;
+    rerender(trading());
+  };
+  const trading = () => (
+    <I18nProvider>
+      <Trade game={game} act={act} onBack={vi.fn()} />
+    </I18nProvider>
+  );
+  const { rerender } = render(trading());
+  const [one, other] = [nameIn(game, (game.turn + 1) % 3), nameIn(game, (game.turn + 2) % 3)];
+  const ask = async (name: string) => {
+    await user.click(screen.getByRole('combobox', { name: 'Trade with' }));
+    await user.click(screen.getByRole('option', { name }));
+  };
+  const side = (name: string) => within(screen.getByRole('group', { name }));
+  const canPropose = () =>
+    !screen.getByRole<HTMLButtonElement>('button', { name: 'Propose' }).disabled;
+
+  await ask(one);
+  await user.click(side('Offer').getByRole('button', { name: 'More food' }));
+  await user.click(side('Receive').getByRole('button', { name: 'More wool' }));
+  await user.click(screen.getByRole('button', { name: 'Propose' }));
+  screen.getByText(`${one} does not want that.`);
+  expect(canPropose()).toBe(false);
+
+  await ask(other);
+  expect(screen.queryByText(/does not want that/)).toBeNull();
+  side('Offer').getByRole('img', { name: 'food: 1' });
+  side('Receive').getByRole('img', { name: 'wool: 1' });
+  expect(canPropose()).toBe(true);
+
+  await ask(one);
+  screen.getByText(`You have already offered ${one} that this turn.`);
+  expect(canPropose()).toBe(false);
+  await user.click(side('Offer').getByRole('button', { name: 'More food' }));
+  expect(canPropose()).toBe(true);
 });
 
 it('can end where the peace does, and the most points win', async () => {

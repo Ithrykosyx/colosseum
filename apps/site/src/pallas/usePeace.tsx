@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { Button } from '@colosseum/ui/components/Button';
 import { useTip } from '@colosseum/ui/hooks/useTip';
-import { CheckIcon, LockIcon, PlusIcon, RotateIcon } from '@colosseum/ui/icons/icons';
+import { CheckIcon, EqualsIcon, LockIcon, RotateIcon } from '@colosseum/ui/icons/icons';
 import { GOOD_ICONS, HopliteIcon, PIECE_ICONS, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import {
   areaOf,
@@ -663,9 +663,10 @@ export function Hoplites({ game, player, onRecruit }: HoplitesProps) {
           onClick={() => onRecruit?.()}
           {...more.handlers}
         >
-          <PlusIcon size={16} />
           <span className={styles.unseen}>{t('recruit')}</span>
           <Price of={price} hand={game.players[player]?.hand ?? EMPTY_HAND} isCounted />
+          <EqualsIcon size={14} />
+          <HopliteIcon size={22} colored={onRecruit !== null && canRecruit(game, player)} />
         </button>
       )}
       {more.tip}

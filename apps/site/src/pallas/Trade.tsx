@@ -4,11 +4,11 @@ import { Button } from '@colosseum/ui/components/Button';
 import { IconButton } from '@colosseum/ui/components/IconButton';
 import { SelectField } from '@colosseum/ui/components/SelectField';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
-import { MinusIcon, PlusIcon } from '@colosseum/ui/icons/icons';
+import { CloseIcon, MinusIcon, PlusIcon } from '@colosseum/ui/icons/icons';
 import { GOOD_ICONS, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { Crest } from '@/pallas/Crest';
 import { wouldAccept } from '@/pallas/engine/bot';
-import { rateOf } from '@/pallas/engine/peace';
+import { rateOf, wasAsked } from '@/pallas/engine/peace';
 import {
   covers,
   EMPTY_HAND,
@@ -31,20 +31,31 @@ interface TradeProps {
   onBack: () => void;
 }
 
+const capped = (goods: Hand, most: Hand): Hand =>
+  GOODS.reduce<Hand>(
+    (all, good) => ({ ...all, [good]: Math.min(goods[good], most[good]) }),
+    EMPTY_HAND,
+  );
+
 export function Trade({ game, act, onBack }: TradeProps) {
   const t = useTranslations('pallas');
   const nameOf = useNames(game);
   const goods = useGoods();
   const [partner, setPartner] = useState(MARKET);
-  const [give, setGive] = useState(EMPTY_HAND);
+  const [offered, setOffered] = useState(EMPTY_HAND);
   const [get, setGet] = useState(EMPTY_HAND);
   const [answer, setAnswer] = useState<'asking' | 'refused' | null>(null);
   const hand = game.players[game.turn]?.hand ?? EMPTY_HAND;
+  // An exchange at the market may have taken some of what was to be offered.
+  const give = capped(offered, hand);
   const other = partner === MARKET ? null : Number(partner);
   const them = other === null ? undefined : game.players[other];
 
+  const deal = other === null ? null : { with: other, give, get };
+  const isAsked = deal !== null && wasAsked(game, deal);
+
   const reset = () => {
-    setGive(EMPTY_HAND);
+    setOffered(EMPTY_HAND);
     setGet(EMPTY_HAND);
     setAnswer(null);
   };
@@ -53,14 +64,18 @@ export function Trade({ game, act, onBack }: TradeProps) {
     setAnswer(null);
   };
   function agree() {
-    if (other !== null) act({ type: 'barter', with: other, give, get });
+    if (deal) act({ type: 'barter', ...deal });
     reset();
   }
-  function offer() {
+  function refuse() {
+    if (deal) act({ type: 'refuse', ...deal });
+    setAnswer('refused');
+  }
+  function propose() {
     if (other === null || !them) return;
     if (!them.bot) setAnswer('asking');
     else if (wouldAccept(game, other, get, give)) agree();
-    else setAnswer('refused');
+    else refuse();
   }
 
   return (
@@ -69,7 +84,7 @@ export function Trade({ game, act, onBack }: TradeProps) {
         label={t('tradeWith')}
         value={partner}
         options={[
-          { value: MARKET, label: t('market'), icon: <RULE_ICONS.market size={30} colored /> },
+          { value: MARKET, label: t('market'), icon: <RULE_ICONS.market size={28} colored /> },
           ...game.players.flatMap(({ patron }, player) =>
             player === game.turn
               ? []
@@ -83,16 +98,20 @@ export function Trade({ game, act, onBack }: TradeProps) {
           ),
         ]}
         onChange={(value) => {
+          // What was put together stays, to be proposed to someone else.
           setPartner(value);
-          reset();
+          setAnswer(null);
         }}
       />
       {them ? (
         <>
-          <GoodsPicker legend={t('give')} value={give} most={hand} onChange={change(setGive)} />
+          <GoodsPicker legend={t('give')} value={give} most={hand} onChange={change(setOffered)} />
           <GoodsPicker legend={t('get')} value={get} onChange={change(setGet)} />
           {answer === 'refused' && (
             <StatusMessage tone="info">{t('refused', { name: nameOf(other) })}</StatusMessage>
+          )}
+          {answer === null && isAsked && (
+            <StatusMessage tone="info">{t('alreadyAsked', { name: nameOf(other) })}</StatusMessage>
           )}
           {answer === 'asking' && (
             <p role="status">
@@ -100,23 +119,27 @@ export function Trade({ game, act, onBack }: TradeProps) {
             </p>
           )}
           <div className={styles.row}>
+            <Button variant="quiet" icon={<CloseIcon size={20} />} onClick={onBack}>
+              {t('cancel')}
+            </Button>
             {answer === 'asking' ? (
               <>
                 <Button disabled={!covers(them.hand, get)} onClick={agree}>
                   {t('accept')}
                 </Button>
-                <Button variant="quiet" onClick={() => setAnswer('refused')}>
+                <Button variant="quiet" onClick={refuse}>
                   {t('refuse')}
                 </Button>
               </>
             ) : (
-              <Button disabled={total(give) === 0 || total(get) === 0} onClick={offer}>
-                {t('offer')}
+              <Button
+                icon={<RULE_ICONS.propose size={22} colored />}
+                disabled={total(give) === 0 || total(get) === 0 || isAsked}
+                onClick={propose}
+              >
+                {t('propose')}
               </Button>
             )}
-            <Button variant="quiet" onClick={onBack}>
-              {t('back')}
-            </Button>
           </div>
         </>
       ) : (
@@ -160,14 +183,15 @@ function Market({ game, act, onBack }: TradeProps) {
       />
       <SelectField label={t('get')} value={get} options={options(name)} onChange={setGet} />
       <div className={styles.row}>
+        <Button variant="quiet" icon={<CloseIcon size={20} />} onClick={onBack}>
+          {t('cancel')}
+        </Button>
         <Button
+          icon={<RULE_ICONS.scales size={22} colored />}
           disabled={give === get || hand[give] < rate(give)}
           onClick={() => act({ type: 'exchange', give, get })}
         >
           {t('exchange')}
-        </Button>
-        <Button variant="quiet" onClick={onBack}>
-          {t('back')}
         </Button>
       </div>
     </>
@@ -229,20 +253,22 @@ function GoodsPicker({ legend, value, most, onChange }: GoodsPickerProps) {
         const isFull = total(value) >= MOST_GOODS || (most && value[good] >= most[good]);
         const name = t(`goods.${good}`);
         return (
-          <div key={good}>
+          <div key={good} data-chosen={value[good] > 0}>
+            <span role="img" aria-label={`${name}: ${value[good]}`}>
+              <Icon size={26} colored={value[good] > 0} />
+              <strong>{value[good]}</strong>
+            </span>
             <IconButton
+              variant="round"
               label={t('fewer', { good: name })}
-              icon={<MinusIcon size={18} />}
+              icon={<MinusIcon size={16} />}
               disabled={value[good] === 0}
               onClick={() => onChange({ ...value, [good]: value[good] - 1 })}
             />
-            <span role="img" aria-label={`${name}: ${value[good]}`}>
-              <Icon size={22} colored={value[good] > 0} />
-              {value[good]}
-            </span>
             <IconButton
+              variant="round"
               label={t('more', { good: name })}
-              icon={<PlusIcon size={18} />}
+              icon={<PlusIcon size={16} />}
               disabled={isFull}
               onClick={() => onChange({ ...value, [good]: value[good] + 1 })}
             />

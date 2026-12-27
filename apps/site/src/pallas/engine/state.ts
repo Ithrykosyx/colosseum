@@ -113,12 +113,16 @@ export interface Army {
   hurt: number;
   stamina: number;
 }
+/** After this many turns a stronghold is complete. */
+export const MOST_WORKS = 3;
 export interface Zone extends Army {
   /** The region it was, by which the map still knows it. */
   region: number;
   /** Null for land that the Grey hold. */
   owner: number | null;
   worth: number;
+  /** Turns of its owner that it has been fortified in, up to `MOST_WORKS`. Lost with the zone. */
+  works: number;
 }
 export interface Contest {
   region: number;
@@ -235,6 +239,13 @@ export interface Outcome {
   winner: number | null;
 }
 
+/** Goods for goods, as whoever offers it sees it. */
+export interface Deal {
+  with: number;
+  give: Hand;
+  get: Hand;
+}
+
 /** What a player threw for their turn, and again for each tie. */
 export interface Throw {
   /** Where they sat when the game was set up. */
@@ -263,6 +274,8 @@ export interface Game {
   turns: number;
   phase: Phase;
   dice: [number, number] | null;
+  /** What whoever's turn it is has offered so far, accepted or not. */
+  asked: Deal[];
   news: News[];
   war: War | null;
   outcome: Outcome | null;
@@ -311,6 +324,8 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('exchange'), give: good, get: good }),
   /** Agreed by both before it is played. */
   z.object({ type: z.literal('barter'), with: seat, give: hand, get: hand }),
+  /** The other player did not agree to that, and will not be asked again this turn. */
+  z.object({ type: z.literal('refuse'), with: seat, give: hand, get: hand }),
   z.object({ type: z.literal('make-peace') }),
   z.object({ type: z.literal('march-to-war') }),
   z.object({ type: z.literal('levy'), region: area, count }),

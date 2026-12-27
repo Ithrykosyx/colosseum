@@ -21,6 +21,7 @@ import {
   stakes,
   townSites,
   tradesToArm,
+  wasAsked,
 } from '@/pallas/engine/peace';
 import {
   covers,
@@ -266,7 +267,8 @@ export function proposal(game: Game): ActionOf<'barter'> | null {
     (player) => (game.players[player]?.hand[wish.get] ?? 0) - 0.5,
   );
   if (partner === undefined || !game.players[partner]?.hand[wish.get]) return null;
-  return { type: 'barter', with: partner, give: only(wish.give, 1), get: only(wish.get, 1) };
+  const deal = { with: partner, give: only(wish.give, 1), get: only(wish.get, 1) };
+  return wasAsked(game, deal) ? null : { type: 'barter', ...deal };
 }
 
 /** How much more a computer wants land from whoever is strongest. */

@@ -1,10 +1,9 @@
-import type { Color } from 'three';
+import { MathUtils, type Color } from 'three';
 import { between } from '@colosseum/core/random';
 import { areaOf, boardOf, edgesAt, tileOf, type Board } from '@/pallas/engine/board';
 import { cornerPlace, edgePlace, wrap } from '@/pallas/engine/hex';
 import type { Game } from '@/pallas/engine/state';
 import type { Crowd } from '@/pallas/scene/crowd';
-import type { Troop } from '@/pallas/scene/pieces';
 import { felled } from '@/pallas/scene/shapes';
 
 /*
@@ -19,19 +18,26 @@ interface Spot {
 
 const GRAZING = { from: 0.5, to: 0.8, across: 0.17 };
 /** Out of every hundred animals. */
-const HERD: readonly { kind: Troop; upTo: number; speed: number }[] = [
+const HERD: readonly { kind: Beast; upTo: number; speed: number }[] = [
   { kind: 'cow', upTo: 22, speed: 0.045 },
   { kind: 'pig', upTo: 36, speed: 0.07 },
   { kind: 'sheep', upTo: 100, speed: 0.06 },
 ];
-/** A pasture of one tile feeds three, and each further tile one more. */
-const herdOf = (tiles: number) => tiles + 2;
+/** How far each reaches around itself, whichever way it turns. */
+export const REACH = { cow: 0.22, pig: 0.125, sheep: 0.155 };
+type Beast = keyof typeof REACH;
+/** How often an animal looks for somewhere to go, before it stays where it is for now. */
+const TRIES = 16;
+/** A pasture of one tile feeds two, and each further tile one more, but no more than it has sides. */
+const herdOf = (tiles: number, sides: number) => Math.min(tiles > 0 ? tiles + 1 : 0, sides);
+/** Nothing grazes around a temple. */
+const isGrazed = (board: Board, tile: number) => !board.tiles[tile]?.temple;
 const STROLL = 0.075;
-/** How near its town somebody is on the doorstep, and going in or coming out. */
-const DOORSTEP = 0.13;
+/** How far from the middle of a town somebody comes out of it, and by when they are all there. */
+const DOORSTEP = { from: 0.26, to: 0.32 };
 
 interface Animal extends Spot {
-  kind: Troop;
+  kind: Beast;
   speed: number;
   area: number;
   goal: Spot;
@@ -53,6 +59,13 @@ interface Citizen extends Spot {
 /** Seconds that each part of it takes. */
 const FELLING = { chop: 1.6, fall: 1.1, lie: 5, haul: 1.2, bare: 5, grow: 14 };
 const PAUSE = { from: 5, to: 13 };
+/** What a tree covers once it lies there, along its trunk and to both sides of it. */
+const FALLEN = [
+  { along: 0.12, aside: 0.13 },
+  { along: 0.3, aside: 0.13 },
+  { along: 0.52, aside: 0.04 },
+];
+const WAYS = Array.from({ length: 16 }, (_, index) => (index * Math.PI) / 8);
 
 export class Life {
   private animals: Animal[] = [];
@@ -90,21 +103,29 @@ export class Life {
 
   /** Brings each pasture as many animals as it feeds, all of which share the whole of it. */
   private stock(board: Board): void {
-    for (const { id, land, areas, tiles } of board.regions) {
+    for (const { id, land, ...region } of board.regions) {
       if (land !== 'pasture') continue;
+      const areas = region.areas.filter((area) => isGrazed(board, tileOf(area)));
+      const tiles = region.tiles.filter((tile) => isGrazed(board, tile));
       const herd = this.animals.filter(
         ({ area, leaving }) => !leaving && board.region(area).id === id,
       );
       // Two that have grown together feed fewer than they did apart.
-      for (const extra of herd.slice(herdOf(tiles.length))) extra.leaving = true;
-      for (let index = herd.length; index < herdOf(tiles.length); index++) {
-        const area = areas[areas.length - 1 - ((index * 2) % areas.length)] ?? id;
+      const most = herdOf(tiles.length, areas.length);
+      for (const extra of herd.slice(most)) extra.leaving = true;
+      for (let index = herd.length; index < most; index++) {
         const drawn = Math.random() * 100;
         const { kind, speed } = HERD.find(({ upTo }) => drawn < upTo) ?? {
           kind: 'sheep',
           speed: 0.06,
         };
-        const at = grazing(board, area, Math.random);
+        const found = this.search(kind, null, (attempt) => {
+          const area = areas[areas.length - 1 - ((index * 2 + attempt) % areas.length)] ?? id;
+          return { area, at: grazing(board, area, Math.random) };
+        });
+        // The next tile may bring more room.
+        if (!found) break;
+        const { area, at } = found;
         const [yaw, wait] = [Math.random() * 6.3, Math.random() * 8];
         this.animals.push({
           kind,
@@ -119,6 +140,30 @@ export class Life {
         });
       }
     }
+  }
+
+  /** Somewhere that an animal can go straight to, without coming near where any other is or goes. */
+  private search(
+    kind: Beast,
+    from: Animal | null,
+    draw: (attempt: number) => { area: number; at: Spot },
+  ): { area: number; at: Spot } | null {
+    for (let attempt = 0; attempt < TRIES; attempt++) {
+      const found = draw(attempt);
+      const isClear = this.animals.every(
+        (other) =>
+          other === from ||
+          apart([from ?? found.at, found.at], [other, other.goal]) >
+            REACH[kind] + REACH[other.kind],
+      );
+      if (isClear) return found;
+    }
+    return null;
+  }
+
+  /** Takes the animals away, for them to come again one by one. */
+  scatter(): void {
+    for (const each of this.animals) each.here = 0;
   }
 
   /** `isDown` tells whether a tile has come to rest. Without time, everything keeps its place. */
@@ -150,7 +195,7 @@ export class Life {
         {
           ...this.onGround(each, each.wait > 0 ? 0 : Math.abs(Math.sin(time * 11 + index)) * 0.01),
           yaw: each.yaw,
-          size: Math.min(1, far / DOORSTEP),
+          size: MathUtils.smoothstep(far, DOORSTEP.from, DOORSTEP.to),
         },
         this.seat(each.player),
       );
@@ -165,8 +210,15 @@ export class Life {
     if (each.wait > 0) {
       each.wait -= delta;
       if (each.wait > 0) return;
-      each.area = nextPasture(board, each.area);
-      each.goal = grazing(board, each.area, Math.random);
+      const found = this.search(each.kind, each, () => {
+        const area = nextPasture(board, each.area);
+        return { area, at: grazing(board, area, Math.random) };
+      });
+      if (!found) {
+        each.wait = between(Math.random, 3, 11);
+        return;
+      }
+      [each.area, each.goal] = [found.area, found.at];
     }
     if (walk(each, each.goal, each.speed * delta)) each.wait = between(Math.random, 3, 11);
   }
@@ -198,11 +250,23 @@ export class Life {
       return [{ x: x + (middle.x - x) * far, z: y + (middle.y - y) * far }, home];
     }
     const stops = Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => {
-      const [angle, far] = [Math.random() * 6.3, between(Math.random, 0.2, 0.36)];
+      const [angle, far] = [Math.random() * 6.3, between(Math.random, 0.34, 0.46)];
       return { x: x + Math.cos(angle) * far, z: y + Math.sin(angle) * far };
     });
     const dry = stops.filter((stop) => this.heightAt(stop.x, stop.z) !== null);
     return dry.length > 0 ? [...dry, home] : [];
+  }
+
+  /** The ways that a tree can fall without any of it hanging over the shore. */
+  private waysToFall({ x, z }: Spot): number[] {
+    return WAYS.filter((angle) => {
+      const [dx, dz] = [Math.cos(angle), Math.sin(angle)];
+      return FALLEN.every(({ along, aside }) =>
+        [-aside, aside].every(
+          (side) => this.heightAt(x + dx * along - dz * side, z + dz * along + dx * side) !== null,
+        ),
+      );
+    });
   }
 
   /** Fells one of these trees, clears it away and lets another grow in its place. */
@@ -212,7 +276,9 @@ export class Life {
       this.pause -= delta;
       const chosen = trees[Math.floor(Math.random() * trees.length)];
       if (this.pause > 0 || !chosen) return;
-      const angle = Math.random() * Math.PI * 2;
+      const ways = this.waysToFall(chosen);
+      const angle = ways[Math.floor(Math.random() * ways.length)];
+      if (angle === undefined) return;
       tree.value.set(chosen.x, chosen.z, 0, 1);
       toward.value.set(Math.cos(angle), Math.sin(angle));
       this.felling = { age: 0, landed: false };
@@ -250,6 +316,21 @@ export class Life {
   }
 }
 
+type Path = readonly [Spot, Spot];
+/** How near two straight paths come to each other. */
+function apart([a, b]: Path, [c, d]: Path): number {
+  const side = (from: Spot, to: Spot, at: Spot) =>
+    Math.sign((to.x - from.x) * (at.z - from.z) - (to.z - from.z) * (at.x - from.x));
+  if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return 0;
+  const toPath = (at: Spot, [from, to]: Path) => {
+    const [dx, dz] = [to.x - from.x, to.z - from.z];
+    const along = ((at.x - from.x) * dx + (at.z - from.z) * dz) / (dx * dx + dz * dz || 1);
+    const share = MathUtils.clamp(along, 0, 1);
+    return Math.hypot(from.x + dx * share - at.x, from.z + dz * share - at.z);
+  };
+  return Math.min(toPath(a, [c, d]), toPath(b, [c, d]), toPath(c, [a, b]), toPath(d, [a, b]));
+}
+
 /** Takes a step toward a place, and tells whether that was the last. */
 function walk(each: Spot & { yaw: number }, goal: Spot, step: number): boolean {
   const [dx, dz] = [goal.x - each.x, goal.z - each.z];
@@ -282,6 +363,11 @@ function nextPasture(board: Board, area: number): number {
     areaOf(tile, wrap(area + 1)),
     areaOf(tile, wrap(area - 1)),
     board.across(area),
-  ].filter((each) => each !== null && board.region(each).id === board.region(area).id);
+  ].filter(
+    (each) =>
+      each !== null &&
+      board.region(each).id === board.region(area).id &&
+      isGrazed(board, tileOf(each)),
+  );
   return beside[Math.floor(Math.random() * beside.length)] ?? area;
 }

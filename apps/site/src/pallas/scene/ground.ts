@@ -2,7 +2,8 @@ import { BufferGeometry, Color, Float32BufferAttribute, type BufferAttribute } f
 import { between, seeded, type Random } from '@colosseum/core/random';
 import { centreOf, hexAt, hexKey, wrap, type Hex } from '@/pallas/engine/hex';
 import { isLake, type Land, type Tile } from '@/pallas/engine/tiles';
-import { join, part, RUIN, SHAPES, TREE, withAttributes, type Root } from '@/pallas/scene/shapes';
+import { join, part, ROCK, SHAPES, TREE, withAttributes, type Root } from '@/pallas/scene/shapes';
+import { isClear, temple } from '@/pallas/scene/temples';
 
 /*
  * The land of a tile, 1 from its middle to its corners. x and z are x and y on the board, and y is
@@ -132,10 +133,35 @@ function terrain(lands: readonly Land[], colors: LandColors): BufferGeometry {
 
 const { box, cone, tube, rock } = SHAPES;
 
-/** How far in front of a temple the number of its tile lies. */
-export const NUMBER_OUT = 0.44;
+type Places = readonly (readonly [out: number, across: number])[];
+/** Where trees stand on one side of a tile. Beside a temple they are smaller, and line the edge. */
+const WOODS: Record<'open' | 'temple', { places: Places; size: number; stray: number }> = {
+  open: {
+    places: [
+      [0.71, -0.23],
+      [0.71, 0.23],
+      [0.43, -0.14],
+      [0.43, 0.14],
+    ],
+    size: 1,
+    stray: 0.035,
+  },
+  temple: {
+    places: [
+      [0.78, -0.34],
+      [0.78, -0.17],
+      [0.78, 0],
+      [0.78, 0.17],
+      [0.78, 0.34],
+      [0.5, -0.1],
+      [0.5, 0.1],
+    ],
+    size: 0.7,
+    stray: 0.01,
+  },
+};
 
-/** What grows and lies on one side of a tile. Its number is kept free. */
+/** What grows and lies on one side of a tile. The middle is kept free. */
 function growth(
   lands: readonly Land[],
   side: number,
@@ -153,21 +179,16 @@ function growth(
   };
   const ground = (x: number, z: number) => reliefAt(lands, x, z) - 0.004;
   const jitter = (much: number) => between(random, -much, much);
-  /** The middle is free anyway, but in front of a temple it is not. */
-  const isFree = (x: number, z: number, wide: number) =>
-    !hasTemple || Math.hypot(x, z - NUMBER_OUT) > 0.2 + wide;
+  /** A temple takes up more than the middle, which is free anyway. */
+  const isFree = (x: number, z: number, wide: number) => !hasTemple || isClear(lands, x, z, wide);
   if (land === 'forest') {
     // Around a clearing, where a hoplite or a house may come to stand.
-    return [
-      [0.71, -0.23],
-      [0.71, 0.23],
-      [0.43, -0.14],
-      [0.43, 0.14],
-    ].flatMap(([out = 0, across = 0]) => {
-      const [x, z] = spot(out + jitter(0.03), across + jitter(0.04));
-      if (!isFree(x, z, 0.12)) return [];
+    const { places, size, stray } = hasTemple ? WOODS.temple : WOODS.open;
+    return places.flatMap(([out, across]) => {
+      const [x, z] = spot(out + jitter(stray), across + jitter(stray));
+      if (!isFree(x, z, 0.12 * size)) return [];
       const y = ground(x, z);
-      const tall = between(random, 0.3, 0.46);
+      const tall = between(random, 0.3, 0.46) * size;
       const green = random() < 0.5 ? '#3f7a4a' : '#558f52';
       const root: Root = [x, y, z, TREE];
       return [
@@ -176,14 +197,14 @@ function growth(
         part(tube, '#4a3420', { at: [x, y, z], size: [0.04, tall * 0.4, 0.04], root }),
         part(cone, green, {
           at: [x, y + tall * 0.25, z],
-          size: [0.24, tall * 0.6, 0.24],
+          size: [0.24 * size, tall * 0.6, 0.24 * size],
           sway: 0.05,
           root,
         }),
         part(cone, '#6aa562', {
           at: [x, y + tall * 0.58, z],
           turn: [0, 0.5, 0],
-          size: [0.17, tall * 0.5, 0.17],
+          size: [0.17 * size, tall * 0.5, 0.17 * size],
           sway: 0.09,
           root,
         }),
@@ -199,12 +220,14 @@ function growth(
     const size = between(random, 0.12, 0.18);
     if (!isFree(x, z, size / 2)) return [];
     const y = ground(x, z);
+    const root: Root = [x, y, z, ROCK];
     return random() < 0.5
       ? [
           part(box, '#d4d7dc', {
             at: [x, y, z],
             turn: [0, jitter(1), 0],
             size: [size, size * 0.6, size * 0.75],
+            root,
           }),
         ]
       : [
@@ -212,6 +235,7 @@ function growth(
             at: [x, y + size * 0.3, z],
             turn: [jitter(1), jitter(3), 0],
             size: [size, size * 1.1, size],
+            root,
           }),
         ];
   }
@@ -243,32 +267,6 @@ function growth(
   });
 }
 
-const TEMPLE = '#fbf5e6';
-/** Around the middle of its tile. In a war its roof comes down first, and then column by column. */
-const temple = () => {
-  const falling = (order: number, y: number): Root => [0, y, 0, RUIN - order];
-  return [
-    part(box, '#cfc7b4', { size: [0.5, 0.06, 0.38] }),
-    part(box, TEMPLE, { at: [0, 0.06, 0], size: [0.44, 0.04, 0.32] }),
-    ...[-0.17, 0, 0.17].flatMap((x, column) =>
-      [-0.12, 0.12].map((z, row) =>
-        part(tube, TEMPLE, {
-          at: [x, 0.1, z],
-          size: [0.055, 0.24, 0.055],
-          root: falling(((column * 2 + row * 3) % 6) / 8, 0.1),
-        }),
-      ),
-    ),
-    part(box, '#e9dfc8', { at: [0, 0.34, 0], size: [0.46, 0.05, 0.34], root: falling(0, 0.1) }),
-    part(cone, '#b5563b', {
-      at: [0, 0.39, 0],
-      turn: [0, SIXTH / 2, 0],
-      size: [0.58, 0.16, 0.42],
-      root: falling(0, 0.1),
-    }),
-  ];
-};
-
 /** The whole of a tile. The same tile always grows the same way. */
 export function tileGeometry(
   { lands, temple: god, q, r }: Hex & Pick<Tile, 'lands' | 'temple'>,
@@ -279,7 +277,7 @@ export function tileGeometry(
   const geometry = join([
     terrain(lands, colors),
     ...lands.flatMap((_, side) => growth(lands, side, year, random, god !== null)),
-    ...(god ? temple() : []),
+    ...(god ? temple(god) : []),
   ]);
   const { count } = geometry.getAttribute('position');
   geometry.setAttribute('own', new Float32BufferAttribute(new Float32Array(count * 3), 3));
@@ -326,4 +324,34 @@ export function treesOf(geometry: BufferGeometry): { x: number; z: number }[] {
     trees.set(`${x} ${z}`, { x, z });
   }
   return [...trees.values()];
+}
+
+/** Ground that is being cleared, from the middle of a tile. */
+export interface Clearing {
+  x: number;
+  z: number;
+  reach: number;
+  /** From 0 to 1, as whatever stood there goes away. */
+  share: number;
+}
+/** Cuts trees down to their stumps and carts rocks away. Without a clearing, they are back. */
+export function clearGround(geometry: BufferGeometry, clearings: readonly Clearing[]): void {
+  const position = geometry.getAttribute('position') as BufferAttribute;
+  const root = geometry.getAttribute('root');
+  const { whole = position.clone() } = geometry.userData as { whole?: BufferAttribute };
+  geometry.userData.whole = whole;
+  for (let index = 0; index < position.count; index++) {
+    const kind = root.getW(index);
+    if (kind !== TREE && kind !== ROCK) continue;
+    const foot = [root.getX(index), root.getY(index), root.getZ(index)] as const;
+    const gone = clearings.reduce(
+      (most, { x, z, reach, share }) =>
+        Math.hypot(foot[0] - x, foot[2] - z) < reach ? Math.max(most, share) : most,
+      0,
+    );
+    const at = (axis: 0 | 1 | 2) =>
+      foot[axis] + (whole.getComponent(index, axis) - foot[axis]) * (1 - gone);
+    position.setXYZ(index, at(0), at(1), at(2));
+  }
+  position.needsUpdate = true;
 }

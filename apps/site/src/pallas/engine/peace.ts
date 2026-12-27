@@ -25,6 +25,7 @@ import {
   total,
   type ActionOf,
   type Building,
+  type Deal,
   type Game,
   type Hand,
   type Hoplite,
@@ -572,11 +573,27 @@ export function exchange(game: Game, { give, get }: Omit<ActionOf<'exchange'>, '
   return true;
 }
 
-export function barter(game: Game, { with: other, give, get }: ActionOf<'barter'>): boolean {
+const isSame = (one: Hand, other: Hand) => GOODS.every((good) => one[good] === other[good]);
+/** Whether the same has been offered to the same player this turn. */
+export const wasAsked = ({ asked }: Game, deal: Deal): boolean =>
+  asked.some(
+    (each) => each.with === deal.with && isSame(each.give, deal.give) && isSame(each.get, deal.get),
+  );
+
+/** Takes note of an offer, which can be made to a player only once in a turn. */
+export function ask(game: Game, { with: other, give, get }: Deal): boolean {
   const [who, them] = [game.players[game.turn], game.players[other]];
   if (!canTrade(game) || !who || !them || who === them || total(give) === 0 || total(get) === 0)
     return false;
-  if (!covers(who.hand, give) || !covers(them.hand, get)) return false;
+  if (!covers(who.hand, give) || wasAsked(game, { with: other, give, get })) return false;
+  game.asked.push({ with: other, give, get });
+  return true;
+}
+
+export function barter(game: Game, deal: ActionOf<'barter'>): boolean {
+  const { with: other, give, get } = deal;
+  const [who, them] = [game.players[game.turn], game.players[other]];
+  if (!who || !them || !covers(them.hand, get) || !ask(game, deal)) return false;
   who.hand = add(add(who.hand, give, -1), get);
   them.hand = add(add(them.hand, get, -1), give);
   report(game, { kind: 'traded', player: game.turn, victim: other, give, get });
@@ -585,6 +602,7 @@ export function barter(game: Game, { with: other, give, get }: ActionOf<'barter'
 
 export function endTurn(game: Game): boolean {
   passTurn(game);
+  game.asked = [];
   game.turns++;
   if (game.phase === 'build') game.phase = game.deck.length > 0 ? 'roll' : 'last';
   else if (game.turn === 0) {

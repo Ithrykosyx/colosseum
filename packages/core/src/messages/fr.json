@@ -122,6 +122,11 @@
       "name": "Pallas",
       "tag": "Stratégie",
       "tagline": "Peuplez les terres en paix, puis battez-vous pour elles."
+    },
+    "vulcan": {
+      "name": "Vulcain",
+      "tag": "Démolition",
+      "tagline": "Chauffez le marteau et faites tomber la tour."
     }
   },
   "erebus": {
@@ -859,15 +864,17 @@
     "hand": "Vos biens",
     "tradeWith": "Commercer avec",
     "market": "Marché",
-    "give": "Donner",
+    "give": "Offrir",
     "get": "Recevoir",
     "rate": "{rate} {good}",
     "exchange": "Échanger",
-    "offer": "Proposer",
+    "propose": "Proposer",
+    "cancel": "Annuler",
     "asking": "{name}, donnez-vous {give} contre {get} ?",
     "accept": "Accepter",
     "refuse": "Refuser",
     "refused": "{name} n’en veut pas.",
+    "alreadyAsked": "Vous avez déjà proposé cela à {name} pendant ce tour.",
     "fewer": "Moins de {good}",
     "more": "Plus de {good}",
     "verdict": "Toutes les terres sont posées. {name} est en tête. Acceptez la défaite avec grâce, ou partez en guerre pour la vraie victoire ! {name} aura un léger avantage, mais rien d’insurmontable.",
@@ -918,7 +925,7 @@
       },
       "trade": {
         "title": "Commerce",
-        "text": "Dès votre deuxième tour, trois exemplaires d’un bien en achètent un autre au marché, ou deux si vous avez dominé une terre fermée qui le donne. Les joueurs échangent comme ils l’entendent."
+        "text": "Dès votre deuxième tour, trois exemplaires d’un bien en achètent un autre au marché, ou deux si vous avez dominé une terre fermée qui le donne. Les joueurs échangent comme ils l’entendent. Une même offre ne peut être faite à un joueur qu’une fois par tour."
       },
       "numbers": {
         "title": "Numéros",
@@ -1165,5 +1172,181 @@
     "channel": "Chenal {letter}, de {from} à {to}",
     "chance": "{chance, number, percent} de gagner",
     "dice": "{count, plural, one {# dé} other {# dés}} +{bonus}"
+  },
+  "vulcan": {
+    "begin": "Commencer",
+    "modes": "Façons de jouer",
+    "mode": {
+      "campaign": "Commandes",
+      "duel": "Châteaux",
+      "games": "Jeux",
+      "chaos": "Chaos"
+    },
+    "modeHints": {
+      "campaign": "Douze tours que les dieux ont ordonné d’abattre. Moins vous lancez, plus belle est la médaille.",
+      "duel": "Deux châteaux identiques. Faites tomber les cinq aigles de l’autre camp en premier.",
+      "games": "Trois épreuves pour un à quatre joueurs, qui se passent le marteau.",
+      "chaos": "Une tour que personne n’a encore vue. Il n’y en a pas deux pareilles, et toutes tiennent debout jusqu’à votre arrivée."
+    },
+    "lesson": "L’apprenti",
+    "lessonHint": "Apprenez à viser, chauffer et lancer",
+    "levels": {
+      "kindling": "Petit bois",
+      "colonnade": "La colonnade",
+      "greekFire": "Feu grégeois",
+      "steps": "Les gradins",
+      "shelf": "L’étagère de la Gorgone",
+      "twins": "Castor et Pollux",
+      "mist": "La porte de brume",
+      "vault": "La chambre forte",
+      "vesta": "La table de Vesta",
+      "aqueduct": "L’aqueduc",
+      "moonrise": "Lever de lune",
+      "colossus": "Le colosse"
+    },
+    "locked": "Gagnez une médaille au précédent",
+    "medals": {
+      "1": "Bronze",
+      "2": "Argent",
+      "3": "Or"
+    },
+    "noMedal": "Pas encore de médaille",
+    "people": "Personnes",
+    "computers": "Ordinateurs",
+    "playedBy": "Joué par",
+    "person": "Personne",
+    "computer": "Ordinateur",
+    "castle": "Château",
+    "anyCastle": "Au hasard",
+    "castleNumber": "Plan {number}",
+    "stuff": "Bâti en",
+    "stuffs": {
+      "timber": "Bois",
+      "marble": "Marbre"
+    },
+    "stuffHints": {
+      "timber": "Léger et vite brisé",
+      "marble": "Lourd et dur à briser"
+    },
+    "powerOf": "Pouvoir de {name}",
+    "game": "Jeu",
+    "games": {
+      "spoils": "Butin",
+      "vigil": "Veille",
+      "tongs": "Tenailles"
+    },
+    "gameHints": {
+      "spoils": "Lancez chacun votre tour sur un même trésor. Le plus d’or l’emporte.",
+      "vigil": "Le plus d’or l’emporte, mais qui laisse tomber le feu sacré est éliminé.",
+      "tongs": "Retirez chacun votre tour un bloc qui soutient quelque chose. Qui en fait tomber un autre est éliminé."
+    },
+    "hardness": "Difficulté",
+    "hardnesses": {
+      "ember": "Braise",
+      "flame": "Flamme",
+      "inferno": "Fournaise"
+    },
+    "hardnessHints": {
+      "ember": "Une ou deux tours, surtout en bois",
+      "flame": "Plus de marbre, et des gorgones",
+      "inferno": "Du fer, des gorgones et peu de marge"
+    },
+    "players": {
+      "0": "Brontès",
+      "1": "Stéropès",
+      "2": "Argès",
+      "3": "Pyracmon"
+    },
+    "weapons": {
+      "hammer": "Marteau",
+      "bolt": "Foudre de Zeus",
+      "moon": "Lune d’Artémis",
+      "quake": "Séisme de Poséidon",
+      "arrows": "Flèches d’Apollon"
+    },
+    "weaponHints": {
+      "hammer": "Autant de fois que vous voulez.",
+      "bolt": "Frappe d’en haut, à travers ce qui se trouve sous la mire. Une fois.",
+      "moon": "Arrive en flottant et pousse tout devant elle. Une fois.",
+      "quake": "Secoue toute la structure. Une fois.",
+      "arrows": "Trois à la fois, rapides et droites. Une fois."
+    },
+    "weapon": "Que lancer",
+    "heat": "Chauffer",
+    "throw": "Lancer",
+    "grip": "Tirer",
+    "letGo": "Lâcher",
+    "heatLevel": "Chaleur du marteau",
+    "goldLeft": "{count, plural, one {Reste # bloc d’or} other {Restent # blocs d’or}}",
+    "eaglesLeft": "{name} : {count, plural, =0 {plus aucun aigle} one {reste # aigle} other {restent # aigles}}",
+    "scoreOf": "{name} : {count}",
+    "throws": "{count, plural, one {# lancer} other {# lancers}}",
+    "round": "Tour {now} sur {all}",
+    "medalWithin": "{medal} : {count, plural, one {# lancer} other {# lancers}} ou moins",
+    "isOut": "éliminé",
+    "turnOf": "Au tour de {name}",
+    "thinking": "{name} réfléchit",
+    "arena": "L’arène",
+    "arenaHelp": "Faites glisser sur la tour pour viser, et dans l’air pour en faire le tour. Les flèches visent, W A S D tournent la vue, Espace chauffe et lance.",
+    "leave": "Quitter",
+    "again": "Recommencer",
+    "help": "Blocs et commandes",
+    "loading": "On allume la forge",
+    "noPicture": "Votre navigateur ne peut pas dessiner l’arène, faute de WebGL 2.",
+    "stopped": "Quelque chose s’est brisé dans l’arène qui n’aurait pas dû. Recommencez pour continuer.",
+    "noPhysics": "La forge ne s’est pas allumée. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "done": "Tout est tombé",
+    "failed": "Toujours debout",
+    "failedHint": "Plus de lancers. Cherchez ce qui soutient le reste.",
+    "hearthFell": "Le feu sacré est tombé",
+    "wins": "{name} l’emporte",
+    "draw": "Personne ne l’emporte seul",
+    "collected": "{count, plural, one {# d’or} other {# d’or}}",
+    "pulled": "{count, plural, one {# bloc retiré} other {# blocs retirés}}",
+    "best": "Record : {count}",
+    "next": "Suivant",
+    "anotherOne": "Une autre",
+    "toMenu": "Tous les jeux",
+    "steps": {
+      "turn": "Saisissez l’air à côté de la tour et faites glisser pour en faire le tour.",
+      "aim": "Faites maintenant glisser sur la tour pour poser la mire sur quelque chose.",
+      "heat": "Maintenez Chauffer, puis relâchez pour lancer. À blanc, le marteau vole droit. Plus froid, il tombe trop court.",
+      "gold": "Faites tomber tous les blocs d’or : frappez-les fort, ou faites-les tomber au sol.",
+      "fire": "Ce vase contient du feu grégeois. Touchez-le, et il projette tout ce qui l’entoure."
+    },
+    "controls": "Commandes",
+    "control": {
+      "aim": "Faites glisser sur la tour pour viser, ou utilisez les flèches.",
+      "turn": "Faites glisser l’air pour tourner, ou utilisez W, A, S et D.",
+      "zoom": "Utilisez la molette ou pincez pour vous rapprocher.",
+      "throw": "Maintenez Chauffer ou Espace, puis relâchez pour lancer. Deux appuis brefs marchent aussi : un pour chauffer, un pour lancer.",
+      "height": "Les blocs du haut basculent facilement. Plus ils sont bas, mieux ils tiennent."
+    },
+    "blocks": "Blocs",
+    "block": {
+      "timber": "Bois",
+      "marble": "Marbre",
+      "iron": "Fer",
+      "fire": "Feu grégeois",
+      "gold": "Or",
+      "gorgon": "Gorgone",
+      "mist": "Brume",
+      "eagle": "Aigle",
+      "hearth": "Feu sacré",
+      "adamant": "Adamant"
+    },
+    "blockHints": {
+      "timber": "Léger. Un bon coup le brise.",
+      "marble": "Lourd. Seul un coup violent le brise.",
+      "iron": "Très lourd, et ne se brise jamais.",
+      "fire": "Éclate sous un choc ou dans une chute. Les grands vases portent plus loin.",
+      "gold": "Compte s’il est frappé fort ou s’il touche le sol. Le chiffre est sa valeur.",
+      "gorgon": "Ne la laissez pas tomber. Elle coûte un lancer, ou de l’or dans une épreuve.",
+      "mist": "Disparaît dès qu’on la touche.",
+      "eagle": "Ce qu’un château doit garder. Il est perdu s’il tombe.",
+      "hearth": "Ne doit pas tomber.",
+      "adamant": "Ce sur quoi tout repose. Rien ne le bouge."
+    }
   }
 }

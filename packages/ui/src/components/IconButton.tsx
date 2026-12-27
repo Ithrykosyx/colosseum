@@ -7,8 +7,8 @@ interface IconButtonProps {
   label: string;
   icon: ReactNode;
   onClick: () => void;
-  /** Plain has no edge, for rows and corners. The others match Button. */
-  variant?: 'plain' | 'quiet' | 'primary';
+  /** Plain has no edge, for rows and corners. Round is small, for steps. The others match Button. */
+  variant?: 'plain' | 'round' | 'quiet' | 'primary';
   disabled?: boolean;
   /** Set when the button shows or hides something. */
   expanded?: boolean;

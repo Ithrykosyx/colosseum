@@ -185,89 +185,6 @@ export const TROOPS = {
 } satisfies Record<string, () => BufferGeometry>;
 export type Troop = keyof typeof TROOPS;
 
-const house = (x: number, z: number, turn: number, size = 1) => [
-  part(box, STONE, {
-    at: [x, 0, z],
-    turn: [0, turn, 0],
-    size: [0.12 * size, 0.1 * size, 0.12 * size],
-  }),
-  part(box, DARK, {
-    at: [x + Math.sin(turn) * 0.06 * size, 0, z + Math.cos(turn) * 0.06 * size],
-    turn: [0, turn, 0],
-    size: [0.03 * size, 0.055 * size, 0.006],
-  }),
-  part(cone, OWN, {
-    at: [x, 0.1 * size, z],
-    turn: [0, turn + FLAT / 3, 0],
-    size: [0.2 * size, 0.1 * size, 0.2 * size],
-    tint: 1,
-  }),
-];
-/** Evenly around the middle, each with its door facing out. */
-const around = (count: number, far: number, from: number, size: number) =>
-  Array.from({ length: count }, (_, index) => {
-    const angle = from + (index / count) * Math.PI * 2;
-    return house(Math.sin(angle) * far, Math.cos(angle) * far, angle, size);
-  }).flat();
-const well = (x: number, z: number) => [
-  part(tube, '#b9b09a', { at: [x, 0, z], size: [0.06, 0.035, 0.06] }),
-  part(tube, '#35566b', { at: [x, 0.031, z], size: [0.042, 0.006, 0.042] }),
-];
-const stall = (x: number, z: number, turn: number) => [
-  part(box, WOOD, { at: [x, 0, z], turn: [0, turn, 0], size: [0.08, 0.045, 0.045] }),
-  part(box, OWN, { at: [x, 0.085, z], turn: [0.25, turn, 0], size: [0.1, 0.008, 0.075], tint: 1 }),
-];
-const tower = (x: number, z: number, tall: number) => [
-  part(tube, STONE, { at: [x, 0, z], size: [0.1, tall, 0.1] }),
-  part(cone, OWN, { at: [x, tall, z], size: [0.145, 0.11, 0.145], tint: 1 }),
-];
-const flag = (tall: number) => [
-  part(tube, WOOD, { at: [0, tall, 0], size: [0.014, 0.18, 0.014] }),
-  part(box, OWN, { at: [0.055, tall + 0.1, 0], size: [0.11, 0.07, 0.01], tint: 1, sway: 0.25 }),
-];
-const square = (size: number) => part(tube, '#cbbf9f', { size: [size, 0.012, size] });
-
-/** A town is a hut to begin with, and every road that is added brings more to it. */
-const town = (stage: number) =>
-  join(
-    [
-      () => house(0, 0, 0.4, 0.9),
-      () => [square(0.3), ...house(-0.07, 0.03, 0.4), ...house(0.085, -0.03, 2, 0.85)],
-      () => [square(0.42), ...around(4, 0.14, 0.5, 0.95), ...well(0, 0)],
-      () => [
-        square(0.56),
-        ...around(6, 0.21, 0.2, 0.95),
-        ...house(0, -0.02, 0.4, 1.45),
-        ...stall(0.12, 0.09, 0.6),
-        ...stall(-0.11, 0.1, -0.7),
-      ],
-    ][stage]?.() ?? [],
-  );
-/** A city is walled from the start, and outgrows its walls. */
-const city = (stage: number) =>
-  join([
-    square(0.4 + stage * 0.09),
-    part(tube, '#b9b09a', { size: [0.36, 0.075, 0.36] }),
-    ...Array.from({ length: stage === 0 ? 2 : 4 }, (_, index) => {
-      const angle = (index / (stage === 0 ? 2 : 4)) * Math.PI * 2 + 0.8;
-      return tower(Math.cos(angle) * 0.17, Math.sin(angle) * 0.17, 0.22 + stage * 0.02);
-    }).flat(),
-    part(box, STONE, { at: [0, 0.075, 0], size: [0.17, 0.18 + stage * 0.035, 0.17] }),
-    part(cone, OWN, {
-      at: [0, 0.255 + stage * 0.035, 0],
-      turn: [0, FLAT / 3, 0],
-      size: [0.28, 0.14, 0.28],
-      tint: 1,
-    }),
-    ...flag(0.37 + stage * 0.035),
-    ...(stage > 1 ? around(stage * 3 - 1, 0.21 + stage * 0.03, 0.3, 0.75) : []),
-    ...(stage > 2 ? [...stall(0.2, 0.17, 0.7), ...stall(-0.2, -0.17, 0.7)] : []),
-  ]);
-/** The number of roads at which towns and cities look larger. */
-const STAGES = [2, 4, 7];
-export const stageOf = (roads: number) => STAGES.filter((each) => roads >= each).length;
-export const SETTLEMENTS = { town, city };
-
 /** Put in place one by one. */
 export const PIECES = {
   hoplite: () => join([...hoplite(), ...spear(0.12)].map((each) => each.scale(1.5, 1.5, 1.5))),
@@ -280,31 +197,6 @@ export const PIECES = {
 } satisfies Record<string, () => BufferGeometry>;
 export type Piece = keyof typeof PIECES;
 
-/**
- * Along x: flagstones between two curbs in the color of its owner. As many milestones stand on it as
- * the number of their seat, so that color is not all there is.
- */
-export const road = (seat: number) =>
-  join([
-    part(box, '#8d7d60', { size: [0.86, 0.014, 0.1] }),
-    ...Array.from({ length: 11 }, (_, index) =>
-      part(box, index % 3 ? '#cbbf9f' : '#b7aa8a', {
-        at: [(index - 5) * 0.077, 0.014, index % 2 ? 0.004 : -0.004],
-        turn: [0, index % 2 ? 0.05 : -0.05, 0],
-        size: [0.068, 0.01, 0.062],
-      }),
-    ),
-    ...[-1, 1].map((side) =>
-      part(box, OWN, { at: [0, 0, side * 0.052], size: [0.86, 0.034, 0.028], tint: 1 }),
-    ),
-    ...Array.from({ length: seat + 1 }, (_, index) => {
-      const x = (index - seat / 2) * 0.095;
-      return [
-        part(box, OWN, { at: [x, 0.02, 0], size: [0.05, 0.03, 0.055], tint: 1 }),
-        part(box, '#fffaf0', { at: [x, 0.05, 0], size: [0.034, 0.012, 0.04] }),
-      ];
-    }).flat(),
-  ]);
 /** The low wall between two zones, from its middle. */
 export const rampart = (length: number) =>
   join([

@@ -19,7 +19,10 @@ export interface Camp {
   hurt: number;
   /** The middle of the zone. */
   heart: { x: number; z: number };
+  /** How large the yard is that it must fit in, or null where it stands in the open. */
+  yard: number | null;
 }
+type Base = Pick<Camp, 'heart' | 'yard'>;
 export interface Battle {
   from: number;
   to: number;
@@ -48,7 +51,7 @@ interface Garrison {
   camp: Camp;
   soldiers: Soldier[];
   /** Where it was taken from, until someone has moved in from there. */
-  source: Camp['heart'] | null;
+  source: Base | null;
 }
 interface Fight extends Battle {
   age: number;
@@ -85,12 +88,15 @@ const smooth = (t: number) => {
   return k * k * (3 - 2 * k);
 };
 
-/** Ranks in front of the standard, the first in the middle. */
-function postAt(index: number, count: number, { x, z }: Camp['heart']): { x: number; z: number } {
+/** Ranks in front of the standard, the first in the middle. Within walls they stand closer. */
+function postAt(index: number, count: number, { heart: { x, z }, yard }: Base) {
   const wide = count > 8 ? 4 : 3;
   const row = Math.floor(index / wide);
   const inRow = Math.min(wide, count - row * wide);
-  return { x: x + ((index % wide) - (inRow - 1) / 2) * 0.17, z: z + 0.14 + row * 0.15 };
+  const column = (index % wide) - (inRow - 1) / 2;
+  return yard === null
+    ? { x: x + column * 0.17, z: z + 0.14 + row * 0.15 }
+    : { x: x + column * 0.12 * yard, z: z + (row * 0.11 - 0.02) * yard };
 }
 
 export class Armies {
@@ -119,6 +125,11 @@ export class Armies {
     for (const region of this.garrisons.keys()) {
       if (!present.has(region)) this.garrisons.delete(region);
     }
+  }
+
+  /** Takes the soldiers away, for them to fall in again. */
+  muster(): void {
+    for (const { soldiers } of this.garrisons.values()) for (const each of soldiers) each.here = 0;
   }
 
   private begin(battle: Battle): void {
@@ -157,7 +168,7 @@ export class Armies {
     // Whoever takes a zone walks in from the one they came from.
     const from = isTaken ? this.cameFrom(camp) : (old?.source ?? null);
     for (let index = staying.length; index < count; index++) {
-      const post = postAt(index, count, camp.heart);
+      const post = postAt(index, count, camp);
       const start = from ? postAt(index, count, from) : post;
       const soldier: Soldier = {
         ...start,
@@ -173,7 +184,7 @@ export class Armies {
       soldiers.push(soldier);
     }
     staying.forEach((each, index) => {
-      each.post = postAt(index, count, camp.heart);
+      each.post = postAt(index, count, camp);
       each.hurt = index >= count - hurt;
       if (still) Object.assign(each, each.post, { down: Number(each.hurt), here: 1 });
     });
@@ -184,10 +195,10 @@ export class Armies {
     });
   }
 
-  private cameFrom({ region, owner }: Camp): Camp['heart'] | null {
+  private cameFrom({ region, owner }: Camp): Base | null {
     const fight = this.ended.find(({ to }) => to === region);
     const base = fight && this.garrisons.get(fight.from);
-    return base?.camp.owner === owner ? base.camp.heart : null;
+    return base?.camp.owner === owner ? base.camp : null;
   }
   private ended: Fight[] = [];
 
@@ -247,7 +258,7 @@ export class Armies {
             z: each.z,
             yaw: each.yaw,
             pitch: (act?.pitch ?? 0) + breath - each.down * 1.4,
-            size: each.here * 1.1,
+            size: each.here * (camp.yard === null ? 1.1 : 0.85),
           },
           this.colorOf(camp.owner),
         );

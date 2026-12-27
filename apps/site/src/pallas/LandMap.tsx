@@ -16,7 +16,7 @@ import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
 import { CheckIcon, RotateIcon, TurnLeftIcon, TurnRightIcon } from '@colosseum/ui/icons/icons';
 import { useTip } from '@colosseum/ui/hooks/useTip';
 import { GOOD_ICONS, RULE_ICONS, Sign, type SignOf } from '@colosseum/ui/icons/pallasIcons';
-import { areaOf, boardOf, endsOf, tileOf, type Board } from '@/pallas/engine/board';
+import { areaOf, boardOf, endsOf, tileOf } from '@/pallas/engine/board';
 import { centreOf, cornerPlace, edgePlace, hexAt, hexKey, type Hex } from '@/pallas/engine/hex';
 import { leaders, yieldsOf, type Yield } from '@/pallas/engine/peace';
 import {
@@ -35,15 +35,9 @@ import { alongWay, routesOf, SEA_LEVEL } from '@/pallas/scene/channels';
 import { placesIn, spread, type Place } from '@/pallas/scene/labels';
 import { arrowOf, borderOf, type Point } from '@/pallas/scene/orders';
 import { Rig, ZOOM_STEP } from '@/pallas/scene/rig';
-import {
-  heartOf,
-  homeOf,
-  Stage,
-  standingAt,
-  type Colors,
-  type Plan,
-  type Shown,
-} from '@/pallas/scene/stage';
+import { heartOf, homeOf, postOf, standingAt } from '@/pallas/scene/sites';
+import { crownOf, looksIn } from '@/pallas/scene/settlements';
+import { RELIEF, Stage, type Colors, type Plan, type Shown } from '@/pallas/scene/stage';
 import { HEXAGON, point, scaled, SIZE } from '@/pallas/TileArt';
 import { isStill } from '@/pallas/useTally';
 
@@ -118,6 +112,8 @@ interface Spot {
   up?: number;
   /** Keeps its size however far away the land is. */
   steady?: boolean;
+  /** Stays smaller than the town that it is on, however far away that is. */
+  snug?: boolean;
   /** The sign of a zone, which `arrange` moves about on it so that none covers another. */
   zone?: number;
   /** Stands beyond its tile when that is too small on the screen to be seen under it. */
@@ -131,6 +127,8 @@ const TURN_DRAG = 0.006;
 const DRAG = 6;
 /** Signs stay readable however far away the land is, and never cover all of it. */
 const SIGN_SIZE = { min: 0.62, max: 1.25 };
+/** The same for the badge of a town, which leaves its houses to be seen. */
+const SNUG_SIZE = { min: 0.35, max: 1.1, share: 0.013 };
 /** Pixels from the middle of a tile to a corner, from which it can hold two buttons. */
 const ROOMY = 60;
 /** The room that the sign of a zone needs, in pixels. */
@@ -141,6 +139,10 @@ const BADGE = 10;
 const SHIFT = 200;
 /** How much the scale can change, as a logarithm, before signs look for other places. */
 const RESETTLE = 0.2;
+/** Milliseconds for which the window has to keep its size before the land is built anew. */
+const CALM = 500;
+/** Milliseconds for one sign to come down to its place, and between the first and the last. */
+const LANDING = { each: 280, all: 700 };
 /** From the middle of a closed region's number to its rim. */
 const ESTATE = 14;
 
@@ -208,7 +210,7 @@ export function LandMap({
       return place ? onScreen(rig, place) : null;
     });
     for (const each of layer.current?.children ?? []) {
-      const { x, z, up, steady, clear, zone } = (each as SVGGElement).dataset;
+      const { x, z, up, steady, snug, clear, zone } = (each as SVGGElement).dataset;
       const sign = zone && signs.current.zones.find(({ region }) => region === Number(zone));
       if (sign) {
         const [from, to] = [before, places].map((all) => sign.places[all.get(sign.region) ?? 0]);
@@ -228,6 +230,7 @@ export function LandMap({
           z: Number(z),
           up: up ? Number(up) : undefined,
           steady: steady === 'true',
+          snug: snug === 'true',
           clear: clear === 'true',
         }),
       );
@@ -244,7 +247,23 @@ export function LandMap({
         console.error('Pallas could not draw the land', error);
         setFailed(true);
       }
+      let size = '';
+      let waiting: ReturnType<typeof setTimeout> | undefined;
+      const comeBack = () => {
+        delete element.dataset.resizing;
+        land(layer.current);
+      };
       const observer = new ResizeObserver(() => {
+        const now = `${element.clientWidth} ${element.clientHeight}`;
+        if (size && size !== now) {
+          element.dataset.resizing = 'true';
+          made?.sink();
+          clearTimeout(waiting);
+          waiting = setTimeout(() => {
+            waiting = setTimeout(comeBack, (made?.rebuild() ?? 0) * 1000);
+          }, CALM);
+        }
+        size = now;
         const style = getComputedStyle(element);
         rig.resize(element, {
           top: parseFloat(style.paddingTop) || 0,
@@ -261,6 +280,8 @@ export function LandMap({
       setStage(made);
       return () => {
         observer.disconnect();
+        clearTimeout(waiting);
+        delete element.dataset.resizing;
         made?.dispose();
       };
     },
@@ -393,7 +414,7 @@ export function LandMap({
           </g>
           <g ref={layer}>
             {Object.entries(game.towns).map(([corner, { player }]) => (
-              <Placed key={corner} at={townSpot(corner)}>
+              <Placed key={corner} at={{ ...townSpot(game, corner), snug: true }}>
                 <Badge patron={patronOf(game, player)} />
               </Placed>
             ))}
@@ -401,25 +422,29 @@ export function LandMap({
               game.hoplites.map(({ player, area, priest }) => {
                 const tile = game.tiles[tileOf(area)];
                 if (!tile) return null;
-                const at = standingAt(tile, area % 6, priest ? 0 : 0.62);
+                const at = postOf(tile, area % 6, priest);
                 return (
-                  <Placed key={`${area}-${priest}`} at={{ ...at, up: priest ? 1.15 : 0.7 }}>
+                  <Placed key={`${area}-${priest}`} at={{ ...at, up: priest ? 0.45 : 0.7 }}>
                     <Badge patron={patronOf(game, player)} />
                   </Placed>
                 );
               })}
             {!isAtWar &&
-              game.deeds.map(({ region, shares, number }) => (
-                <Placed key={region} at={{ ...homeOf(board, region), up: 0.1 }}>
-                  <Estate
-                    number={number}
-                    holders={leaders(shares).map((player) => patronOf(game, player))}
-                  />
-                </Placed>
-              ))}
+              game.deeds.map(({ region, shares, number }) => {
+                const { x, z } = homeOf(game, region);
+                return (
+                  // In a new place it is another one, which appears there instead of jumping.
+                  <Placed key={`${region} ${x} ${z}`} at={{ x, z, up: 0 }}>
+                    <Estate
+                      number={number}
+                      holders={leaders(shares).map((player) => patronOf(game, player))}
+                    />
+                  </Placed>
+                );
+              })}
             {isAtWar &&
               game.war?.zones.map((zone) => (
-                <Placed key={zone.region} at={zoneSpot(board, zone.region)}>
+                <Placed key={zone.region} at={zoneSpot(game, zone.region)}>
                   <Army
                     zone={zone}
                     sign={zone.owner === null ? 'grey' : patronOf(game, zone.owner)}
@@ -446,14 +471,14 @@ export function LandMap({
               })}
             {dragged &&
               orders?.goals.map(({ region, chance }) => (
-                <Placed key={`goal-${region}`} at={zoneSpot(board, region)}>
+                <Placed key={`goal-${region}`} at={zoneSpot(game, region)}>
                   <g className={styles.goal} data-prey={chance !== null}>
                     <Ring half={halfAt(game, region)} />
                   </g>
                 </Placed>
               ))}
             {marks.map((mark) => (
-              <Placed key={mark.id} at={spotOf(mark, board)}>
+              <Placed key={mark.id} at={spotOf(mark, game)}>
                 <MarkButton
                   mark={mark}
                   half={mark.kind === 'zone' ? halfAt(game, mark.region) : 0}
@@ -482,7 +507,7 @@ export function LandMap({
               </Placed>
             ))}
             {gainsIn(news).map(({ player, points, at }, index) => (
-              <Placed key={`${moment} ${at}`} at={{ ...whereOf(at, board), up: 0.6, steady: true }}>
+              <Placed key={`${moment} ${at}`} at={{ ...whereOf(at, game), up: 0.6, steady: true }}>
                 <g
                   className={styles.gain}
                   data-patron={patronOf(game, player)}
@@ -570,14 +595,13 @@ interface Signs {
   letters: Spot[];
 }
 function signsOf(game: Game): Signs {
-  const board = boardOf(game.tiles);
   return {
     zones: (game.war?.zones ?? []).map(({ region, fit, hurt }) => ({
       region,
       width: halfOf(fit, hurt) * 2 + SIGN.around,
-      places: placesIn(board, region),
+      places: placesIn(game, region),
     })),
-    towns: Object.keys(game.towns).map(townSpot),
+    towns: Object.keys(game.towns).map((corner) => townSpot(game, corner)),
     letters: harborsOf(game),
   };
 }
@@ -586,12 +610,12 @@ function settle(rig: Rig, { zones, towns, letters }: Signs, kept: ReadonlyMap<nu
   const size = fittingFor(rig);
   const boxAt = ({ x, z, up = 0 }: Spot, reach: number) => ({
     ...rig.project(new Vector3(x, up, z)),
-    width: reach * 2 * size,
-    height: reach * 2 * size,
+    width: reach * 2,
+    height: reach * 2,
   });
   // A letter is a label with only one place to be.
   const fixed = letters.map((spot, index) => {
-    const { x, y, width, height } = boxAt(spot, LETTER + SIGN.around);
+    const { x, y, width, height } = boxAt(spot, (LETTER + SIGN.around) * size);
     return { id: -1 - index, width, height, places: [{ x, y }] };
   });
   const moving = zones.map(({ region, width, places }) => ({
@@ -605,7 +629,7 @@ function settle(rig: Rig, { zones, towns, letters }: Signs, kept: ReadonlyMap<nu
   }));
   return spread(
     [...moving, ...fixed],
-    towns.map((spot) => boxAt(spot, BADGE)),
+    towns.map((spot) => boxAt(spot, BADGE * snugFor(rig))),
     kept,
   );
 }
@@ -626,8 +650,36 @@ function shift(placed: Element, rig: Rig, from: Place, to: Place): void {
   });
 }
 
-const townSpot = (corner: string): Spot => ({ ...flat(cornerPlace(corner)), up: 0.55 });
-const zoneSpot = (board: Board, zone: number): Spot => ({ ...heartOf(board, zone), up: 0, zone });
+/** Lets all signs come down to their places, one after another. */
+function land(layer: SVGGElement | null): void {
+  if (!layer || isStill()) return;
+  const signs = [...layer.children];
+  signs.forEach((sign, index) =>
+    sign.animate(
+      [
+        { opacity: 0, translate: '0 -18px' },
+        { opacity: 1, translate: '0 0' },
+      ],
+      {
+        duration: LANDING.each,
+        delay: (index / signs.length) * LANDING.all,
+        easing: 'ease-out',
+        fill: 'backwards',
+      },
+    ),
+  );
+}
+
+/** On top of a town or a city. */
+function townSpot(game: Game, corner: string): Spot {
+  const { player = 0, city = false } = game.towns[corner] ?? {};
+  const looks = looksIn(game, corner, player);
+  const { x, z, up } = crownOf(looks, city, looks.stage);
+  const middle = cornerPlace(corner);
+  const isAtWar = game.war !== null && game.outcome?.reason !== 'peace';
+  return { x: middle.x + x, z: middle.y + z, up: up * RELIEF[isAtWar ? 'war' : 'peace'] };
+}
+const zoneSpot = (game: Game, zone: number): Spot => ({ ...heartOf(game, zone), up: 0, zone });
 /** Both ends of every channel, out at sea. */
 const harborsOf = ({ tiles }: Game) =>
   routesOf(tiles).flatMap(({ zones, ways }, route) =>
@@ -635,11 +687,13 @@ const harborsOf = ({ tiles }: Game) =>
   );
 
 const fittingFor = (rig: Rig) => Math.min(Math.max(rig.scale / SIZE, SIGN_SIZE.min), SIGN_SIZE.max);
+const snugFor = (rig: Rig) =>
+  Math.min(Math.max(rig.scale * SNUG_SIZE.share, SNUG_SIZE.min), SNUG_SIZE.max);
 /** Lies on the ground as the ground is seen, or stands upright above it. */
-function transformFor(rig: Rig, { x, z, up, steady, clear }: Spot): string {
+function transformFor(rig: Rig, { x, z, up, steady, snug, clear }: Spot): string {
   const at = rig.project(new Vector3(x, up ?? 0.12, z));
   if (up !== undefined) {
-    const size = steady ? 1 : fittingFor(rig);
+    const size = steady ? 1 : snug ? snugFor(rig) : fittingFor(rig);
     const above = clear && rig.scale < ROOMY ? rig.scale * 0.8 + 26 : 0;
     return `translate(${at.x.toFixed(1)} ${(at.y - above).toFixed(1)}) scale(${size.toFixed(3)})`;
   }
@@ -654,13 +708,15 @@ function transformFor(rig: Rig, { x, z, up, steady, clear }: Spot): string {
 }
 
 /** The middle of a region, or a corner. */
-const whereOf = (at: number | string, board: Board): Spot =>
-  typeof at === 'number' ? homeOf(board, at) : flat(cornerPlace(at));
+const whereOf = (at: number | string, game: Game): Spot =>
+  typeof at === 'number' ? homeOf(game, at) : flat(cornerPlace(at));
 
-function spotOf(mark: Mark, board: Board): Spot {
+function spotOf(mark: Mark, game: Game): Spot {
+  const board = boardOf(game.tiles);
   switch (mark.kind) {
     case 'corner':
-      return flat(cornerPlace(mark.key));
+      // A town that can become a city is chosen by its sign.
+      return mark.builds === 'city' ? townSpot(game, mark.key) : flat(cornerPlace(mark.key));
     case 'edge':
       return flat(edgePlace(mark.key));
     case 'tile':
@@ -668,11 +724,13 @@ function spotOf(mark: Mark, board: Board): Spot {
     case 'area': {
       const tile = board.tiles[mark.tile];
       return tile
-        ? standingAt(tile, mark.side ?? 0, mark.side === null ? 0 : 0.68)
+        ? tile.temple && mark.side !== null
+          ? postOf(tile, mark.side, false)
+          : standingAt(tile, mark.side ?? 0, mark.side === null ? 0 : 0.68)
         : { x: 0, z: 0 };
     }
     case 'zone':
-      return zoneSpot(board, mark.region);
+      return zoneSpot(game, mark.region);
   }
 }
 
@@ -872,6 +930,7 @@ function Placed({ at, children }: { at: Spot; children: ReactNode }) {
       data-z={at.z}
       data-up={at.up}
       data-steady={at.steady}
+      data-snug={at.snug}
       data-clear={at.clear}
       data-zone={at.zone}
     >
@@ -974,7 +1033,6 @@ interface HarvestAt {
 function harvestsIn(game: Game, news: readonly News[]): HarvestAt[] {
   const rolled = news.find((each) => each.kind === 'rolled');
   if (!rolled) return [];
-  const board = boardOf(game.tiles);
   const harvests = new Map<string, HarvestAt>();
   for (const { player, good, count, from } of yieldsOf(game, rolled.dice[0] + rolled.dice[1])) {
     if (!from) continue;
@@ -983,7 +1041,7 @@ function harvestsIn(game: Game, news: readonly News[]): HarvestAt[] {
         ? { key: from.corner, at: flat(cornerPlace(from.corner)) }
         : 'edge' in from
           ? { key: from.edge, at: flat(edgePlace(from.edge)) }
-          : { key: `area ${from.area}`, at: homeOf(board, from.area) };
+          : { key: `area ${from.area}`, at: homeOf(game, from.area) };
     const key = `${place.key} ${player}`;
     const harvest = harvests.get(key) ?? { key, at: place.at, player, goods: [] };
     const known = harvest.goods.find((each) => each.good === good);
@@ -1115,11 +1173,13 @@ function MarkButton({
   const { handlers, tip } = useTip(shown ?? label, help);
   let shape: ReactNode;
   if (mark.kind === 'corner') {
+    /** It goes around the sign of the town that is there. */
+    const isSign = mark.builds === 'city';
     shape = (
       <>
         <circle r="24" className={styles.reach} />
-        <circle r="11" className={styles.ring} />
-        <circle r="4" className={styles.dot} />
+        <circle r={isSign ? BADGE + 4 : 11} className={styles.ring} />
+        {!isSign && <circle r="4" className={styles.dot} />}
       </>
     );
   } else if (mark.kind === 'area') {

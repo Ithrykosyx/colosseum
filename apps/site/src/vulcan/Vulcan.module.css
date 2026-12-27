@@ -1,0 +1,590 @@
+.page {
+  width: min(66rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 4rem;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 2rem;
+}
+
+.tabs {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.tabs button,
+.lesson,
+.levels button {
+  border: var(--edge) solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--motion),
+    background var(--motion);
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 64px;
+  padding: 0.6rem 1rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.tabs button:hover,
+.lesson:hover,
+.levels button:hover:enabled {
+  border-color: var(--accent);
+}
+
+.tabs button[aria-current] {
+  border-color: var(--accent);
+  background: var(--raised);
+  box-shadow: inset 5px 0 0 var(--accent);
+}
+
+.chosen,
+.form {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.chosen > p {
+  max-width: 44rem;
+  color: var(--muted);
+}
+
+.form > button {
+  margin-top: 0.5rem;
+}
+
+.sides,
+.seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.sides p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+}
+
+.lesson strong,
+.lesson small {
+  display: block;
+}
+
+.lesson strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.lesson small {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levels button {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  min-height: 9.5rem;
+  padding: 0.9rem 0.7rem;
+}
+
+.levels button:disabled {
+  background: none;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.levels strong {
+  align-self: center;
+  text-wrap: balance;
+}
+
+.numeral {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.levels button:disabled .numeral {
+  color: inherit;
+}
+
+.waiting {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+/* The arena */
+
+.arena {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  user-select: none;
+}
+
+.arena > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.mark {
+  position: absolute;
+  top: -24px;
+  left: -24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion);
+}
+
+.mark[data-shown='true'] {
+  opacity: 1;
+}
+
+.mark svg {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.mark [data-layer='back'] {
+  stroke: #17130c;
+  stroke-width: 6;
+}
+
+.mark [data-layer='front'] {
+  stroke: #fff6df;
+  stroke-width: 2.5;
+}
+
+.board,
+.forge,
+.step,
+.verdict {
+  border: var(--edge) solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 28%);
+}
+
+.board {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 1.4rem;
+  width: max-content;
+  max-width: calc(100% - 17rem);
+  padding: 0.55rem 1.2rem;
+  border-radius: 16px;
+  translate: -50%;
+}
+
+.tally {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.medals,
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medals li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 650;
+  transition: opacity var(--motion);
+}
+
+.medals li[data-open='false'] {
+  color: var(--muted);
+}
+
+.players li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.25rem;
+  border: var(--edge) solid transparent;
+  border-radius: 999px;
+  transition:
+    border-color var(--motion),
+    opacity var(--motion);
+}
+
+.players li[aria-current] {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+
+.players li[data-out='true'] .name {
+  text-decoration: line-through;
+}
+
+.crest {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--own);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.arena [data-player='0'] {
+  --own: #b93820;
+}
+
+.arena [data-player='1'] {
+  --own: #22699c;
+}
+
+.arena [data-player='2'] {
+  --own: #2f7148;
+}
+
+.arena [data-player='3'] {
+  --own: #7a4a9c;
+}
+
+.eagles {
+  display: flex;
+}
+
+.eagles [data-lost='true'] {
+  opacity: 0.35;
+}
+
+.eagles svg {
+  display: block;
+}
+
+.round {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.corner {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.step {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  width: max-content;
+  max-width: min(30rem, calc(100% - 2rem));
+  padding: 0.7rem 1.2rem;
+  border-color: var(--accent);
+  border-radius: 14px;
+  text-align: center;
+  text-wrap: balance;
+  translate: -50%;
+}
+
+.banner {
+  position: absolute;
+  inset: 22% 0 auto;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.banner p {
+  padding: 0.6rem 2.2rem;
+  border-block: var(--edge) solid var(--accent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 700;
+}
+
+.forge {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.6rem 0.8rem;
+  border-radius: 18px;
+  transition: opacity var(--motion);
+  translate: -50%;
+}
+
+.forge[data-idle='true'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.weapons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.weapons button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--edge) solid var(--line);
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--motion),
+    background var(--motion);
+}
+
+.weapons button:disabled {
+  cursor: default;
+}
+
+.weapons button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--raised);
+  box-shadow: inset 0 -4px 0 var(--accent);
+}
+
+/* A hammer on its side: the handle, and the head that is the last of it to glow. */
+.gauge {
+  position: relative;
+  width: 20rem;
+  height: 52px;
+}
+
+.iron {
+  position: absolute;
+  inset: 0;
+  background: #0c0a10;
+  clip-path: polygon(0 36%, 72% 36%, 72% 0, 100% 0, 100% 100%, 72% 100%, 72% 64%, 0 64%);
+}
+
+/* All of it faintly, to show what is still to come. */
+.scale,
+.glow {
+  position: absolute;
+  inset: 0;
+}
+
+.scale {
+  opacity: 0.3;
+}
+
+.glow {
+  clip-path: inset(0 calc(100% - var(--heat, 0) * 100%) 0 0);
+}
+
+.last {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border: 1px solid #17130c;
+  border-radius: 2px;
+  background: #fff6df;
+  translate: -50%;
+}
+
+.trigger button {
+  min-width: 8.5rem;
+  min-height: 52px;
+  touch-action: none;
+}
+
+.verdict {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 1.3rem 2rem;
+  border-color: var(--accent);
+  border-radius: 18px;
+  text-align: center;
+  translate: -50%;
+}
+
+.verdict h2 {
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.help {
+  display: grid;
+  gap: 1rem;
+}
+
+.controls {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help dl {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.help dl > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.9rem;
+}
+
+.help dl svg {
+  grid-row: span 2;
+  align-self: center;
+}
+
+.help dt {
+  font-weight: 650;
+}
+
+.help dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 52rem) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tabs button {
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    font-size: 1rem;
+  }
+
+  .levels {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+
+  /* Below the row of buttons in the corners. */
+  .board {
+    top: 4.6rem;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.4rem 0.8rem;
+  }
+
+  .step {
+    top: 9.5rem;
+  }
+
+  .players .name {
+    display: none;
+  }
+
+  .forge {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .gauge {
+    flex: 1 1 10rem;
+    width: auto;
+    height: 46px;
+  }
+
+  .weapons {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}

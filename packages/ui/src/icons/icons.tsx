@@ -228,6 +228,7 @@ export const LockIcon = icon(<path d="M5 11h14v10H5ZM8 11V7.500a4 4 0 0 1 8 0V11
 
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
 export const MinusIcon = icon(<path d="M5 12h14" />);
+export const EqualsIcon = icon(<path d="M5 9h14M5 15h14" />);
 
 /** Nike's wings on either side of a wreath. */
 export const NikeIcon = icon(
@@ -290,6 +291,7 @@ export const ICONS = {
   LockIcon,
   PlusIcon,
   MinusIcon,
+  EqualsIcon,
   NikeIcon,
   QuestionIcon,
 };

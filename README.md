@@ -19,10 +19,11 @@ Colosseum will eventually be hosted at `ithrykosyx.com`, where it will also link
 | DARkness, as Erebus              | A horror game: find a way up or down out of a dark, shifting cave | First version is here; expand it |
 | Goals and journal, as Sophrosyne | Set goals, mark each day, and write down what helped              | First version is here; expand it |
 | Strategy game, as Pallas         | Carcassonne and Catan that turn into Risk, devised with my uncle  | First version is here; expand it |
+| Boom Blox, as Vulcan             | Hurl red-hot hammers at towers and castles, alone or in turns     | First version is here; expand it |
 
 ## Status
 
-Early days, and not hosted yet. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne and the strategy game Pallas work locally. This is the immediate intent, and I expect it to grow and change over time.
+Early days, and not hosted yet. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas and the demolition game Vulcan work locally. This is the immediate intent, and I expect it to grow and change over time.
 
 ## Running it
 
@@ -40,6 +41,7 @@ yarn dev
 | http://mnemosyne.localhost:7777/  | Mnemosyne              |
 | http://sophrosyne.localhost:7777/ | Sophrosyne             |
 | http://pallas.localhost:7777/     | Pallas                 |
+| http://vulcan.localhost:7777/     | Vulcan                 |
 | http://erebus.localhost:7777/     | Erebus, on a subdomain |
 
 | Folder          | What is in it                                                   |

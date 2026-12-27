@@ -7,6 +7,7 @@ const REGISTRY = [
   { id: 'mnemosyne', status: 'live' },
   { id: 'sophrosyne', status: 'live' },
   { id: 'pallas', status: 'live' },
+  { id: 'vulcan', status: 'live' },
 ] as const;
 
 export type AppId = (typeof REGISTRY)[number]['id'];

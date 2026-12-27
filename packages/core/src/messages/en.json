@@ -122,6 +122,11 @@
       "name": "Pallas",
       "tag": "Strategy",
       "tagline": "Settle the land in peace, then fight for it."
+    },
+    "vulcan": {
+      "name": "Vulcan",
+      "tag": "Demolition",
+      "tagline": "Heat the hammer, and bring the tower down."
     }
   },
   "erebus": {
@@ -859,15 +864,17 @@
     "hand": "Your goods",
     "tradeWith": "Trade with",
     "market": "Market",
-    "give": "Give",
-    "get": "Get",
+    "give": "Offer",
+    "get": "Receive",
     "rate": "{rate} {good}",
     "exchange": "Exchange",
-    "offer": "Offer",
+    "propose": "Propose",
+    "cancel": "Cancel",
     "asking": "{name}, do you give {give} for {get}?",
     "accept": "Accept",
     "refuse": "Refuse",
     "refused": "{name} does not want that.",
+    "alreadyAsked": "You have already offered {name} that this turn.",
     "fewer": "Less {good}",
     "more": "More {good}",
     "verdict": "All land is laid. {name} has the lead. Accept your defeat with grace, or wage war to be truly victorious! {name} will get a minor advantage, but it is not insurmountable.",
@@ -918,7 +925,7 @@
       },
       "trade": {
         "title": "Trade",
-        "text": "From your second turn, three of a good buy any other at the market, or two if you have led closed land that gives it. Players may trade as they agree."
+        "text": "From your second turn, three of a good buy any other at the market, or two if you have led closed land that gives it. Players may trade as they agree, but the same offer can be made to a player only once a turn."
       },
       "numbers": {
         "title": "Numbers",
@@ -1165,5 +1172,181 @@
     "channel": "Channel {letter}, from {from} to {to}",
     "chance": "{chance, number, percent} to win",
     "dice": "{count, plural, one {# die} other {# dice}} +{bonus}"
+  },
+  "vulcan": {
+    "begin": "Begin",
+    "modes": "Ways to play",
+    "mode": {
+      "campaign": "Commissions",
+      "duel": "Castles",
+      "games": "Games",
+      "chaos": "Chaos"
+    },
+    "modeHints": {
+      "campaign": "Twelve towers, each ordered down by a god. Fewer throws earn a better medal.",
+      "duel": "Two castles, just alike. Bring down all five of the other side’s eagles first.",
+      "games": "Three contests for one to four, passing the hammer around.",
+      "chaos": "A tower nobody has seen before. No two are the same, and all of them stand until you come along."
+    },
+    "lesson": "The apprentice",
+    "lessonHint": "Learn to aim, heat and throw",
+    "levels": {
+      "kindling": "Kindling",
+      "colonnade": "The colonnade",
+      "greekFire": "Greek fire",
+      "steps": "The steps",
+      "shelf": "The Gorgon’s shelf",
+      "twins": "Castor and Pollux",
+      "mist": "The gate of mist",
+      "vault": "The vault",
+      "vesta": "Vesta’s table",
+      "aqueduct": "The aqueduct",
+      "moonrise": "Moonrise",
+      "colossus": "The colossus"
+    },
+    "locked": "Earn a medal in the one before",
+    "medals": {
+      "1": "Bronze",
+      "2": "Silver",
+      "3": "Gold"
+    },
+    "noMedal": "No medal yet",
+    "people": "People",
+    "computers": "Computers",
+    "playedBy": "Played by",
+    "person": "Person",
+    "computer": "Computer",
+    "castle": "Castle",
+    "anyCastle": "Any",
+    "castleNumber": "Plan {number}",
+    "stuff": "Built of",
+    "stuffs": {
+      "timber": "Timber",
+      "marble": "Marble"
+    },
+    "stuffHints": {
+      "timber": "Light, and quick to break",
+      "marble": "Heavy, and hard to break"
+    },
+    "powerOf": "{name}’s power",
+    "game": "Game",
+    "games": {
+      "spoils": "Spoils",
+      "vigil": "Vigil",
+      "tongs": "Tongs"
+    },
+    "gameHints": {
+      "spoils": "Take turns throwing at one treasury. The most gold wins.",
+      "vigil": "The most gold wins, but whoever lets the sacred fire fall is out.",
+      "tongs": "Take turns pulling out blocks that hold something up. Whoever makes another block fall is out."
+    },
+    "hardness": "How hard",
+    "hardnesses": {
+      "ember": "Ember",
+      "flame": "Flame",
+      "inferno": "Inferno"
+    },
+    "hardnessHints": {
+      "ember": "One or two towers, mostly timber",
+      "flame": "More marble, and gorgons",
+      "inferno": "Iron, gorgons and little to spare"
+    },
+    "players": {
+      "0": "Brontes",
+      "1": "Steropes",
+      "2": "Arges",
+      "3": "Pyracmon"
+    },
+    "weapons": {
+      "hammer": "Hammer",
+      "bolt": "Zeus’s thunderbolt",
+      "moon": "Artemis’s moonshot",
+      "quake": "Poseidon’s earthquake",
+      "arrows": "Apollo’s arrows"
+    },
+    "weaponHints": {
+      "hammer": "As often as you like.",
+      "bolt": "Strikes from above, through whatever is under the mark. Once.",
+      "moon": "Floats in slowly and pushes everything along. Once.",
+      "quake": "Shakes the whole structure loose. Once.",
+      "arrows": "Three at once, fast and straight. Once."
+    },
+    "weapon": "What to throw",
+    "heat": "Heat",
+    "throw": "Throw",
+    "grip": "Pull",
+    "letGo": "Let go",
+    "heatLevel": "Heat of the hammer",
+    "goldLeft": "{count, plural, one {# block of gold left} other {# blocks of gold left}}",
+    "eaglesLeft": "{name}: {count, plural, =0 {no eagles left} one {# eagle left} other {# eagles left}}",
+    "scoreOf": "{name}: {count}",
+    "throws": "{count, plural, one {# throw} other {# throws}}",
+    "round": "Turn {now} of {all}",
+    "medalWithin": "{medal}: {count, plural, one {# throw} other {# throws}} or fewer",
+    "isOut": "out",
+    "turnOf": "{name}’s turn",
+    "thinking": "{name} is thinking",
+    "arena": "The arena",
+    "arenaHelp": "Drag the tower to aim, and drag the air to look around it. Arrow keys aim, W A S D look around, and Space heats and throws.",
+    "leave": "Leave",
+    "again": "Start again",
+    "help": "Blocks and controls",
+    "loading": "Lighting the forge",
+    "noPicture": "Your browser cannot draw the arena, because it lacks WebGL 2.",
+    "stopped": "Something in the arena broke that should not have. Start again to go on.",
+    "noPhysics": "The forge did not light. Check your connection and try again.",
+    "retry": "Try again",
+    "done": "Down it came",
+    "failed": "Still standing",
+    "failedHint": "Out of throws. Look for what holds the rest up.",
+    "hearthFell": "The sacred fire fell",
+    "wins": "{name} wins",
+    "draw": "Nobody wins alone",
+    "collected": "{count, plural, one {# gold} other {# gold}}",
+    "pulled": "{count, plural, one {# block pulled} other {# blocks pulled}}",
+    "best": "Best: {count}",
+    "next": "Next",
+    "anotherOne": "Another one",
+    "toMenu": "All games",
+    "steps": {
+      "turn": "Grip the air beside the tower and drag to look around it.",
+      "aim": "Now drag on the tower to set the mark on something.",
+      "heat": "Hold Heat, and let go to throw. At white heat the hammer flies true. Any cooler and it drops short.",
+      "gold": "Bring down every block of gold: strike it hard, or let it fall to the ground.",
+      "fire": "The pot holds Greek fire. Hit it, and it throws everything around it outward."
+    },
+    "controls": "Controls",
+    "control": {
+      "aim": "Drag on the tower to aim, or use the arrow keys.",
+      "turn": "Drag the air to look around, or use W, A, S and D.",
+      "zoom": "Scroll or pinch to look closer.",
+      "throw": "Hold Heat or Space, and let go to throw. A short press works too: once to heat, once to throw.",
+      "height": "Blocks high up are easy to topple. The lower they are, the firmer they sit."
+    },
+    "blocks": "Blocks",
+    "block": {
+      "timber": "Timber",
+      "marble": "Marble",
+      "iron": "Iron",
+      "fire": "Greek fire",
+      "gold": "Gold",
+      "gorgon": "Gorgon",
+      "mist": "Mist",
+      "eagle": "Eagle",
+      "hearth": "Sacred fire",
+      "adamant": "Adamant"
+    },
+    "blockHints": {
+      "timber": "Light. A fair blow breaks it.",
+      "marble": "Heavy. Only a hard blow breaks it.",
+      "iron": "Very heavy, and never breaks.",
+      "fire": "Bursts when struck or dropped. Bigger pots reach further.",
+      "gold": "Counts when struck hard or when it reaches the ground. The number is its worth.",
+      "gorgon": "Do not let it fall. It costs a throw, or gold in a contest.",
+      "mist": "Gone at a touch.",
+      "eagle": "What a castle is there to keep. It is lost when it falls.",
+      "hearth": "Must not fall.",
+      "adamant": "What everything stands on. Nothing moves it."
+    }
   }
 }

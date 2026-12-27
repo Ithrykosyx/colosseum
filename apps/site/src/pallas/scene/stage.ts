@@ -24,18 +24,9 @@ import {
 } from 'three';
 import { between } from '@colosseum/core/random';
 import { boardOf, endsOf, lastLaid, tileOf, type Board } from '@/pallas/engine/board';
-import {
-  centreOf,
-  cornerPlace,
-  edgePlace,
-  hexAt,
-  hexKey,
-  SIDES,
-  wrap,
-  type Hex,
-} from '@/pallas/engine/hex';
+import { cornerPlace, edgePlace, hexKey, SIDES, wrap, type Hex } from '@/pallas/engine/hex';
 import { roadsFrom } from '@/pallas/engine/peace';
-import type { Building, Game, News } from '@/pallas/engine/state';
+import { MOST_WORKS, type Building, type Game, type News } from '@/pallas/engine/state';
 import { isLake, isWalled, type Land } from '@/pallas/engine/tiles';
 import { numberName } from '@/pallas/news';
 import { isStormy, zoneOf } from '@/pallas/engine/war';
@@ -43,19 +34,34 @@ import { laneOf, routesOf, SEA_LEVEL, type Lane, type Route } from '@/pallas/sce
 import { Armies, type Battle } from '@/pallas/scene/armies';
 import { Crowd, Sparks } from '@/pallas/scene/crowd';
 import {
+  clearGround,
   heightAt,
-  NUMBER_OUT,
   paint,
   sidesOf,
   tileGeometry,
   treesOf,
+  type Clearing,
   type LandColors,
 } from '@/pallas/scene/ground';
 import { Life } from '@/pallas/scene/life';
-import { PIECES, rampart, road, SETTLEMENTS, stageOf, type Piece } from '@/pallas/scene/pieces';
+import { PIECES, rampart, type Piece } from '@/pallas/scene/pieces';
 import type { Rig } from '@/pallas/scene/rig';
+import { joint, jointsOf, road } from '@/pallas/scene/roads';
 import { Sea } from '@/pallas/scene/sea';
+import { CLEARED, looksIn, settlement, stageOf } from '@/pallas/scene/settlements';
 import { landShadow, matte, weather } from '@/pallas/scene/shapes';
+import {
+  heartOf,
+  homeOf,
+  isOccupied,
+  mineOf,
+  placeOf,
+  postOf,
+  standingAt,
+  type Site,
+} from '@/pallas/scene/sites';
+import { TEMPLE_OUT, TEMPLE_TOP } from '@/pallas/scene/temples';
+import { mine, REACH, STRONGHOLDS } from '@/pallas/scene/strongholds';
 
 export interface Colors {
   lands: LandColors;
@@ -86,12 +92,17 @@ export interface Plan {
 const MAX_FRAME = 0.05;
 /** Seconds for the land to rise and the light to fade when war begins. */
 const WAR_TIME = 2.2;
-const RELIEF = { peace: 0.7, war: 1.2 };
+/** How high the land and all that stands on it is drawn. */
+export const RELIEF = { peace: 0.7, war: 1.2 };
 const DROP_TIME = 0.55;
 const POOL_TIME = 0.2;
 const DROP_HEIGHT = 2.4;
 /** Seconds between the tiles of a game that is just beginning, and of one that is taken up again. */
 const STAGGER = { fresh: 0.11, known: 0.05 };
+/** All of the land sinks into the sea while the window changes its size, and is then built anew. */
+const SINK = { time: 0.2, depth: 4 };
+/** The most seconds between the first and the last to come back, however many there are. */
+const REBUILD = { land: 1.1, pieces: 0.8 };
 /** A number slides in from the side, once its tile lies still. */
 const DISC_TIME = 0.6;
 const DISC_FAR = 1.6;
@@ -103,6 +114,12 @@ const OFTEN = { fire: 0.09, dig: 0.35 };
 const FIRE_TIME = 6;
 const MOST_TRENCHES = 60;
 const POP_TIME = 0.35;
+/** Walls take longer, and come up out of the ground. */
+const RISE_TIME = 1.2;
+/** The room that strongholds are drawn for. */
+const FULL_ROOM = 0.38;
+/** Drawn wider and higher than they were made, for a mine to be seen and for walls to tower. */
+const GRAND = { mine: 1.2, walls: 1.3 };
 const WAVE_TIME = 0.7;
 const NOBODY = '#5b5a57';
 const LAKE = '#3f87ad';
@@ -126,7 +143,7 @@ interface Pool {
 interface LaidTile {
   mesh: Mesh;
   sides: Uint8Array;
-  disc: { mesh: Mesh; out: number; age: number } | null;
+  disc: { mesh: Mesh; onTemple: boolean; age: number } | null;
   trees: readonly { x: number; z: number }[];
   /** How long since it began to fall. */
   age: number;
@@ -138,7 +155,31 @@ interface Trench {
   yaw: number;
   age: number;
 }
-interface Placed {
+/** Something that rises out of the ground, on ground that is cleared for it. */
+interface Works {
+  site: Site;
+  /** What goes up around it next. It stays until that stands. */
+  next?: string;
+  /** How high it is once it stands. */
+  tall: number;
+  /** Miners are seen to arrive only once, when their quarry is closed. */
+  isMine: boolean;
+}
+/** Ground that is cleared for what stands on it. */
+interface Plot {
+  tile: number;
+  x: number;
+  z: number;
+  reach: number;
+}
+interface Wanted {
+  make: () => Object3D;
+  works?: Works;
+  plots?: Plot[];
+  /** The corner of a town, which has one at a time. */
+  home?: string;
+}
+interface Placed extends Omit<Wanted, 'make'> {
   object: Object3D;
   age: number;
   leaving: boolean;
@@ -157,11 +198,6 @@ interface Wonder {
   age: number;
   life: number;
 }
-
-const placeOf = (hex: Hex) => {
-  const { x, y } = centreOf(hex);
-  return { x, z: y };
-};
 
 /** Everything that is drawn. Throws if the browser cannot provide WebGL 2. */
 export class Stage {
@@ -201,6 +237,8 @@ export class Stage {
   private readonly pools = new Map<string, Pool>();
   private readonly laid: LaidTile[] = [];
   private readonly placed = new Map<string, Placed>();
+  /** The ground that was last cleared on each tile. */
+  private readonly cleared = new Map<number, string>();
   private readonly painted = new Map<number, string>();
   private repaints: Repaint[] = [];
   private wonders: Wonder[] = [];
@@ -228,6 +266,13 @@ export class Stage {
   private shown: Shown | null = null;
   private atWar = false;
   private isFirst = true;
+  private isAway = false;
+  /** How far the land has sunk, from 0 to 1. */
+  private sunk = 0;
+  /** Seconds until all the land lies there again, for others to stand on. */
+  private unlaid = 0;
+  /** How much of what a war put up along the borders and at sea is there. */
+  private raised = 1;
   private isStale = true;
   private frame = 0;
   private last = 0;
@@ -313,7 +358,40 @@ export class Stage {
     if (width === 0 || height === 0) return;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
+    // A new size wipes the picture, which must not be seen before the next frame.
+    this.rig.update(0, this.still);
+    this.onView();
+    this.draw(0);
+  }
+
+  /** Lets everything sink into the sea. */
+  sink(): void {
+    this.isAway = true;
     this.isStale = true;
+  }
+
+  /** Builds everything anew, land first. Returns the seconds until that lies there. */
+  rebuild(): number {
+    this.isAway = false;
+    this.sunk = 0;
+    this.isStale = true;
+    if (this.still) return 0;
+    const { laid } = this;
+    const step = Math.min(STAGGER.known, REBUILD.land / laid.length);
+    laid.forEach((each, index) => {
+      each.age = -index * step;
+      if (each.disc) each.disc.age = each.age - DROP_TIME;
+    });
+    this.unlaid = laid.length > 0 ? (laid.length - 1) * step + DROP_TIME : 0;
+    const pieces = [...this.placed.values()].filter(({ leaving }) => !leaving);
+    pieces.forEach((each, index) => {
+      each.age = -this.unlaid - (index / pieces.length) * REBUILD.pieces;
+    });
+    this.raised = 0;
+    this.life.scatter();
+    this.armies.muster();
+    for (const trench of this.trenches) trench.age = 0;
+    return this.unlaid;
   }
 
   /** Colors follow the theme. Tiles keep theirs, which are the same in both. */
@@ -339,16 +417,25 @@ export class Stage {
     this.plan(shown);
     this.life.sync(game, (corner) => 1 + stageOf(roadsFrom(game, corner)));
     this.chart(shown);
-    if (!this.still) for (const each of news) this.celebrate(game, each);
+    if (!this.still && !this.isAway) for (const each of news) this.celebrate(game, each);
     const battles = this.atWar ? battlesIn(game, news) : [];
     const camps = this.atWar
       ? (game.war?.zones ?? []).map((zone) => ({
           ...zone,
-          heart: heartOf(boardOf(game.tiles), zone.region),
+          ...this.baseOf(game, zone.region, zone.works),
         }))
       : [];
     this.armies.sync(camps, battles, this.still || this.isFirst);
     this.isFirst = false;
+  }
+
+  /** An army stands in the open, in the yard of its stronghold, or close together by a temple. */
+  private baseOf(game: Game, region: number, works: number) {
+    const board = boardOf(game.tiles);
+    const heart = heartOf(game, region);
+    const isWithin = works > 0 && isWalled(board.province(region).land);
+    const isByTemple = game.tiles[heart.tile]?.temple != null;
+    return { heart, yard: isWithin || isByTemple ? heart.room / FULL_ROOM : null };
   }
 
   private get still(): boolean {
@@ -371,6 +458,7 @@ export class Stage {
         if (mesh.geometry !== this.waterShape) mesh.geometry.dispose();
       }
       this.painted.clear();
+      this.cleared.clear();
       this.trenches = [];
     }
     const known = this.laid.length;
@@ -398,11 +486,10 @@ export class Stage {
           ? null
           : {
               mesh: this.disc(tile.number),
-              out: tile.temple ? NUMBER_OUT : 0,
+              onTemple: tile.temple !== null,
               age: isAtOnce ? DISC_TIME : -last - DROP_TIME,
             };
       if (disc) {
-        if (tile.temple) disc.mesh.scale.setScalar(0.8);
         mesh.add(disc.mesh);
       }
       this.land.add(mesh);
@@ -465,7 +552,7 @@ export class Stage {
     return holder;
   }
 
-  /** A road, or a town as large as the roads that lead to it make it. */
+  /** A road, or all of a town or a city. */
   private built(
     game: Game,
     { building, key }: Plan,
@@ -484,24 +571,19 @@ export class Stage {
       object.rotation.y = -angle;
       return object;
     }
-    const towns = { ...game.towns, [key]: { player: owner, city: building === 'city' } };
-    const stage = stageOf(roadsFrom({ ...game, towns }, key));
+    const { x, y } = cornerPlace(key);
+    const { turn, stage, slots, roads } = looksIn(game, key, owner);
+    const isCity = building === 'city';
     const object = this.piece(
-      `${building}-${stage}`,
-      () => SETTLEMENTS[building](stage),
+      // What a town looks like does not depend on its lands.
+      `${building} ${stage} ${JSON.stringify([isCity ? slots : slots.map(Boolean), roads])}`,
+      () => settlement({ slots, roads }, isCity, stage),
       owner,
       material,
     );
-    const { x, y } = cornerPlace(key);
-    object.position.set(x, this.highestAround(x, y), y);
+    object.position.set(x, 0, y);
+    object.rotation.y = turn;
     return object;
-  }
-  /** A corner may lie just off the land it belongs to. */
-  private highestAround(x: number, z: number): number {
-    const around = [0, 1, 2, 3, 4, 5].map((k) =>
-      this.height(x + Math.cos(k) * 0.12, z + Math.sin(k) * 0.12),
-    );
-    return Math.max(0, ...around.map((each) => each ?? 0));
   }
 
   /** Shows what is about to be built, floating over its place and easy to see through. */
@@ -511,10 +593,10 @@ export class Stage {
     this.land.remove(...this.plans.objects);
     const objects = plans.map((each) => {
       const object = this.built(game, each, game.turn, this.planMaterial);
-      // A first town is small, so what stands for it is larger and higher than it will be.
+      // Larger and higher than it will be, to be seen around its mark and over the trees.
       const isRoad = each.building === 'road';
-      object.scale.setScalar(isRoad ? 1 : 2.3);
-      object.userData.y = object.position.y + (isRoad ? 0.05 : 0.25);
+      object.scale.setScalar(isRoad ? 1 : 1.2);
+      object.userData.y = object.position.y + (isRoad ? 0.05 : 0.2);
       return object;
     });
     if (objects.length > 0) this.land.add(...objects);
@@ -523,49 +605,171 @@ export class Stage {
 
   /** Puts out what is missing, and takes back what should no longer be there. */
   private putPieces(game: Game): void {
-    const wanted = new Map<string, () => Object3D>();
-    const want = (
-      kind: Piece,
-      id: string,
-      owner: number | null,
-      x: number,
-      z: number,
-      lift = 0,
-    ) => {
-      wanted.set(`${kind}:${id}:${owner}`, () => {
+    const wanted = this.worksIn(game);
+    const want = (kind: Piece, id: string, owner: number | null, x: number, z: number) => {
+      const make = () => {
         const object = this.piece(kind, PIECES[kind], owner);
-        object.position.set(x, (this.height(x, z) ?? 0) + lift, z);
+        object.position.set(x, this.height(x, z) ?? 0, z);
         return object;
-      });
+      };
+      wanted.set(`${kind}:${id}:${owner}`, { make });
     };
     for (const [edge, player] of Object.entries(game.roads)) {
-      wanted.set(`road:${edge}`, () => this.built(game, { building: 'road', key: edge }, player));
+      const make = () => this.built(game, { building: 'road', key: edge }, player);
+      wanted.set(`road:${edge}`, { make });
     }
-    for (const [corner, { player, city }] of Object.entries(game.towns)) {
-      const building = city ? 'city' : 'town';
-      const stage = stageOf(roadsFrom(game, corner));
-      wanted.set(`${building}:${corner}:${player}:${stage}`, () =>
-        this.built(game, { building, key: corner }, player),
-      );
+    for (const { corner, player, turn, arms } of jointsOf(game)) {
+      const make = () => {
+        const object = this.piece(`joint-${arms}`, () => joint(arms), player);
+        const { x, y } = cornerPlace(corner);
+        object.position.set(x, 0, y);
+        object.rotation.y = -turn;
+        return object;
+      };
+      wanted.set(`joint:${corner}:${player}:${arms}:${turn.toFixed(1)}`, { make });
+    }
+    const board = boardOf(game.tiles);
+    for (const [corner, { player, city: isCity }] of Object.entries(game.towns)) {
+      const building = isCity ? 'city' : 'town';
+      const { x, y } = cornerPlace(corner);
+      const looks = JSON.stringify(looksIn(game, corner, player));
+      wanted.set(`${building}:${corner}:${player}:${looks}`, {
+        make: () => this.built(game, { building, key: corner }, player),
+        plots: [...new Set(board.around(corner).map(tileOf))].map((tile) => ({
+          tile,
+          x,
+          z: y,
+          reach: CLEARED,
+        })),
+        home: corner,
+      });
     }
     if (!this.atWar) {
       for (const { player, area, priest } of game.hoplites) {
         const tile = game.tiles[tileOf(area)];
         if (!tile) continue;
-        const { x, z } = standingAt(tile, area % 6, priest ? 0 : 0.62);
-        want(priest ? 'priest' : 'hoplite', `${area}`, player, x, z, priest ? 0.55 : 0);
+        const { x, z } = postOf(tile, area % 6, priest);
+        want(priest ? 'priest' : 'hoplite', `${area}`, player, x, z);
       }
     }
-    for (const [key, make] of wanted) {
+    /** How long each town waits for the land that it will also stand on. */
+    const waits = new Map<string, number>();
+    for (const [key, { make, works, plots = [], home }] of wanted) {
       const known = this.placed.get(key);
       if (known) known.leaving = false;
       else {
         const object = make();
         this.land.add(object);
-        this.placed.set(key, { object, age: this.still ? POP_TIME : 0, leaving: false });
+        const isKnown = works !== undefined && (this.isFirst || (works.isMine && this.atWar));
+        const isAtOnce = this.still || isKnown;
+        // Nothing is built on a tile before it has come down.
+        const under = plots.map(({ tile }) => this.laid[tile]?.age ?? DROP_TIME);
+        const age = isAtOnce ? RISE_TIME : Math.min(0, ...under.map((each) => each - DROP_TIME));
+        this.placed.set(key, { object, age, leaving: false, works, plots, home });
+        if (home) waits.set(home, -age);
+        if (works && !isAtOnce) this.dust(works.site);
       }
     }
-    for (const [key, each] of this.placed) if (!wanted.has(key)) each.leaving = true;
+    for (const [key, each] of this.placed) {
+      if (wanted.has(key) || each.leaving) continue;
+      each.leaving = true;
+      // What was there stays until then, and while the new one grows over it.
+      if (each.home) each.age += (waits.get(each.home) ?? 0) + POP_TIME / 2;
+      if (!each.works) continue;
+      if (each.works.next && wanted.has(each.works.next)) each.age = RISE_TIME * 2;
+      else if (each.works.isMine) each.age = 0;
+      else if (!this.still) this.dust(each.works.site);
+    }
+  }
+
+  /** Mining towns, and the strongholds that whoever holds a quarry or a forest has built so far. */
+  private worksIn(game: Game): Map<string, Wanted> {
+    const board = boardOf(game.tiles);
+    const works = new Map<string, Wanted>();
+    const build = (
+      key: string,
+      { site, next, isMine }: Omit<Works, 'tall'>,
+      owner: number | null,
+      shape: string,
+      make: () => BufferGeometry,
+    ) => {
+      const { x, z, room } = site;
+      const size = (room / FULL_ROOM) * (isMine ? GRAND.mine : 1);
+      const tall = isMine ? size : Math.sqrt(size) * GRAND.walls;
+      works.set(key, {
+        works: { site, tall, isMine, ...(next && { next }) },
+        plots: [{ tile: site.tile, x, z, reach: room + 0.12 }],
+        make: () => {
+          const object = this.piece(shape, make, owner);
+          object.position.set(x, this.footing(x, z, isMine ? 0 : REACH * size), z);
+          object.scale.setScalar(size);
+          return object;
+        },
+      });
+    };
+    if (!this.atWar) {
+      for (const region of board.regions) {
+        const site = mineOf(game, region.id);
+        if (!site) continue;
+        // It moves away once a town is built where it stands.
+        const at = `${site.x.toFixed(2)},${site.z.toFixed(2)}`;
+        build(`mine:${region.id}:${at}`, { site, isMine: true }, null, 'mine', () => mine(false));
+      }
+      return works;
+    }
+    for (const { region, owner, works: level } of game.war?.zones ?? []) {
+      const province = board.province(region);
+      const site = heartOf(game, region);
+      if (!isWalled(province.land)) continue;
+      const key = (stage: number) => `works:${region}:${owner}:${stage}`;
+      // In the end, a keep stands where the miners were.
+      if (mineOf(game, region) && level < MOST_WORKS) {
+        const camp = { site, next: key(MOST_WORKS), isMine: true };
+        build(`mine-war:${region}`, camp, null, 'mine-war', () => mine(true));
+      }
+      const make = STRONGHOLDS[province.land][level - 1];
+      if (!make) continue;
+      const walls = { site, next: key(level + 1), isMine: false };
+      build(key(level), walls, owner, `${province.land}-${level}`, make);
+    }
+    return works;
+  }
+  /** High enough for all of it to be seen, since its walls reach down. */
+  private footing(x: number, z: number, reach: number): number {
+    const around = SIDES.map((side) =>
+      this.height(x + Math.cos(side) * reach, z + Math.sin(side) * reach),
+    );
+    return Math.max(...around.map((each) => each ?? 0));
+  }
+  private dust({ x, z, room }: Site): void {
+    for (const side of SIDES) {
+      const angle = (side * Math.PI) / 3;
+      const [dx, dz] = [Math.cos(angle) * room * 0.75, Math.sin(angle) * room * 0.75];
+      const dust = { count: 7, force: 0.6, size: 1.4, life: 0.9, weight: 0.8 };
+      this.sparks.burst(new Vector3(x + dx, 0.05, z + dz), '#d8c8a8', dust);
+    }
+  }
+
+  /** Woods and rocks make way for what is built among them, and are back once it is gone. */
+  private clear(): void {
+    const clearings = new Map<number, Clearing[]>();
+    for (const { plots = [], works, age } of this.placed.values()) {
+      const share = settle(Math.max(age, 0) / (works ? RISE_TIME : POP_TIME));
+      for (const { x, z, reach, tile } of plots) {
+        const { position } = this.laid[tile]?.mesh ?? {};
+        if (!position) continue;
+        const clearing = { x: x - position.x, z: z - position.z, reach, share };
+        clearings.set(tile, [...(clearings.get(tile) ?? []), clearing]);
+      }
+    }
+    for (const tile of new Set([...clearings.keys(), ...this.cleared.keys()])) {
+      const on = clearings.get(tile) ?? [];
+      const key = JSON.stringify(on);
+      const laid = this.laid[tile];
+      if (!laid || key === (this.cleared.get(tile) ?? '[]')) continue;
+      this.cleared.set(tile, key);
+      clearGround(laid.mesh.geometry, on);
+    }
   }
 
   /** Land takes the color of whoever holds it, spreading from where they came in. */
@@ -574,14 +778,14 @@ export class Stage {
     if (!war) return;
     const board = boardOf(game.tiles);
     const taken = new Map(
-      battlesIn(game, news).map(({ from, to }) => [to, heartOf(board, from)] as const),
+      battlesIn(game, news).map(({ from, to }) => [to, heartOf(game, from)] as const),
     );
     for (const { region, owner } of war.zones) {
       const color = owner === null ? NOBODY : (this.colors.seats[owner] ?? NOBODY);
       const before = this.painted.get(region);
       if (before === color) continue;
       this.painted.set(region, color);
-      const source = taken.get(region) ?? heartOf(board, region);
+      const source = taken.get(region) ?? heartOf(game, region);
       const delay = taken.has(region) ? 1.1 : 0;
       for (const area of board.province(region).areas) {
         const [index, side] = [tileOf(area), area % 6];
@@ -719,9 +923,8 @@ export class Stage {
 
   /** What the gods do can be seen. So can the battles over land that was shared in peace. */
   private celebrate(game: Game, news: News): void {
-    const board = boardOf(game.tiles);
     const at = (region: number) => {
-      const { x, z } = heartOf(board, region);
+      const { x, z } = heartOf(game, region);
       return new Vector3(x, (this.height(x, z) ?? 0) + 0.05, z);
     };
     if (news.kind === 'returned') for (const place of news.regions.map(at)) this.raise(place);
@@ -737,7 +940,7 @@ export class Stage {
       }
     }
     const over = (area: number) => {
-      const { x, z } = homeOf(board, area);
+      const { x, z } = homeOf(game, area);
       return new Vector3(x, (this.height(x, z) ?? 0) + 0.1, z);
     };
     if (news.kind === 'closed') {
@@ -801,10 +1004,14 @@ export class Stage {
     }
     // Nothing moves of its own accord for those who asked for that.
     if (still && !this.isStale) return;
-    this.isStale = false;
-    this.animate(still ? 10 : delta, still);
-    this.renderer.render(this.scene, rig.camera);
+    this.draw(delta);
   };
+
+  private draw(delta: number): void {
+    this.isStale = false;
+    this.animate(this.still ? 10 : delta, this.still);
+    this.renderer.render(this.scene, this.rig.camera);
+  }
 
   private animate(delta: number, still: boolean): void {
     const { war } = this.rig;
@@ -812,7 +1019,16 @@ export class Stage {
     weather.war.value = war;
     weather.wind.value = Number(!still);
     this.land.scale.y = mix(RELIEF.peace, RELIEF.war, war);
-    this.light(war);
+    if (this.isAway) this.sunk = Math.min(this.sunk + delta / SINK.time, 1);
+    else if (this.unlaid > 0) this.unlaid -= delta;
+    else this.raised = Math.min(this.raised + delta / RISE_TIME, 1);
+    const isLaid = this.sunk < 1 && this.unlaid <= 0;
+    /** What stands in the sea itself, and so does not sink with the land. */
+    const atSea = war * settle(this.raised) * (1 - this.sunk);
+    this.land.position.y = -SINK.depth * this.sunk ** 2;
+    this.land.visible = this.sunk < 1;
+    this.sparks.mesh.visible = !this.isAway;
+    this.light(war, atSea);
 
     this.laid.forEach((each, index) => {
       if (each.age < DROP_TIME) {
@@ -829,21 +1045,27 @@ export class Stage {
         }
       }
       if (!each.disc) return;
-      const { mesh, out } = each.disc;
+      const { mesh, onTemple } = each.disc;
       if (each.disc.age < DISC_TIME) each.disc.age += delta;
       const far = 1 - settle(Math.max(each.disc.age, 0) / DISC_TIME);
-      mesh.position.set(far * DISC_FAR, 0.03 + far * 0.5, out);
+      const base = onTemple ? TEMPLE_TOP : 0;
+      mesh.position.set(far * DISC_FAR, base + 0.03 + far * 0.5, onTemple ? TEMPLE_OUT : 0);
       mesh.visible = war < 1 && each.disc.age > 0;
       mesh.scale.y = Math.max(1 - war, 0.001);
     });
     for (const [key, each] of this.placed) {
-      each.age = Math.min(each.age, POP_TIME) + (each.leaving ? -delta : delta);
+      const span = each.works ? RISE_TIME : POP_TIME;
+      each.age = each.leaving ? each.age - delta : Math.min(each.age + delta, span);
       if (each.leaving && each.age <= 0) {
         this.land.remove(each.object);
         this.placed.delete(key);
       }
-      each.object.scale.setScalar(Math.max(settle(each.age / POP_TIME), 0.001));
+      const share = Math.max(settle(each.age / span), 0.001);
+      each.object.visible = each.age > 0;
+      if (each.works) each.object.scale.y = each.works.tall * share;
+      else each.object.scale.setScalar(share);
     }
+    this.clear();
     this.repaints = this.repaints.filter((each) => {
       each.age += delta;
       const share = (each.age - each.wait) / WAVE_TIME;
@@ -865,22 +1087,29 @@ export class Stage {
     }
     if (this.ghost) {
       const { mesh } = this.ghost;
+      mesh.visible = isLaid;
       this.ghost.turn *= Math.exp(-delta * 14);
       mesh.rotation.y = this.ghost.turn;
       mesh.position.y = 0.3 + (still ? 0 : Math.sin(weather.time.value * 2.6) * 0.06);
     }
     const hover = still ? 0 : Math.sin(weather.time.value * 3) * 0.03;
-    for (const { position, userData } of this.plans.objects) {
-      position.y = Number(userData.y) + hover;
+    for (const object of this.plans.objects) {
+      object.position.y = Number(object.userData.y) + hover;
+      object.visible = isLaid;
     }
-    for (const mesh of this.ramparts) mesh.scale.y = Math.max(war, 0.001);
+    const walls = Math.max(war * settle(this.raised), 0.001);
+    for (const mesh of this.ramparts) {
+      mesh.scale.y = walls;
+      mesh.visible = walls > 0.001;
+    }
     for (const { mesh } of this.lanes) {
       const { strength, time } = mesh.material.uniforms;
-      if (strength) strength.value = Number(mesh.userData.strength) * war;
+      if (strength) strength.value = Number(mesh.userData.strength) * atSea;
       if (time) time.value = weather.time.value;
     }
     this.wonders = this.wonders.filter((each) => {
       each.age += delta;
+      each.object.visible = isLaid;
       each.object.material.opacity = 0.75 * (1 - each.age / each.life);
       if (each.age < each.life) return true;
       this.scene.remove(each.object);
@@ -890,15 +1119,17 @@ export class Stage {
     });
     this.crowd.clear();
     const { game } = this.shown ?? {};
-    if (this.atWar) {
+    if (this.atWar && isLaid) {
       this.armies.update(delta, weather.time.value);
       if (game) this.ravage(game, delta, still);
       if (game && !still) this.tide.update(delta, game.tiles);
     }
-    if (game && war < 0.5) {
+    if (game && war < 0.5 && isLaid) {
       const isDown = (tile: number) => (this.laid[tile]?.age ?? 0) >= DROP_TIME;
       this.life.update(still ? 0 : delta, weather.time.value, game, isDown);
-      const { trees = [] } = this.laid[Math.floor(Math.random() * this.laid.length)] ?? {};
+      const chosen = Math.floor(Math.random() * this.laid.length);
+      // A tree would come down on the temple beside it.
+      const trees = game.tiles[chosen]?.temple ? [] : this.treesOn(chosen);
       if (!still) {
         this.life.fell(trees, delta);
         this.mine(game, delta);
@@ -908,11 +1139,23 @@ export class Stage {
     this.sparks.update(still ? 10 : delta);
   }
 
+  /** The trees of a tile that have not made way for anything. */
+  private treesOn(tile: number): readonly { x: number; z: number }[] {
+    const plots = [...this.placed.values()].flatMap(({ plots: each = [] }) =>
+      each.filter((plot) => plot.tile === tile),
+    );
+    return (this.laid[tile]?.trees ?? []).filter((tree) =>
+      plots.every(({ x, z, reach }) => Math.hypot(x - tree.x, z - tree.z) >= reach),
+    );
+  }
+
   /** Now and then a pickaxe strikes sparks somewhere in a quarry. */
   private mine(game: Game, delta: number): void {
     const { miner } = this;
     miner.wait -= delta;
     if (miner.wait > 0) return;
+    // Somebody may have come to stand there since.
+    if (isOccupied(game, miner.at)) miner.blows = 0;
     if (miner.blows > 0) {
       miner.blows--;
       miner.wait = miner.blows > 0 ? 0.55 : between(Math.random, 3, 8);
@@ -928,6 +1171,10 @@ export class Stage {
       return;
     }
     const { x, z } = standingAt(tile, side, between(Math.random, 0.6, 0.8));
+    if (isOccupied(game, { x, z })) {
+      miner.wait = 1;
+      return;
+    }
     miner.at.set(x, (this.height(x, z) ?? 0) + 0.03, z);
     miner.blows = 3 + Math.floor(Math.random() * 3);
   }
@@ -962,8 +1209,8 @@ export class Stage {
     if (still) return;
 
     if (this.fires.length < 2 && Math.random() < delta * OFTEN.fire) {
-      const burning = this.laid.filter(({ trees }) => trees.length > 0);
-      const { trees = [] } = burning[Math.floor(Math.random() * burning.length)] ?? {};
+      const wooded = [...this.laid.keys()].filter((tile) => this.laid[tile]?.trees.length);
+      const trees = this.treesOn(wooded[Math.floor(Math.random() * wooded.length)] ?? -1);
       const tree = trees[Math.floor(Math.random() * trees.length)];
       if (tree) this.fires.push({ at: new Vector3(tree.x, 0.12, tree.z), age: 0 });
     }
@@ -984,7 +1231,8 @@ export class Stage {
     }
   }
 
-  private light(war: number): void {
+  /** `atSea` is how much of the shallows is there. */
+  private light(war: number, atSea: number): void {
     const { sky, sun, sea, shade } = this;
     sky.intensity = mix(LIGHT.sky.peace, LIGHT.sky.war, war);
     sun.intensity = mix(LIGHT.sun.peace, LIGHT.sun.war, war);
@@ -1020,75 +1268,11 @@ export class Stage {
       (color.value as Color).copy(tone);
       time.value = weather.time.value;
     }
-    this.shallows.visible = war > 0;
-    this.shallows.position.y = SEA_LEVEL + 0.03 - (1 - war) * 0.06;
+    this.shallows.visible = atSea > 0;
+    this.shallows.position.y = SEA_LEVEL + 0.03 - (1 - atSea) * 0.06;
     shade.material.opacity = mix(0.22, 0.45, war);
     this.renderer.setClearColor(water);
   }
-}
-
-/** Where something stands on a side of a tile, so far from its middle. */
-export function standingAt(tile: Hex, side: number, out: number): { x: number; z: number } {
-  const { x, z } = placeOf(tile);
-  const angle = (side * Math.PI) / 3;
-  const far = (Math.sqrt(3) / 2) * out;
-  return { x: x + Math.cos(angle) * far, z: z + Math.sin(angle) * far };
-}
-
-const hearts = new WeakMap<Board, Map<number, { x: number; z: number }>>();
-/** The area nearest the middle of a zone, so that whoever is there stands inside it. */
-export function heartOf(board: Board, region: number): { x: number; z: number } {
-  const known = hearts.get(board) ?? new Map<number, { x: number; z: number }>();
-  hearts.set(board, known);
-  const found = known.get(region);
-  if (found) return found;
-  const heart = midstOf(board, board.province(region).areas);
-  known.set(region, heart);
-  return heart;
-}
-/** Nearer than this to the number of a tile, nothing else can be read. */
-const CLEAR = 0.44;
-/** Where a region is best labelled: as near its middle as it can be without covering a number. */
-export function homeOf(board: Board, region: number): { x: number; z: number } {
-  const { areas } = board.region(region);
-  const sides = areas.flatMap((area) => {
-    const tile = board.tiles[tileOf(area)];
-    return tile ? [{ tile, area }] : [];
-  });
-  const middles = sides.map(({ tile, area }) => standingAt(tile, area % 6, 0.6));
-  const middle = middleOf(middles);
-  const isClear = ({ x, z }: { x: number; z: number }) => {
-    const { hex, side } = hexAt({ x, y: z });
-    const tile = board.at.get(hexKey(hex));
-    if (tile === undefined || !areas.includes(tile * 6 + side)) return false;
-    const centre = placeOf(hex);
-    return Math.hypot(x - centre.x, z - centre.z) >= CLEAR;
-  };
-  if (isClear(middle)) return middle;
-  const places = sides.flatMap(({ tile, area }) =>
-    [0.55, 0.7, 0.85, 0.98].map((out) => standingAt(tile, area % 6, out)),
-  );
-  return nearest(places, middle);
-}
-
-function midstOf(board: Board, areas: readonly number[]): { x: number; z: number } {
-  const places = areas.flatMap((area) => {
-    const tile = board.tiles[tileOf(area)];
-    return tile ? [standingAt(tile, area % 6, 0.6)] : [];
-  });
-  return nearest(places, middleOf(places));
-}
-interface Point {
-  x: number;
-  z: number;
-}
-const middleOf = (places: readonly Point[]): Point => ({
-  x: places.reduce((sum, { x }) => sum + x, 0) / places.length,
-  z: places.reduce((sum, { z }) => sum + z, 0) / places.length,
-});
-function nearest(places: readonly Point[], to: Point): Point {
-  const far = ({ x, z }: Point) => Math.hypot(x - to.x, z - to.z);
-  return places.reduce((best, place) => (far(place) < far(best) ? place : best));
 }
 
 /** The blows that were just struck, put together for each zone they came from and fell on. */

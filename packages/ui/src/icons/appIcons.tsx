@@ -166,12 +166,52 @@ function PallasArt() {
   );
 }
 
+/** A hammer at white heat over his anvil. */
+function VulcanArt() {
+  const sparks = [
+    [20, 40],
+    [28, 27],
+    [15, 56],
+    [77, 38],
+    [83, 54],
+    [70, 24],
+  ] as const;
+  return (
+    <>
+      <rect width="96" height="96" fill="#2a1420" />
+      <path d="M0 96V74L30 50 44 57 52 52 66 60 96 80V96Z" fill="#431c26" />
+      <circle cx="48" cy="55" r="27" fill="#b8260f" />
+      <circle cx="48" cy="55" r="19" fill="#ef621a" />
+      <path
+        d="M24 60H72V67C62 68 58 72 58 78L67 83V89H29V83L38 78C38 72 33 69 12 66 13 61 18 60 24 60Z"
+        fill="#5d6275"
+        stroke="#150a10"
+        strokeWidth="2.500"
+        strokeLinejoin="round"
+      />
+      <g transform="rotate(-24 48 38)" stroke="#150a10" strokeWidth="2.500" strokeLinejoin="round">
+        <path d="M44.500 2H51.500V30H44.500Z" fill="#b57f4a" />
+        <path d="M30 28H66V50H30Z" fill="#ffbf47" />
+        <path d="M27 25H36V53H27ZM60 25H69V53H60Z" fill="#fff8de" />
+      </g>
+      {sparks.map(([x, y]) => (
+        <path
+          key={x}
+          d={`M${x} ${y - 4}l1.300 2.700 2.700 1.300-2.700 1.300-1.300 2.700-1.300-2.700-2.700-1.300 2.700-1.300Z`}
+          fill="#ffd85a"
+        />
+      ))}
+    </>
+  );
+}
+
 const ART: Record<AppId, () => ReactNode> = {
   erebus: ErebusArt,
   prometheus: PrometheusArt,
   mnemosyne: MnemosyneArt,
   sophrosyne: SophrosyneArt,
   pallas: PallasArt,
+  vulcan: VulcanArt,
 };
 
 export function AppArt({ app }: { app: AppId }) {

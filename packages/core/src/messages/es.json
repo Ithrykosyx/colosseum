@@ -122,6 +122,11 @@
       "name": "Palas",
       "tag": "Estrategia",
       "tagline": "Coloniza la tierra en paz y luego lucha por ella."
+    },
+    "vulcan": {
+      "name": "Vulcano",
+      "tag": "Demolición",
+      "tagline": "Calienta el martillo y derriba la torre."
     }
   },
   "erebus": {
@@ -859,15 +864,17 @@
     "hand": "Tus bienes",
     "tradeWith": "Comerciar con",
     "market": "Mercado",
-    "give": "Das",
+    "give": "Ofreces",
     "get": "Recibes",
     "rate": "{rate} {good}",
     "exchange": "Cambiar",
-    "offer": "Ofrecer",
+    "propose": "Proponer",
+    "cancel": "Cancelar",
     "asking": "{name}, ¿das {give} por {get}?",
     "accept": "Aceptar",
     "refuse": "Rechazar",
     "refused": "{name} no quiere eso.",
+    "alreadyAsked": "Ya le has ofrecido eso a {name} en este turno.",
     "fewer": "Menos {good}",
     "more": "Más {good}",
     "verdict": "Toda la tierra está colocada. {name} va por delante. ¡Aceptad la derrota con elegancia o id a la guerra por la verdadera victoria! {name} tendrá una pequeña ventaja, pero no es insuperable.",
@@ -918,7 +925,7 @@
       },
       "trade": {
         "title": "Comercio",
-        "text": "Desde tu segundo turno, tres de un bien compran cualquier otro en el mercado, o dos si has liderado una tierra cerrada que lo da. Los jugadores pueden comerciar como acuerden."
+        "text": "Desde tu segundo turno, tres de un bien compran cualquier otro en el mercado, o dos si has liderado una tierra cerrada que lo da. Los jugadores pueden comerciar como acuerden. La misma oferta solo puede hacerse a un jugador una vez por turno."
       },
       "numbers": {
         "title": "Números",
@@ -1165,5 +1172,181 @@
     "channel": "Canal {letter}, de {from} a {to}",
     "chance": "{chance, number, percent} de ganar",
     "dice": "{count, plural, one {# dado} other {# dados}} +{bonus}"
+  },
+  "vulcan": {
+    "begin": "Empezar",
+    "modes": "Formas de jugar",
+    "mode": {
+      "campaign": "Encargos",
+      "duel": "Castillos",
+      "games": "Juegos",
+      "chaos": "Caos"
+    },
+    "modeHints": {
+      "campaign": "Doce torres que los dioses han mandado derribar. Con menos lanzamientos ganas una medalla mejor.",
+      "duel": "Dos castillos idénticos. Derriba antes que nadie las cinco águilas del otro bando.",
+      "games": "Tres pruebas para entre uno y cuatro jugadores, pasándose el martillo.",
+      "chaos": "Una torre que nadie ha visto antes. No hay dos iguales, y todas aguantan en pie hasta que llegas tú."
+    },
+    "lesson": "El aprendiz",
+    "lessonHint": "Aprende a apuntar, calentar y lanzar",
+    "levels": {
+      "kindling": "Leña menuda",
+      "colonnade": "La columnata",
+      "greekFire": "Fuego griego",
+      "steps": "La escalinata",
+      "shelf": "El estante de la Gorgona",
+      "twins": "Cástor y Pólux",
+      "mist": "La puerta de niebla",
+      "vault": "La cámara",
+      "vesta": "La mesa de Vesta",
+      "aqueduct": "El acueducto",
+      "moonrise": "La salida de la luna",
+      "colossus": "El coloso"
+    },
+    "locked": "Gana una medalla en el anterior",
+    "medals": {
+      "1": "Bronce",
+      "2": "Plata",
+      "3": "Oro"
+    },
+    "noMedal": "Sin medalla todavía",
+    "people": "Personas",
+    "computers": "Ordenadores",
+    "playedBy": "Juega",
+    "person": "Persona",
+    "computer": "Ordenador",
+    "castle": "Castillo",
+    "anyCastle": "Cualquiera",
+    "castleNumber": "Plano {number}",
+    "stuff": "Hecho de",
+    "stuffs": {
+      "timber": "Madera",
+      "marble": "Mármol"
+    },
+    "stuffHints": {
+      "timber": "Ligera y fácil de romper",
+      "marble": "Pesado y difícil de romper"
+    },
+    "powerOf": "Poder de {name}",
+    "game": "Juego",
+    "games": {
+      "spoils": "Botín",
+      "vigil": "Vigilia",
+      "tongs": "Tenazas"
+    },
+    "gameHints": {
+      "spoils": "Lanzad por turnos contra un mismo tesoro. Gana quien reúna más oro.",
+      "vigil": "Gana quien reúna más oro, pero quien deje caer el fuego sagrado queda fuera.",
+      "tongs": "Sacad por turnos bloques que sostengan algo. Quien haga caer otro bloque queda fuera."
+    },
+    "hardness": "Dificultad",
+    "hardnesses": {
+      "ember": "Brasa",
+      "flame": "Llama",
+      "inferno": "Infierno"
+    },
+    "hardnessHints": {
+      "ember": "Una o dos torres, casi todo madera",
+      "flame": "Más mármol, y gorgonas",
+      "inferno": "Hierro, gorgonas y poco margen"
+    },
+    "players": {
+      "0": "Brontes",
+      "1": "Estéropes",
+      "2": "Arges",
+      "3": "Piracmón"
+    },
+    "weapons": {
+      "hammer": "Martillo",
+      "bolt": "Rayo de Zeus",
+      "moon": "Luna de Artemisa",
+      "quake": "Terremoto de Poseidón",
+      "arrows": "Flechas de Apolo"
+    },
+    "weaponHints": {
+      "hammer": "Todas las veces que quieras.",
+      "bolt": "Cae desde arriba y atraviesa lo que haya bajo la mira. Una vez.",
+      "moon": "Llega flotando despacio y lo empuja todo. Una vez.",
+      "quake": "Sacude toda la estructura. Una vez.",
+      "arrows": "Tres a la vez, rápidas y rectas. Una vez."
+    },
+    "weapon": "Qué lanzar",
+    "heat": "Calentar",
+    "throw": "Lanzar",
+    "grip": "Tirar",
+    "letGo": "Soltar",
+    "heatLevel": "Calor del martillo",
+    "goldLeft": "{count, plural, one {Queda # bloque de oro} other {Quedan # bloques de oro}}",
+    "eaglesLeft": "{name}: {count, plural, =0 {no quedan águilas} one {queda # águila} other {quedan # águilas}}",
+    "scoreOf": "{name}: {count}",
+    "throws": "{count, plural, one {# lanzamiento} other {# lanzamientos}}",
+    "round": "Turno {now} de {all}",
+    "medalWithin": "{medal}: {count, plural, one {# lanzamiento} other {# lanzamientos}} o menos",
+    "isOut": "fuera",
+    "turnOf": "Turno de {name}",
+    "thinking": "{name} está pensando",
+    "arena": "La arena",
+    "arenaHelp": "Arrastra sobre la torre para apuntar y sobre el aire para mirar alrededor. Las flechas apuntan, W A S D giran la vista, y Espacio calienta y lanza.",
+    "leave": "Salir",
+    "again": "Empezar de nuevo",
+    "help": "Bloques y controles",
+    "loading": "Encendiendo la fragua",
+    "noPicture": "Tu navegador no puede dibujar la arena porque no tiene WebGL 2.",
+    "stopped": "En la arena se ha roto algo que no debía. Empieza de nuevo para seguir.",
+    "noPhysics": "La fragua no se ha encendido. Comprueba la conexión y vuelve a intentarlo.",
+    "retry": "Reintentar",
+    "done": "Se vino abajo",
+    "failed": "Sigue en pie",
+    "failedHint": "No quedan lanzamientos. Busca lo que sostiene el resto.",
+    "hearthFell": "El fuego sagrado ha caído",
+    "wins": "Gana {name}",
+    "draw": "Nadie gana en solitario",
+    "collected": "{count, plural, one {# de oro} other {# de oro}}",
+    "pulled": "{count, plural, one {# bloque sacado} other {# bloques sacados}}",
+    "best": "Récord: {count}",
+    "next": "Siguiente",
+    "anotherOne": "Otra",
+    "toMenu": "Todos los juegos",
+    "steps": {
+      "turn": "Agarra el aire junto a la torre y arrastra para mirar alrededor.",
+      "aim": "Ahora arrastra sobre la torre para poner la mira en algo.",
+      "heat": "Mantén pulsado Calentar y suelta para lanzar. Al rojo blanco, el martillo vuela recto. Más frío, se queda corto.",
+      "gold": "Derriba todos los bloques de oro: golpéalos con fuerza o haz que caigan al suelo.",
+      "fire": "La vasija guarda fuego griego. Dale, y lanzará hacia fuera todo lo que tenga alrededor."
+    },
+    "controls": "Controles",
+    "control": {
+      "aim": "Arrastra sobre la torre para apuntar, o usa las flechas.",
+      "turn": "Arrastra el aire para mirar alrededor, o usa W, A, S y D.",
+      "zoom": "Usa la rueda o pellizca para acercarte.",
+      "throw": "Mantén pulsado Calentar o Espacio y suelta para lanzar. También valen dos toques: uno para calentar y otro para lanzar.",
+      "height": "Los bloques altos se vuelcan con facilidad. Cuanto más abajo están, más firmes son."
+    },
+    "blocks": "Bloques",
+    "block": {
+      "timber": "Madera",
+      "marble": "Mármol",
+      "iron": "Hierro",
+      "fire": "Fuego griego",
+      "gold": "Oro",
+      "gorgon": "Gorgona",
+      "mist": "Niebla",
+      "eagle": "Águila",
+      "hearth": "Fuego sagrado",
+      "adamant": "Adamantio"
+    },
+    "blockHints": {
+      "timber": "Ligera. Se rompe con un buen golpe.",
+      "marble": "Pesado. Solo se rompe con un golpe fuerte.",
+      "iron": "Muy pesado, y nunca se rompe.",
+      "fire": "Estalla si lo golpean o se cae. Las vasijas grandes llegan más lejos.",
+      "gold": "Cuenta si lo golpeas con fuerza o si llega al suelo. El número es su valor.",
+      "gorgon": "No la dejes caer. Cuesta un lanzamiento, u oro en una prueba.",
+      "mist": "Desaparece al tocarla.",
+      "eagle": "Lo que un castillo debe guardar. Se pierde cuando cae.",
+      "hearth": "No debe caer.",
+      "adamant": "Lo que sostiene todo. Nada lo mueve."
+    }
   }
 }

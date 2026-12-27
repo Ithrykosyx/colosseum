@@ -3,8 +3,9 @@ import type { Hex } from '@/pallas/engine/hex';
 export const LANDS = ['forest', 'quarry', 'pasture', 'farm'] as const;
 export type Land = (typeof LANDS)[number];
 
-/** Forests and quarries have an edge that must be closed. Pastures and farms lie open. */
-export const isWalled = (land: Land) => land === 'forest' || land === 'quarry';
+/** Their edge must be closed in peace, and they are fortified in war. The other lands lie open. */
+export type Walled = 'forest' | 'quarry';
+export const isWalled = (land: Land): land is Walled => land === 'forest' || land === 'quarry';
 
 export const GOODS = ['wood', 'stone', 'wool', 'food', 'gold'] as const;
 export type Good = (typeof GOODS)[number];

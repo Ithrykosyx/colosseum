@@ -29,6 +29,20 @@
   color: var(--accent);
 }
 
+.round {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.round:hover:enabled {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .quiet,
 .primary {
   width: 52px;

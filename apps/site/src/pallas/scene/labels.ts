@@ -1,5 +1,7 @@
-import { tileOf, type Board } from '@/pallas/engine/board';
-import { heartOf, standingAt } from '@/pallas/scene/stage';
+import { boardOf, tileOf } from '@/pallas/engine/board';
+import type { Game } from '@/pallas/engine/state';
+import { isWalled } from '@/pallas/engine/tiles';
+import { heartOf, standingAt } from '@/pallas/scene/sites';
 
 /*
  * Every zone has a sign with its owner and soldiers. A sign can be anywhere on its zone, so those
@@ -24,7 +26,8 @@ export interface Label {
 /** For each pixel of another label, of something that stays, and of the way from the best place. */
 const COST = { label: 8, fixed: 1, way: 0.6, aside: 400 };
 const SWEEPS = 10;
-const HEIGHT = { heart: 0.95, ground: 0.12 };
+/** A sign clears the towers of a stronghold, which are higher where there is more room. */
+const HEIGHT = { heart: 0.95, stronghold: 1.9, ground: 0.12 };
 
 export const overlap = (a: Box, b: Box): number =>
   Math.max(0, (a.width + b.width) / 2 - Math.abs(a.x - b.x)) *
@@ -93,16 +96,16 @@ const ASIDE = [20, 34, 48].flatMap((far) =>
     y: Math.sin((step * Math.PI) / 6) * far,
   })),
 );
-const known = new WeakMap<Board, Map<number, readonly Place[]>>();
 /** Above the soldiers of a zone, or on any part of its land. */
-export function placesIn(board: Board, region: number): readonly Place[] {
-  const places = known.get(board) ?? new Map<number, readonly Place[]>();
-  known.set(board, places);
-  const heart = { ...heartOf(board, region), up: HEIGHT.heart };
-  const found = places.get(region) ?? [
+export function placesIn(game: Pick<Game, 'tiles' | 'towns'>, region: number): readonly Place[] {
+  const { land, areas } = boardOf(game.tiles).province(region);
+  const site = heartOf(game, region);
+  const up = isWalled(land) ? HEIGHT.stronghold * Math.sqrt(site.room) : HEIGHT.heart;
+  const heart = { ...site, up };
+  return [
     heart,
-    ...board.province(region).areas.flatMap((area) => {
-      const tile = board.tiles[tileOf(area)];
+    ...areas.flatMap((area) => {
+      const tile = game.tiles[tileOf(area)];
       if (!tile) return [];
       return [0.35, 0.62, 0.88].map((out) => ({
         ...standingAt(tile, area % 6, out),
@@ -111,6 +114,4 @@ export function placesIn(board: Board, region: number): readonly Place[] {
     }),
     ...ASIDE.map((aside) => ({ ...heart, aside })),
   ];
-  places.set(region, found);
-  return found;
 }

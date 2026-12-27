@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  BufferGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -13,7 +14,6 @@ import {
   Vector3,
   Vector4,
   Euler,
-  type BufferGeometry,
   type ColorRepresentation,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
@@ -26,6 +26,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export type Root = readonly [x: number, y: number, z: number, kind: number];
 export const TREE = -1;
+/** Lies loose in a quarry, and like a tree can be cleared away. */
+export const ROCK = -1.25;
 /** Part of a temple, which falls in a war. Those with less than this fall later. */
 export const RUIN = -2;
 const ROOTLESS: Root = [0, 0, 0, 0];
@@ -36,7 +38,7 @@ export interface Part {
   size?: readonly [number, number, number] | number;
   /** How far its top moves in the wind. */
   sway?: number;
-  /** What it grows from: a point, and `TREE`, `RUIN` or the time of year from 1 to 2 that it is a crop. */
+  /** What it grows from: a point, and `TREE`, `ROCK`, `RUIN` or the time of year from 1 to 2 that it is a crop. */
   root?: Root;
   /** How much of a player's color it takes, from 0 to 1. */
   tint?: number;
@@ -45,10 +47,40 @@ export interface Part {
 const box = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 const cone = new ConeGeometry(0.5, 1, 6).translate(0, 0.5, 0);
 const tube = new CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0);
+/** Round enough for a number to lie on. */
+const disc = new CylinderGeometry(0.5, 0.5, 1, 28).translate(0, 0.5, 0);
 const ball = new IcosahedronGeometry(0.5, 1);
 const rock = new IcosahedronGeometry(0.5, 0);
 /** All but the round ones stand on the ground rather than around it. */
-export const SHAPES = { box, cone, tube, ball, rock };
+export const SHAPES = { box, cone, tube, disc, ball, rock };
+
+/** Stands on the ground over an outline without dents, whose points are given as x and z. */
+export function prism(
+  outline: readonly (readonly [number, number])[],
+  tall: number,
+): BufferGeometry {
+  const turning = outline.reduce((sum, [x, z], index) => {
+    const [nx, nz] = outline[(index + 1) % outline.length] ?? [0, 0];
+    return sum + x * nz - nx * z;
+  }, 0);
+  const around = turning > 0 ? [...outline].reverse() : outline;
+  const [first = [0, 0] as const] = around;
+  const positions = around.flatMap(([x, z], index) => {
+    const [nx, nz] = around[(index + 1) % around.length] ?? first;
+    const [low, high] = [
+      [x, 0, z],
+      [nx, tall, nz],
+    ] as const;
+    return [
+      [...low, nx, 0, nz, ...high],
+      [...low, ...high, x, tall, z],
+      [first[0], tall, first[1], x, tall, z, ...high],
+    ].flat();
+  });
+  const shape = new BufferGeometry();
+  shape.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  return shape;
+}
 
 /** One shape, placed, colored, and ready to be joined with others. */
 export function part(

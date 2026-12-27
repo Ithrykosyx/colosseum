@@ -2,6 +2,7 @@ import { areaOf, boardOf, endsOf, type Region } from '@/pallas/engine/board';
 import { chance, chanceToBeat, die, type Cast } from '@/pallas/engine/dice';
 import { hexKey, neighbour, SIDES, type Hex } from '@/pallas/engine/hex';
 import {
+  MOST_WORKS,
   mustered,
   soldiers,
   type ActionOf,
@@ -141,6 +142,7 @@ function musterAll(game: Game): War {
       hurt: 0,
       stamina: WAR.stamina,
       worth: worthOf(region, game.tiles),
+      works: 0,
     };
   });
   return {
@@ -457,7 +459,7 @@ function take(game: Game, ours: Zone, theirs: Zone): void {
   const [player, victim] = [ours.owner, theirs.owner];
   if (!war) return;
   war.taken++;
-  Object.assign(theirs, { owner: player, fit: 0, hurt: 0, stamina: ours.stamina });
+  Object.assign(theirs, { owner: player, fit: 0, hurt: 0, stamina: ours.stamina, works: 0 });
   game.news.push({ kind: 'conquered', player, victim, region: theirs.region });
   if (heldBy(war, victim).length > 0) return;
   if (victim === null) war.grey = 'beaten';
@@ -572,12 +574,13 @@ export function levy(game: Game, { region, count }: ActionOf<'levy'>): boolean {
   return true;
 }
 
-/** A night's sleep, or all the care that a town can give. */
+/** A new turn of whoever holds it: care for the wounded, and more work on its walls. */
 function rest(zone: Zone, isSupplied: boolean): void {
   const healed = isSupplied ? zone.hurt : Math.min(1, zone.hurt);
   zone.hurt -= healed;
   zone.fit += healed;
   zone.stamina = isSupplied ? WAR.stamina : Math.min(WAR.stamina, zone.stamina + 1);
+  zone.works = Math.min(MOST_WORKS, zone.works + 1);
 }
 
 /** Starts the war, or the next player's turn in it. */
@@ -670,7 +673,7 @@ function returnGrey(game: Game, war: War): void {
     game.tiles = [...game.tiles, outpostAt(place, land)];
     const region = areaOf(game.tiles.length - 1, 0);
     const worth = worthOf(boardOf(game.tiles).province(region), game.tiles);
-    war.zones.push({ region, owner: null, fit, hurt: 0, stamina: WAR.stamina, worth });
+    war.zones.push({ region, owner: null, fit, hurt: 0, stamina: WAR.stamina, worth, works: 0 });
     regions.push(region);
   }
   war.grey = 'resting';
@@ -806,7 +809,7 @@ export function invoke(game: Game, { god, region }: ActionOf<'invoke'>): boolean
   } else if (zone && god === 'dionysus') zone.stamina = 0;
   else if (zone && god === 'aphrodite') {
     const { owner } = zone;
-    zone.owner = game.turn;
+    Object.assign(zone, { owner: game.turn, works: 0 });
     war.taken++;
     if (owner !== null && heldBy(war, owner).length === 0) {
       game.news.push({ kind: 'fallen', player: owner });

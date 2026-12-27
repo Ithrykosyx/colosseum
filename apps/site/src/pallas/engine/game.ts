@@ -3,6 +3,7 @@ import { die, shuffle } from '@/pallas/engine/dice';
 import { homeland } from '@/pallas/engine/homeland';
 import {
   arm,
+  ask,
   barter,
   build,
   canStake,
@@ -118,6 +119,7 @@ export function newGame({ players, length, mode, seed }: Setup): Game {
     turns: 0,
     phase: 'settle',
     dice: null,
+    asked: [],
     news: [],
     war: null,
     outcome: null,
@@ -139,6 +141,7 @@ const ALLOWED: Record<Action['type'], readonly Phase[]> = {
   recruit: ['build'],
   exchange: ['build', 'last'],
   barter: ['build', 'last'],
+  refuse: ['build', 'last'],
   'make-peace': ['verdict'],
   'march-to-war': ['verdict'],
   levy: ['levy'],
@@ -178,6 +181,8 @@ function perform(game: Game, action: Action): boolean {
       return exchange(game, action);
     case 'barter':
       return barter(game, action);
+    case 'refuse':
+      return ask(game, action);
     case 'make-peace':
       return makePeace(game);
     case 'march-to-war':
