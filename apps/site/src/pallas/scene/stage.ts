@@ -23,7 +23,7 @@ import {
   type Object3D,
 } from 'three';
 import { between } from '@colosseum/core/random';
-import { boardOf, endsOf, tileOf, type Board } from '@/pallas/engine/board';
+import { boardOf, endsOf, lastLaid, tileOf, type Board } from '@/pallas/engine/board';
 import {
   centreOf,
   cornerPlace,
@@ -69,7 +69,7 @@ export interface Shown {
   game: Game;
   /** What happened since the last time. */
   news: readonly News[];
-  ghost: { place: Hex; lands: readonly Land[] } | null;
+  ghost: { place: Hex; lands: readonly Land[]; lakes: readonly Hex[] } | null;
   /** What would be built if the person went on, by whoever's turn it is. */
   plans: readonly Plan[];
   /** The zone whose ways across the sea are shown. */
@@ -88,6 +88,7 @@ const MAX_FRAME = 0.05;
 const WAR_TIME = 2.2;
 const RELIEF = { peace: 0.7, war: 1.2 };
 const DROP_TIME = 0.55;
+const POOL_TIME = 0.2;
 const DROP_HEIGHT = 2.4;
 /** Seconds between the tiles of a game that is just beginning, and of one that is taken up again. */
 const STAGGER = { fresh: 0.11, known: 0.05 };
@@ -116,6 +117,12 @@ const settle = (t: number) => 1 - (1 - Math.min(t, 1)) ** 3;
 const drop = (t: number) =>
   t < 0.7 ? 1 - (t / 0.7) ** 2 : t < 1 ? Math.sin(((t - 0.7) / 0.3) * Math.PI) * 0.05 : 0;
 
+interface Pool {
+  mesh: Mesh;
+  /** How far it has spread. */
+  share: number;
+  leaving: boolean;
+}
 interface LaidTile {
   mesh: Mesh;
   sides: Uint8Array;
@@ -189,6 +196,9 @@ export class Stage {
   private readonly shallows = new Group();
   private readonly lakeMaterial = seaMaterial();
   private readonly shoalMaterial = seaMaterial();
+  /** The lakes that the tile being tried would make. */
+  private readonly poolMaterial = seaMaterial(0.7);
+  private readonly pools = new Map<string, Pool>();
   private readonly laid: LaidTile[] = [];
   private readonly placed = new Map<string, Placed>();
   private readonly painted = new Map<number, string>();
@@ -294,6 +304,7 @@ export class Stage {
       }
     }
     this.waterShape.dispose();
+    this.poolMaterial.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
@@ -371,12 +382,14 @@ export class Stage {
       const geometry = lake ? this.waterShape : tileGeometry(tile, this.colors.lands);
       const mesh = new Mesh(geometry, lake ? this.lakeMaterial : this.landMaterial);
       const { x, z } = placeOf(tile);
-      mesh.position.set(x, 0, z);
+      mesh.position.set(x, lake ? LAKE_LEVEL : 0, z);
       if (!lake) {
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.customDepthMaterial = this.landShadow;
       }
-      const isAtOnce = this.still || (this.isFirst && this.atWar);
+      const pool = lake && this.pools.get(hexKey(tile));
+      if (pool) this.drain(hexKey(tile), pool);
+      const isAtOnce = this.still || (this.isFirst && this.atWar) || Boolean(pool);
       const wait = isAtOnce ? 0 : index * step;
       // Numbers wait until all the land lies there, if it all comes at once.
       const last = isFresh ? added.length * step + (index * step) / 2 : wait;
@@ -625,7 +638,22 @@ export class Stage {
     });
   }
 
+  /** Water that is gone, or that has become a lake. */
+  private drain(key: string, { mesh }: Pool): void {
+    this.land.remove(mesh);
+    this.pools.delete(key);
+  }
   private tryOut({ ghost }: Shown): void {
+    const lakes = new Map(ghost?.lakes.map((place) => [hexKey(place), place]));
+    for (const [key, pool] of this.pools) pool.leaving = !lakes.has(key);
+    for (const [key, place] of lakes) {
+      if (this.pools.has(key)) continue;
+      const mesh = new Mesh(this.waterShape, this.poolMaterial);
+      const { x, z } = placeOf(place);
+      mesh.position.set(x, LAKE_LEVEL, z);
+      this.land.add(mesh);
+      this.pools.set(key, { mesh, share: 0, leaving: false });
+    }
     const key = ghost ? hexKey(ghost.place) : '';
     const before = this.ghost;
     const isSame =
@@ -728,7 +756,7 @@ export class Stage {
       this.sparks.burst(new Vector3(x, 0.15, y), '#e2d3b0', dust);
     }
     if (news.kind === 'laid') {
-      const last = game.tiles.findLastIndex((tile) => !isLake(tile));
+      const last = lastLaid(game.tiles);
       this.landed = last < 0 ? null : last;
     }
   }
@@ -790,8 +818,8 @@ export class Stage {
       if (each.age < DROP_TIME) {
         each.age += delta;
         const share = Math.max(each.age, 0) / DROP_TIME;
-        const level = each.sides.length === 0 ? LAKE_LEVEL : 0;
-        each.mesh.position.y = level + drop(share) * DROP_HEIGHT;
+        // Water fills its gap from the middle, and land comes down.
+        if (each.sides.length > 0) each.mesh.position.y = drop(share) * DROP_HEIGHT;
         each.mesh.scale.setScalar(Math.max(settle(share * 1.6), 0.001));
         if (share >= 1 && index === this.landed) {
           const { x, z } = each.mesh.position;
@@ -830,6 +858,11 @@ export class Stage {
       }
       return share < 1;
     });
+    for (const [key, pool] of this.pools) {
+      pool.share = Math.min(pool.share + (pool.leaving ? -delta : delta) / POOL_TIME, 1);
+      if (pool.share <= 0) this.drain(key, pool);
+      else pool.mesh.scale.setScalar(settle(pool.share));
+    }
     if (this.ghost) {
       const { mesh } = this.ghost;
       this.ghost.turn *= Math.exp(-delta * 14);
@@ -979,6 +1012,7 @@ export class Stage {
     for (const [material, tone] of [
       [sea.material, water],
       [this.lakeMaterial, lake],
+      [this.poolMaterial, lake],
       [this.shoalMaterial, shoal],
     ] as const) {
       const { color, time } = material.uniforms;
@@ -1142,9 +1176,14 @@ function numberMaterials(
 }
 
 /** Flat water with slow glints on it. */
-function seaMaterial(): ShaderMaterial {
+function seaMaterial(opacity = 1): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { color: { value: new Color() }, time: { value: 0 } },
+    transparent: opacity < 1,
+    uniforms: {
+      color: { value: new Color() },
+      time: { value: 0 },
+      opacity: { value: opacity },
+    },
     vertexShader: `
       varying vec2 at;
       void main() {
@@ -1155,13 +1194,14 @@ function seaMaterial(): ShaderMaterial {
     fragmentShader: `
       uniform vec3 color;
       uniform float time;
+      uniform float opacity;
       varying vec2 at;
       void main() {
         vec2 p = at * 1.1;
         float wave = sin(p.x * 1.7 + time * 0.5 + sin(p.y * 1.3 - time * 0.3) * 1.6)
           + sin(p.y * 2.3 - time * 0.4 + sin(p.x * 0.9 + time * 0.2) * 1.9);
         float glint = smoothstep(1.55, 1.95, wave) * 0.35 * smoothstep(40.0, 8.0, length(at));
-        gl_FragColor = vec4(color * (1.0 + glint + wave * 0.025), 1.0);
+        gl_FragColor = vec4(color * (1.0 + glint + wave * 0.025), opacity);
         #include <colorspace_fragment>
       }`,
   });

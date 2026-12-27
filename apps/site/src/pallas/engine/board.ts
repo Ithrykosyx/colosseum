@@ -5,6 +5,9 @@ import { isLake, isWalled, type Design, type Land, type Tile } from '@/pallas/en
 export const areaOf = (tile: number, side: number) => tile * 6 + wrap(side);
 export const tileOf = (area: number) => Math.floor(area / 6);
 
+/** The tile that was laid last, which the lakes that it made come after. */
+export const lastLaid = (tiles: readonly Tile[]) => tiles.findLastIndex((tile) => !isLake(tile));
+
 /** Connected areas of one land. */
 export interface Region {
   /** Its lowest area, which never changes once it is closed. */
@@ -17,6 +20,9 @@ export interface Region {
   /** Regions that share a border with it. */
   touches: number[];
 }
+
+/** Land that one tile both begins and closes, which nobody can claim. */
+export const isSliver = ({ open, tiles }: Region) => open === 0 && tiles.length === 1;
 
 /** Regions of one tile are too small to fight over, and go with the largest that they touch. */
 function provincesOf(regions: readonly Region[], tiles: readonly Tile[]): Region[] {
@@ -222,7 +228,7 @@ export interface Spot {
   turns: number[];
 }
 /** A tile that looks the same turned another way has not been turned. */
-function waysToTurn(design: Design, step: number): number[] {
+export function waysToTurn(design: Design, step: number): number[] {
   const turns = SIDES.filter((turn) => turn % step === 0);
   const looks = turns.map((turn) => turned(design, turn).join());
   return turns.filter((_, index) => looks.indexOf(looks[index] ?? '') === index);

@@ -1,12 +1,14 @@
 import { expect, it } from 'vitest';
-import { areaOf, boardOf, edgesAt } from '@/pallas/engine/board';
+import { areaOf, boardOf, edgesAt, lastLaid } from '@/pallas/engine/board';
 import { proposal } from '@/pallas/engine/bot';
 import { newGame, play } from '@/pallas/engine/game';
 import { cornerKey, edgeKey, neighbour, SIDES } from '@/pallas/engine/hex';
 import {
+  claims,
   harvestOf,
   hoplitesOf,
   isIdleRoad,
+  lakesAfter,
   outlookOf,
   rateOf,
   roadsFrom,
@@ -31,11 +33,11 @@ import {
 } from '@/pallas/engine/state';
 import { numberFor, type Land, type Tile } from '@/pallas/engine/tiles';
 
-const [f, p] = ['forest', 'pasture'] as const;
+const [f, p, a] = ['forest', 'pasture', 'farm'] as const;
 const MIDDLE = { q: 0, r: 0 };
 
 function game(players = 2): Game {
-  return newGame({
+  const start = newGame({
     players: Array.from({ length: players }, (_, index) => ({
       patron: PATRONS[index] ?? 'pan',
       bot: false,
@@ -45,6 +47,8 @@ function game(players = 2): Game {
     mode: 'chaos',
     seed: 3,
   });
+  // Dice of its own, whatever land was dealt.
+  return { ...start, seed: 2632995013 };
 }
 const tile = (side: number | null, number: number | null, ...lands: Land[]): Tile => ({
   ...(side === null ? MIDDLE : neighbour(MIDDLE, side)),
@@ -121,6 +125,32 @@ it('does not let a second hoplite into land that is already claimed', () => {
   const laid = must(beforeClosing([standing(1)]), CLOSE);
   expect(play(laid, { type: 'claim', side: 3 })).toBeNull();
   expect(play(laid, { type: 'claim', side: 0 })).not.toBeNull();
+});
+
+/** A tile with a third of pasture, about to be laid where only farms are across from it. */
+function besideFarms(sides: readonly number[]): Game {
+  return {
+    ...game(),
+    tiles: sides.map((side) => tile(side, 5, a, a, a, a, a, a)),
+    drawn: { lands: [p, p, a, a, a, a], temple: null },
+    phase: 'explore',
+  };
+}
+const FILL: Action = { type: 'lay', place: MIDDLE, turn: 0 };
+
+it('does not let land be claimed that a single tile began and closed at once', () => {
+  const laid = must(besideFarms([0, 1, 2]), FILL);
+  expect(boardOf(laid.tiles).region(areaOf(3, 0))).toMatchObject({ open: 0, tiles: [3] });
+  expect(play(laid, { type: 'claim', side: 0 })).toBeNull();
+  expect(play(laid, { type: 'claim', side: 1 })).toBeNull();
+  // The farm beside it is still open.
+  expect(play(laid, { type: 'claim', side: 2 })).not.toBeNull();
+});
+
+it('lets land on a single tile be claimed while it is open, and larger land as it closes', () => {
+  expect(play(must(besideFarms([0, 2]), FILL), { type: 'claim', side: 0 })).not.toBeNull();
+  const closed = must(must(beforeClosing([]), CLOSE), { type: 'claim', side: 3 });
+  expect(closed.deeds.map(({ shares }) => shares)).toEqual([[1, 0]]);
 });
 
 it('gives a priest the points and the favor once the temple is surrounded', () => {
@@ -278,14 +308,34 @@ it('floods a gap once nothing left in the pile fits it', () => {
     deck: [all(left)],
     phase: 'explore',
   });
-  const after = (left: Land) =>
-    must(must(before(left), { type: 'lay', place: neighbour(MIDDLE, 5), turn: 0 }), {
-      type: 'claim',
-      side: null,
-    });
+  const place = neighbour(MIDDLE, 5);
+  const after = (left: Land) => must(before(left), { type: 'lay', place, turn: 0 });
+  // It is known before the tile is laid, and there before anyone is asked to claim.
+  expect(lakesAfter(before(f), place, 0)).toEqual([MIDDLE]);
+  expect(after(f).phase).toBe('claim');
   expect(after(f).news).toContainEqual({ kind: 'flooded', place: MIDDLE });
   expect(after(f).tiles.at(-1)).toMatchObject({ ...MIDDLE, lands: [], number: null });
+  expect(lakesAfter(before('farm'), place, 0)).toEqual([]);
   expect(after('farm').tiles).toHaveLength(6);
+});
+
+it('offers no land that a new lake closes at once', () => {
+  // One side of the tile faces the gap, and is a forest that nothing left in the pile meets.
+  const lands: Land[] = [p, p, f, p, p, p];
+  const before = (rest: Land): Game => ({
+    ...game(),
+    tiles: SIDES.slice(0, 5).map((side) => tile(side, 5, a, a, a, a, a, a)),
+    drawn: { lands, temple: null },
+    deck: [{ lands: [f, rest, rest, rest, rest, rest], temple: null }],
+    phase: 'explore',
+  });
+  const isOffered = (rest: Land) => {
+    const laid = must(before(rest), { type: 'lay', place: neighbour(MIDDLE, 5), turn: 0 });
+    expect(laid.tiles[lastLaid(laid.tiles)]?.lands).toEqual(lands);
+    return claims(laid).some((side) => typeof side === 'number' && lands[side] === f);
+  };
+  expect(isOffered(f)).toBe(false);
+  expect(isOffered(a)).toBe(true);
 });
 
 it('tells whose land a tile would extend', () => {

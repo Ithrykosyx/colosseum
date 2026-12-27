@@ -47,7 +47,8 @@ function peace(change: Partial<Game> = {}): Game {
     mode: 'standard',
     seed: 11,
   });
-  return { ...game, tiles: row, phase: 'verdict', deck: [], ...change };
+  // Dice of its own, whatever land was dealt.
+  return { ...game, seed: 3689323901, tiles: row, phase: 'verdict', deck: [], ...change };
 }
 const hoplite = (player: number, index: number) => ({ player, area: idAt(index), priest: false });
 

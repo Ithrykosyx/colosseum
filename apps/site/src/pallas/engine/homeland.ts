@@ -1,4 +1,4 @@
-import { Board, turned } from '@/pallas/engine/board';
+import { Board, isSliver, turned } from '@/pallas/engine/board';
 import { chance, shuffle } from '@/pallas/engine/dice';
 import { neighbour, SIDES, type Hex } from '@/pallas/engine/hex';
 import type { Game } from '@/pallas/engine/state';
@@ -14,7 +14,10 @@ const FEWEST_SIDES = 5;
 /** As many lands as one tile can have, which goes in the middle. */
 const MOST_LANDS: Record<Mode, number> = { standard: 3, chaos: 4 };
 
-/** The seven tiles a game begins with: another land every time, and a varied one in the middle. */
+/**
+ * The seven tiles a game begins with: another land every time, a varied one in the middle, and no
+ * land that is closed on a single tile.
+ */
 export function homeland(dice: Pick<Game, 'seed'>, mode: Mode): Tile[] {
   const plain = DECKS[mode].filter(({ temple }) => temple === null);
   const step = TURN_STEP[mode];
@@ -32,7 +35,8 @@ export function homeland(dice: Pick<Game, 'seed'>, mode: Mode): Tile[] {
     const isFair = LANDS.every(
       (land) => sides.filter((each) => each === land).length >= FEWEST_SIDES,
     );
-    if (tiles.length === PLACES.length && isFair) return tiles;
+    if (tiles.length < PLACES.length || !isFair) continue;
+    if (!new Board(tiles).regions.some(isSliver)) return tiles;
   }
 }
 

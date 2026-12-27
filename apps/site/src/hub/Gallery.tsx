@@ -37,7 +37,7 @@ import {
   NikeIcon,
   SunIcon,
 } from '@colosseum/ui/icons/icons';
-import { GOD_ICONS, GOOD_ICONS, PIECE_ICONS } from '@colosseum/ui/icons/pallasIcons';
+import { GOD_ICONS, GOOD_ICONS, LAND_ICONS, PIECE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import styles from '@/hub/Gallery.module.css';
 
 const GODS = ['artemis', 'apollo', 'athena'] as const;
@@ -230,14 +230,19 @@ export function Gallery() {
 
       <h2>{t('icons')}</h2>
       <ul className={styles.icons}>
-        {Object.entries({ ArtemisLogo, ...ICONS, ...GOOD_ICONS, ...PIECE_ICONS, ...GOD_ICONS }).map(
-          ([icon, Icon]) => (
-            <li key={icon}>
-              <Icon size={36} />
-              <code>{icon}</code>
-            </li>
-          ),
-        )}
+        {Object.entries({
+          ArtemisLogo,
+          ...ICONS,
+          ...GOOD_ICONS,
+          ...LAND_ICONS,
+          ...PIECE_ICONS,
+          ...GOD_ICONS,
+        }).map(([icon, Icon]) => (
+          <li key={icon}>
+            <Icon size={36} />
+            <code>{icon}</code>
+          </li>
+        ))}
       </ul>
     </main>
   );

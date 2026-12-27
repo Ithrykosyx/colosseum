@@ -148,11 +148,16 @@
   color: var(--sign);
 }
 
+/* The rules show the lands as well, before the game begins and during it. */
+.page,
 .table {
   --forest: #2f5d3a;
   --quarry: #8d939c;
   --pasture: #a9c46c;
   --farm: #e3c56a;
+}
+
+.table {
   --ink: #17130c;
   --sea: #14283b;
   --drawer-top: 4.75rem;
@@ -239,18 +244,22 @@
 }
 
 /* Lands. */
+.page [data-land='forest'],
 .table [data-land='forest'] {
   fill: var(--forest);
 }
 
+.page [data-land='quarry'],
 .table [data-land='quarry'] {
   fill: var(--quarry);
 }
 
+.page [data-land='pasture'],
 .table [data-land='pasture'] {
   fill: var(--pasture);
 }
 
+.page [data-land='farm'],
 .table [data-land='farm'] {
   fill: var(--farm);
 }
@@ -1781,6 +1790,8 @@
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
+  --fills: var(--fills-on-accent, 1);
+  --icon-line: currentColor;
 }
 
 .price {
@@ -2134,6 +2145,7 @@
   --ink: #33230f;
   --faded: #6b4d22;
   --clay: #8f2f1c;
+  --icon-line: currentColor;
 
   position: relative;
   display: grid;
@@ -2173,7 +2185,6 @@
 }
 
 .steps,
-.yields,
 .prices {
   margin: 0;
   padding: 0;
@@ -2257,7 +2268,6 @@
   font-size: 0.925rem;
 }
 
-.yields,
 .prices,
 .ranges {
   display: grid;
@@ -2268,20 +2278,24 @@
   background: #fbf0d6;
 }
 
-.yields li,
 .prices li {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-.yields span,
 .prices strong {
   flex: 1;
 }
 
+.prices svg {
+  color: var(--clay);
+}
+
 .prices span {
   display: flex;
+  align-items: center;
+  gap: 0.15rem;
 }
 
 .ranges {

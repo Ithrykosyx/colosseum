@@ -100,3 +100,15 @@ textarea {
     transition: none !important;
   }
 }
+
+/*
+ * Colored icons. In the dark their lines are bronze, as light ones would drown the colors. Lines on
+ * an accent are light in the light theme, and need weaker colors to stand out from.
+ */
+[data-theme='light'] {
+  --fills-on-accent: 0.5;
+}
+
+[data-theme='dark'] {
+  --icon-line: #9c6438;
+}

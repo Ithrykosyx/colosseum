@@ -81,6 +81,8 @@ export interface Scene {
   ghost?: {
     place: Hex;
     lands: readonly Land[];
+    /** The gaps that would become lakes if it were laid like that. */
+    lakes: readonly Hex[];
     /** Null when it can lie in one way only. */
     rotate: Choice | null;
     confirm: Choice;

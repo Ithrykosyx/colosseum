@@ -47,7 +47,7 @@ function playUntil(isThere: (game: Game) => boolean, people: number[], count = 2
     })),
     length: 'short' as const,
     mode: 'standard' as const,
-    seed: 6,
+    seed: 1,
   };
   newGame(setup).opening.forEach(({ seat }, turn) => {
     const player = setup.players[seat];

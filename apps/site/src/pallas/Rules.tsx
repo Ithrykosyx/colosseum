@@ -5,22 +5,18 @@ import {
   GOD_ICONS,
   GOOD_ICONS,
   HopliteIcon,
+  LAND_ICONS,
   PIECE_ICONS,
   RULE_ICONS,
-  SignIcon,
+  WolfIcon,
 } from '@colosseum/ui/icons/pallasIcons';
 import { LIMITS, MOST_DRILL, PIECES, POINTS, PRICES } from '@/pallas/engine/state';
 import { GODS, GOLDEN, GOODS, HEAD_START, LANDS, RANGES, YIELD } from '@/pallas/engine/tiles';
 import { GREY, WAR } from '@/pallas/engine/war';
 import { numberName, useGoods } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
-import { LandIcon } from '@/pallas/TileArt';
 
-type Icon = (props: { size?: number }) => ReactNode;
-
-function GreyIcon({ size }: { size?: number }) {
-  return <SignIcon of="grey" size={size} />;
-}
+type Icon = (props: { size?: number; colored?: boolean }) => ReactNode;
 
 /** What is written on the scroll: rules that belong together, each beside a picture of it. */
 const PEACE = {
@@ -44,7 +40,7 @@ const WAGED = {
     muster: RULE_ICONS.helmet,
     lead: LaurelIcon,
     worth: RULE_ICONS.scales,
-    grey: GreyIcon,
+    grey: WolfIcon,
     sea: RULE_ICONS.ship,
   },
   turn: {
@@ -55,7 +51,7 @@ const WAGED = {
     march: RULE_ICONS.march,
     truce: RULE_ICONS.truce,
   },
-  end: { win: RULE_ICONS.flag, back: GreyIcon },
+  end: { win: RULE_ICONS.flag, back: WolfIcon },
 } as const satisfies Record<string, Record<string, Icon>>;
 
 const entries = <T extends object>(from: T) => Object.entries(from) as [keyof T, T[keyof T]][];
@@ -121,7 +117,7 @@ export function Rules({ atWar }: { atWar: boolean }) {
             {entries<Record<string, Icon>>(rules).map(([rule, Icon]) => (
               <Fragment key={rule}>
                 <Rule
-                  icon={<Icon size={28} />}
+                  icon={<Icon size={28} colored />}
                   title={t(`peace.${rule as PeaceRule}.title`)}
                   text={t(`peace.${rule as PeaceRule}.text`, values)}
                 />
@@ -144,7 +140,7 @@ export function Rules({ atWar }: { atWar: boolean }) {
             {entries<Record<string, Icon>>(rules).map(([rule, Icon]) => (
               <Rule
                 key={rule}
-                icon={<Icon size={28} />}
+                icon={<Icon size={28} colored />}
                 title={t(`war.${rule as WarRule}.title`)}
                 text={t(`war.${rule as WarRule}.text`, values)}
               />
@@ -159,7 +155,7 @@ export function Rules({ atWar }: { atWar: boolean }) {
       {atWar ? [war, peace] : [peace, war]}
       <details className={`${styles.scroll} ${styles.folded}`}>
         <summary>
-          <RULE_ICONS.temple size={28} />
+          <RULE_ICONS.temple size={28} colored />
           <strong>{t('godsTitle')}</strong>
           <ChevronIcon size={22} />
         </summary>
@@ -169,7 +165,7 @@ export function Rules({ atWar }: { atWar: boolean }) {
             return (
               <Rule
                 key={god}
-                icon={<Icon size={28} />}
+                icon={<Icon size={28} colored />}
                 title={t(`gods.${god}.name`)}
                 text={t(`gods.${god}.power`)}
               />
@@ -199,7 +195,7 @@ function Steps({ of }: { of: readonly { icon: Icon; name: string }[] }) {
     <ol className={styles.steps}>
       {of.map(({ icon: Icon, name }) => (
         <li key={name}>
-          <Icon size={30} />
+          <Icon size={30} colored />
           {name}
         </li>
       ))}
@@ -213,7 +209,7 @@ function Chapter(props: { icon: Icon; title: string; children: ReactNode }) {
     <section className={styles.chapter}>
       <h4>
         <span aria-hidden="true">
-          <Icon size={22} />
+          <Icon size={22} colored />
         </span>
         {title}
       </h4>
@@ -237,14 +233,18 @@ function Rule({ icon, title, text }: { icon: ReactNode; title: string; text: str
 function Yields() {
   const t = useTranslations('pallas');
   return (
-    <ul className={styles.yields}>
+    <ul className={styles.prices}>
       {LANDS.map((land) => {
-        const Icon = GOOD_ICONS[YIELD[land]];
+        const Icon = LAND_ICONS[land];
+        const Good = GOOD_ICONS[YIELD[land]];
         return (
           <li key={land}>
-            <LandIcon land={land} size={34} />
-            <span>{t('gives', { land: t(`lands.${land}`), good: t(`goods.${YIELD[land]}`) })}</span>
-            <Icon size={24} />
+            <Icon size={28} colored />
+            <strong>{t(`lands.${land}`)}</strong>
+            <span>
+              {t(`goods.${YIELD[land]}`)}
+              <Good size={20} colored />
+            </span>
           </li>
         );
       })}
@@ -296,13 +296,13 @@ function Prices() {
         const Icon = PIECE_ICONS[piece];
         return (
           <li key={piece}>
-            <Icon size={28} />
+            <Icon size={28} colored />
             <strong>{t(`pieces.${piece}`)}</strong>
             <span role="img" aria-label={goods(PRICES[piece])}>
               {GOODS.flatMap((good) => {
                 const Good = GOOD_ICONS[good];
                 return Array.from({ length: PRICES[piece][good] }, (_, index) => (
-                  <Good key={`${good}${index}`} size={20} />
+                  <Good key={`${good}${index}`} size={20} colored />
                 ));
               })}
             </span>

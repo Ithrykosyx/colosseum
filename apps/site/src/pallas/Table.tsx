@@ -303,7 +303,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
       <Drawer
         side={isNarrow ? 'right' : 'left'}
         title={t('score')}
-        icon={<NikeIcon size={30} />}
+        icon={<NikeIcon size={30} colored />}
         open={score}
         onToggle={() => {
           setScore(!score);
@@ -340,7 +340,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
       <Drawer
         side="right"
         title={t('rules')}
-        icon={<QuestionIcon size={30} />}
+        icon={<QuestionIcon size={30} colored />}
         open={rules}
         onToggle={() => {
           setRules(!rules);

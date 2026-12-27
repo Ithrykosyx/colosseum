@@ -69,7 +69,7 @@ export function Trade({ game, act, onBack }: TradeProps) {
         label={t('tradeWith')}
         value={partner}
         options={[
-          { value: MARKET, label: t('market'), icon: <RULE_ICONS.market size={30} /> },
+          { value: MARKET, label: t('market'), icon: <RULE_ICONS.market size={30} colored /> },
           ...game.players.flatMap(({ patron }, player) =>
             player === game.turn
               ? []
@@ -148,7 +148,7 @@ function Market({ game, act, onBack }: TradeProps) {
   const options = (label: (good: Good) => string) =>
     GOODS.map((value) => {
       const Icon = GOOD_ICONS[value];
-      return { value, label: label(value), icon: <Icon size={24} /> };
+      return { value, label: label(value), icon: <Icon size={24} colored /> };
     });
   return (
     <>
@@ -237,7 +237,7 @@ function GoodsPicker({ legend, value, most, onChange }: GoodsPickerProps) {
               onClick={() => onChange({ ...value, [good]: value[good] - 1 })}
             />
             <span role="img" aria-label={`${name}: ${value[good]}`}>
-              <Icon size={22} />
+              <Icon size={22} colored={value[good] > 0} />
               {value[good]}
             </span>
             <IconButton

@@ -73,7 +73,7 @@ function Standing({ game, player }: { game: Game; player: number | null }) {
       <Crest patron={player === null ? 'grey' : patronOf(game, player)} size={16} />
       {facts.map(({ Icon, count, of, more }) => (
         <span key={of}>
-          <Icon size={18} />
+          <Icon size={18} colored />
           <span aria-hidden="true">{count}</span>
           <span className={styles.unseen}>{t(of, { count })}</span>
           {more > 0 && (
@@ -85,7 +85,7 @@ function Standing({ game, player }: { game: Game; player: number | null }) {
       ))}
       {peace && (
         <span className={styles.truce}>
-          <RULE_ICONS.truce size={18} />
+          <RULE_ICONS.truce size={18} colored />
           <Crest patron={patronOf(game, partner)} size={12} />
           <span className={styles.unseen}>{peace}</span>
         </span>

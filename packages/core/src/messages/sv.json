@@ -768,7 +768,6 @@
       "arms": "Soldat",
       "hoplite": "Hoplit"
     },
-    "gives": "{land} ger {good}",
     "gameOver": "Spelet är slut",
     "round": "Runda {round}",
     "tilesLeft": "{count, plural, one {# bricka kvar} other {# brickor kvar}}",
@@ -842,6 +841,7 @@
       "draw": "Ta en bricka från högen.",
       "last": "Den sista brickan ligger, och tärningarna vilar. Gör av med det du har kvar, för varor är inget värda i krig. En soldat kan nu betalas med vad som helst.",
       "forced": "Den passar ingenstans, så du får lägga den var du vill.",
+      "lakes": "{count, plural, one {Det lämnar en lucka som inget passar i, och den blir en sjö.} other {Det lämnar # luckor som inget passar i, och de blir sjöar.}}",
       "raid": "De Grå håller det som ingen gjort anspråk på, och nu är det deras tur.",
       "noTarget": "Härifrån finns inget att anfalla.",
       "march": "Välj vilken av dina zoner de marscherar till."
@@ -926,7 +926,7 @@
       },
       "estates": {
         "title": "Slutet land",
-        "text": "Allt land som är helt slutet är bebott för gott. Hopliterna kommer hem, och två tärningar plus {more} ger det ett eget nummer; efter det högsta börjar man om från det lägsta. Varje gång det slås får den som ledde där en av dess varor. Var de flera får alla en. 7:an är guldets, så ett mynt gör den till 8 eller 6. Om spelet börjar med tillräckligt mycket slutet land för alla gör var och en anspråk på ett efter de första byarna, med den sista spelaren först."
+        "text": "Allt land som är helt slutet är bebott för gott. Hopliterna kommer hem, och två tärningar plus {more} ger det ett eget nummer; efter det högsta börjar man om från det lägsta. Varje gång det slås får den som ledde där en av dess varor. Var de flera får alla en. 7:an är guldets, så ett mynt gör den till 8 eller 6. Land som en enda bricka både påbörjar och stänger kan ingen göra anspråk på. Om spelet börjar med tillräckligt mycket slutet land för alla gör var och en anspråk på ett efter de första byarna, med den sista spelaren först."
       },
       "lakes": {
         "title": "Sjöar",

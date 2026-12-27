@@ -4,8 +4,11 @@ import {
   boardOf,
   edgesAt,
   endsOf,
+  isSliver,
+  lastLaid,
   tileOf,
   turned,
+  waysToTurn,
   type Region,
   type Spot,
 } from '@/pallas/engine/board';
@@ -36,7 +39,9 @@ import {
   pays,
   TURN_STEP,
   YIELD,
+  type Design,
   type Good,
+  type Tile,
 } from '@/pallas/engine/tiles';
 
 /*
@@ -301,6 +306,25 @@ export function spotsOf(game: Game): { spots: Spot[]; isForced: boolean } {
     : { spots: board.anywhere(game.drawn, step), isForced: true };
 }
 
+const asLaid = (drawn: Design, place: Hex, turn: number, number: number | null = null): Tile => ({
+  ...place,
+  lands: turned(drawn, turn),
+  temple: drawn.temple,
+  number,
+});
+
+/** The gaps that nothing left in the pile would fit, if the drawn tile were laid there. */
+export function lakesAfter(game: Game, place: Hex, turn: number): Hex[] {
+  const { drawn, tiles, deck, mode } = game;
+  if (!drawn) return [];
+  const board = new Board([...tiles, asLaid(drawn, place, turn)]);
+  const isLost = (gap: Hex) =>
+    !deck.some((design) =>
+      waysToTurn(design, TURN_STEP[mode]).some((way) => board.fits(design, gap, way)),
+    );
+  return board.gaps().filter(isLost);
+}
+
 /** What the drawn tile would add to somewhere, for whoever's turn it is. */
 export interface Outlook {
   /** `mine` if they would lead land that it extends, and `theirs` if only others would. */
@@ -313,7 +337,7 @@ export function outlookOf(game: Game, place: Hex, turn: number): Outlook {
   const { drawn, tiles } = game;
   const nobody: Outlook = { tone: 'nobody', leads: [], region: null };
   if (!drawn) return nobody;
-  const tile = { ...place, lands: turned(drawn, turn), temple: drawn.temple, number: null };
+  const tile = asLaid(drawn, place, turn);
   const board = new Board([...tiles, tile]);
   const extended = new Set(tile.lands.map((_, side) => board.region(areaOf(tiles.length, side))));
   const led = [...extended].flatMap((region) => {
@@ -330,14 +354,17 @@ export function lay(game: Game, { place, turn }: ActionOf<'lay'>): boolean {
   const { drawn } = game;
   const spot = spotsOf(game).spots.find((each) => hexKey(each.place) === hexKey(place));
   if (!drawn || !spot?.turns.includes(turn)) return false;
-  const number = game.discs.pop() ?? null;
+  // Before anyone is asked to claim, so that they see which land the water has closed.
+  const lakes = lakesAfter(game, place, turn);
   game.tiles = [
     ...game.tiles,
-    { ...place, lands: turned(drawn, turn), temple: drawn.temple, number },
+    asLaid(drawn, place, turn, game.discs.pop() ?? null),
+    ...lakes.map((lake): Tile => ({ ...lake, lands: [], temple: null, number: null })),
   ];
   game.drawn = null;
   game.phase = 'claim';
   report(game, { kind: 'laid', player: game.turn });
+  for (const lake of lakes) report(game, { kind: 'flooded', place: lake });
   // Asking would be pointless when there is nothing to answer.
   if (claims(game).length === 0) finishLaying(game);
   return true;
@@ -352,18 +379,21 @@ export function sharesIn(game: Game, region: Region): number[] {
   return shares;
 }
 
-/** The sides of the last tile that a hoplite may stand on, one for each region. */
+/**
+ * The sides of the last tile that a hoplite may stand on, one for each region. Land that this tile
+ * began and closed at once is not among them, or it would pay for the rest of the game for nothing.
+ */
 export function claims(game: Game): (number | 'temple')[] {
   if (hoplitesLeft(game, game.turn) === 0) return [];
   const board = boardOf(game.tiles);
-  const last = game.tiles.length - 1;
+  const last = lastLaid(game.tiles);
   const seen = new Set<number>();
   const sides: (number | 'temple')[] = [];
   for (let side = 0; side < 6; side++) {
     const region = board.region(areaOf(last, side));
     if (seen.has(region.id)) continue;
     seen.add(region.id);
-    if (sharesIn(game, region).every((share) => share === 0)) sides.push(side);
+    if (!isSliver(region) && sharesIn(game, region).every((share) => share === 0)) sides.push(side);
   }
   if (game.tiles[last]?.temple) sides.push('temple');
   return sides;
@@ -372,7 +402,7 @@ export function claims(game: Game): (number | 'temple')[] {
 export function claim(game: Game, { side }: ActionOf<'claim'>): boolean {
   if (side !== null) {
     const board = boardOf(game.tiles);
-    const last = game.tiles.length - 1;
+    const last = lastLaid(game.tiles);
     const allowed = claims(game).some(
       (each) =>
         each === side ||
@@ -386,22 +416,6 @@ export function claim(game: Game, { side }: ActionOf<'claim'>): boolean {
   }
   finishLaying(game);
   return true;
-}
-
-/** A gap that nothing left in the pile fits becomes a lake, and closes whatever lies around it. */
-function flood(game: Game): void {
-  const step = TURN_STEP[game.mode];
-  for (;;) {
-    const board = boardOf(game.tiles);
-    const isLost = (place: Hex) =>
-      !game.deck.some((design) =>
-        board.anywhere(design, step)[0]?.turns.some((turn) => board.fits(design, place, turn)),
-      );
-    const place = board.gaps().find(isLost);
-    if (!place) return;
-    game.tiles = [...game.tiles, { ...place, lands: [], temple: null, number: null }];
-    report(game, { kind: 'flooded', place });
-  }
 }
 
 /** The players with the most hoplites, if there are any. */
@@ -449,7 +463,6 @@ function closeLand(game: Game): void {
 }
 
 function finishLaying(game: Game): void {
-  flood(game);
   closeLand(game);
   const board = boardOf(game.tiles);
   const gone = new Set<Hoplite>();

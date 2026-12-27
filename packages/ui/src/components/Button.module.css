@@ -26,6 +26,8 @@
 .primary {
   background: var(--accent);
   color: var(--on-accent);
+  --fills: var(--fills-on-accent, 1);
+  --icon-line: currentColor;
 }
 
 .quiet {

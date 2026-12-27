@@ -1,4 +1,4 @@
-import { areaOf, Board, boardOf, edgesAt, endsOf, turned } from '@/pallas/engine/board';
+import { areaOf, Board, boardOf, edgesAt, endsOf, lastLaid, turned } from '@/pallas/engine/board';
 import { play } from '@/pallas/engine/game';
 import {
   add,
@@ -146,7 +146,7 @@ function stake(game: Game): Action | null {
 
 function claim(game: Game): Action {
   const board = boardOf(game.tiles);
-  const last = game.tiles.length - 1;
+  const last = lastLaid(game.tiles);
   const hoplites = hoplitesLeft(game, game.turn);
   const turnsLeft = game.deck.length / game.players.length;
   const worthOf = (side: number | 'temple') => {

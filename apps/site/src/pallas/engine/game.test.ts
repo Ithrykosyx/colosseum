@@ -106,7 +106,7 @@ it('gives everyone closed land in reverse order, if the game begins with enough'
     }
     return game;
   };
-  const start = settled(2, 6);
+  const start = settled(2, 1);
   expect(start).toMatchObject({ phase: 'stake', turn: 1 });
   expect(upcoming(start)).toEqual([0]);
   const [first, second] = stakes(start).map(({ id }) => id);
@@ -126,7 +126,7 @@ it('gives everyone closed land in reverse order, if the game begins with enough'
   ]);
 
   // One closed region is not enough for three.
-  const few = settled(3, 6);
+  const few = settled(3, 1);
   expect(stakes(few)).toHaveLength(1);
   expect(few).toMatchObject({ phase: 'roll', turn: 0, deeds: [] });
 });

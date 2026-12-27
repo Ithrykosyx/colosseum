@@ -4,9 +4,17 @@ export interface IconProps {
   size?: number;
 }
 
-/** Decorative by design: the control that holds an icon carries its accessible name. */
-export function icon(paths: ReactNode) {
-  return function Icon({ size = 24 }: IconProps) {
+interface DrawnProps extends IconProps {
+  /** With its own colors besides that of its lines, where they have no other meaning. */
+  colored?: boolean;
+}
+
+/**
+ * Decorative by design: the control that holds an icon carries its accessible name. Colors lie
+ * under the lines, or over them if the lines would hide them.
+ */
+export function icon(paths: ReactNode, under?: ReactNode, over?: ReactNode) {
+  return function Icon({ size = 24, colored = false }: DrawnProps) {
     return (
       <svg
         width={size}
@@ -19,8 +27,15 @@ export function icon(paths: ReactNode) {
         strokeLinejoin="round"
         aria-hidden="true"
         focusable="false"
+        style={colored ? { color: 'var(--icon-line, currentColor)' } : undefined}
       >
+        {colored && (
+          <g stroke="none" style={{ opacity: 'var(--fills, 1)' }}>
+            {under}
+          </g>
+        )}
         {paths}
+        {colored && over}
       </svg>
     );
   };
@@ -191,6 +206,12 @@ export const LaurelIcon = icon(
     <path d="M9.5 20.5C5.5 18.5 3.8 14 5 7M14.5 20.5c4-2 5.7-6.5 4.5-13.5" />
     <path d="M5 7c-1.6-.6-2.2-1.9-1.9-3.5C4.7 4 5.3 5.3 5 7ZM4.7 11.5c-1.7 0-2.7-1-2.9-2.6 1.7-.1 2.7.9 2.9 2.6ZM5.9 15.8c-1.6.5-2.9-.1-3.6-1.6 1.6-.6 2.9 0 3.6 1.6ZM19 7c1.6-.6 2.2-1.9 1.9-3.5C19.3 4 18.7 5.3 19 7ZM19.3 11.5c1.7 0 2.7-1 2.9-2.6-1.7-.1-2.7.9-2.9 2.6ZM18.1 15.8c1.6.5 2.9-.1 3.6-1.6-1.6-.6-2.9 0-3.6 1.6Z" />
   </>,
+  null,
+  <path
+    stroke="none"
+    d="M5 7c-1.6-.6-2.2-1.9-1.9-3.5C4.7 4 5.3 5.3 5 7ZM4.7 11.5c-1.7 0-2.7-1-2.9-2.6 1.7-.1 2.7.9 2.9 2.6ZM5.9 15.8c-1.6.5-2.9-.1-3.6-1.6 1.6-.6 2.9 0 3.6 1.6ZM19 7c1.6-.6 2.2-1.9 1.9-3.5C19.3 4 18.7 5.3 19 7ZM19.3 11.5c1.7 0 2.7-1 2.9-2.6-1.7-.1-2.7.9-2.9 2.6ZM18.1 15.8c1.6.5 2.9-.1 3.6-1.6-1.6-.6-2.9 0-3.6 1.6Z"
+    fill="#8fbf6a"
+  />,
 );
 
 /** How a day went, told apart by how full the circle is. */
@@ -216,14 +237,28 @@ export const NikeIcon = icon(
     <path d="M15 11c2.5 0 5.5-2.5 7-6.5-4 .5-6.7 2.3-8.2 5.4M15 13.5c2.3.4 4.7-.6 6.4-3M14.4 15c1.6 1.3 3.6 1.2 5.3 0" />
     <path d="M10.5 15.5 9 21M13.5 15.5 15 21" />
   </>,
+  <>
+    <path
+      d="M10.2 9.9C8.7 6.8 6 5 2 4.5L2.6 10.5 4.3 15C6 16.2 8 16.3 9.6 15ZM13.8 9.9C15.3 6.8 18 5 22 4.5L21.4 10.5 19.7 15C18 16.200 16 16.300 14.400 15Z"
+      fill="#f0c648"
+    />
+    <circle cx="12" cy="12.5" r="3" fill="#e9c98a" />
+  </>,
 );
 
-/** A question, cut like an inscription. */
+/** A question, cut like an inscription. In color it is written on a scroll. */
 export const QuestionIcon = icon(
   <>
     <path d="M7.5 8.5C7.5 5.5 9.5 4 12 4s4.5 1.5 4.5 4.2c0 3.3-4.5 3.5-4.5 7.3" />
     <path d="M6 8.5h3M10.5 15.5h3" />
     <circle cx="12" cy="19.5" r="1" fill="currentColor" />
+  </>,
+  <>
+    <path d="M4 1.5h16v21H4Z" fill="#f3e2ba" />
+    <path
+      d="M3 .3h18a1 1 0 0 1 0 2.200H3a1 1 0 0 1 0-2.200ZM3 21.500h18a1 1 0 0 1 0 2.200H3a1 1 0 0 1 0-2.200Z"
+      fill="#b9824a"
+    />
   </>,
 );
 

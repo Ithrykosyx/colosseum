@@ -768,7 +768,6 @@
       "arms": "Soldier",
       "hoplite": "Hoplite"
     },
-    "gives": "{land} gives {good}",
     "gameOver": "The game is over",
     "round": "Round {round}",
     "tilesLeft": "{count, plural, one {# tile left} other {# tiles left}}",
@@ -842,6 +841,7 @@
       "draw": "Take a tile from the pile.",
       "last": "The last tile lies, and the dice rest. Spend what you have left, for goods are worth nothing in a war. A soldier can now be paid for with anything.",
       "forced": "It fits nowhere, so you may lay it anywhere.",
+      "lakes": "{count, plural, one {This leaves a gap that nothing fits, which becomes a lake.} other {This leaves # gaps that nothing fits, which become lakes.}}",
       "raid": "The Grey hold what nobody claimed, and now it is their turn.",
       "noTarget": "There is nothing to strike from here.",
       "march": "Choose which of your zones they march to."
@@ -926,7 +926,7 @@
       },
       "estates": {
         "title": "Closed land",
-        "text": "Any land that is closed all around is settled for good. The hoplites come home, and two dice plus {more} give it a number of its own, counting on from the lowest once past the highest. Whenever that is rolled, whoever led it receives one of its goods. If several led it, each does. A 7 stays gold’s, so a coin turns it into 8 or 6. If a game begins with enough closed land for everyone, each player claims one after the first towns, the last player first."
+        "text": "Any land that is closed all around is settled for good. The hoplites come home, and two dice plus {more} give it a number of its own, counting on from the lowest once past the highest. Whenever that is rolled, whoever led it receives one of its goods. If several led it, each does. A 7 stays gold’s, so a coin turns it into 8 or 6. Land that a single tile begins and closes at once cannot be claimed. If a game begins with enough closed land for everyone, each player claims one after the first towns, the last player first."
       },
       "lakes": {
         "title": "Lakes",

@@ -79,7 +79,10 @@ export function useWar({ game, act, step }: DockProps): Dock {
         <>
           <p>{t('verdict', { name: nameOf(bestByPoints(game, war)) })}</p>
           <Contests game={game} />
-          <Button icon={<RULE_ICONS.swords />} onClick={() => act({ type: 'march-to-war' })}>
+          <Button
+            icon={<RULE_ICONS.swords colored />}
+            onClick={() => act({ type: 'march-to-war' })}
+          >
             {t('toWar')}
           </Button>
           <Button variant="quiet" onClick={() => act({ type: 'make-peace' })}>
@@ -94,7 +97,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
     <div className={styles.ends}>
       <Button
         variant={phase === 'attack' && to === null ? 'primary' : 'quiet'}
-        icon={<RULE_ICONS.hourglass />}
+        icon={<RULE_ICONS.hourglass colored={phase === 'attack'} />}
         disabled={phase !== 'attack'}
         onClick={() => act({ type: 'end' })}
       >
@@ -108,7 +111,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
       {partners.length > 0 && (
         <Button
           variant="quiet"
-          icon={<RULE_ICONS.truce />}
+          icon={<RULE_ICONS.truce colored />}
           help={t('truce.help', { turns: WAR.truce })}
           onClick={() => setParleying(true)}
         >
@@ -117,13 +120,14 @@ export function useWar({ game, act, step }: DockProps): Dock {
       )}
       {favors.map((each) => {
         const Icon = GOD_ICONS[each];
+        const isIdle = blessable(game, each)?.length === 0;
         return (
           <Button
             key={each}
             variant="quiet"
-            icon={<Icon />}
+            icon={<Icon colored={!isIdle} />}
             help={t(`gods.${each}.power`)}
-            disabled={blessable(game, each)?.length === 0}
+            disabled={isIdle}
             onClick={() => {
               if (blessable(game, each) === null) act({ type: 'invoke', god: each, region: null });
               else setGod(god === each ? null : each);
@@ -151,7 +155,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
       ends,
       panel: (
         <>
-          <Icon size={30} />
+          <Icon size={30} colored />
           <p>
             <strong>{t(`gods.${god}.name`)}</strong> {t(`gods.${god}.power`)}
           </p>
@@ -270,7 +274,11 @@ export function useWar({ game, act, step }: DockProps): Dock {
         </Side>
         <p>{t(isMarching ? 'ask.march' : prey.length > 0 ? 'ask.target' : 'ask.noTarget')}</p>
         {near.length > 0 && !isMarching && (
-          <Button variant="quiet" icon={<RULE_ICONS.march />} onClick={() => setMarching(true)}>
+          <Button
+            variant="quiet"
+            icon={<RULE_ICONS.march colored />}
+            onClick={() => setMarching(true)}
+          >
             {t('warSteps.march')}
           </Button>
         )}
@@ -286,7 +294,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
             {t('dice', { count: attack.dice, bonus: attack.bonus })}
           </Side>
           <strong>
-            <RULE_ICONS.swords />
+            <RULE_ICONS.swords colored />
             {t('chance', { chance: oddsOf(aimed.chance) })}
           </strong>
           <Side game={game} zone={goal}>
@@ -294,7 +302,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
           </Side>
         </div>
         <Button
-          icon={<RULE_ICONS.swords />}
+          icon={<RULE_ICONS.swords colored />}
           onClick={() => {
             // Whatever comes of it, the next attack is chosen anew.
             setTo(null);
@@ -315,7 +323,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
           <Side game={game} zone={base}>
             {change(base, -moved)}
           </Side>
-          <RULE_ICONS.march />
+          <RULE_ICONS.march colored />
           <Side game={game} zone={goal}>
             {change(goal, moved)}
           </Side>
@@ -332,7 +340,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
           />
         )}
         <Button
-          icon={<RULE_ICONS.march />}
+          icon={<RULE_ICONS.march colored />}
           onClick={() => {
             choose(null);
             act({ type: 'march', from: base.region, to: goal.region, count: moved });

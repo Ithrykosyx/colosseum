@@ -4,7 +4,15 @@ import { Button } from '@colosseum/ui/components/Button';
 import { useTip } from '@colosseum/ui/hooks/useTip';
 import { CheckIcon, LockIcon, PlusIcon, RotateIcon } from '@colosseum/ui/icons/icons';
 import { GOOD_ICONS, HopliteIcon, PIECE_ICONS, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
-import { areaOf, boardOf, edgesAt, tileOf, turned, type Region } from '@/pallas/engine/board';
+import {
+  areaOf,
+  boardOf,
+  edgesAt,
+  lastLaid,
+  tileOf,
+  turned,
+  type Region,
+} from '@/pallas/engine/board';
 import { hexKey, wrap } from '@/pallas/engine/hex';
 import {
   canRecruit,
@@ -13,6 +21,7 @@ import {
   hoplitesLeft,
   hoplitesOf,
   isIdleRoad,
+  lakesAfter,
   outlookOf,
   priceOf,
   settleSites,
@@ -114,6 +123,10 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
       })),
     };
   }, [game]);
+  const lakes = useMemo(() => {
+    const tried = ways?.spots.find(({ place }) => hexKey(place) === spot?.key);
+    return tried && spot ? lakesAfter(game, tried.place, spot.turn) : [];
+  }, [game, ways, spot]);
   const pursuit = { pursuit: mode, pursue: setMode };
 
   /** The same good on the same number is told once. */
@@ -242,7 +255,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
       marks: [],
       onRoll,
       panel: (
-        <Button icon={<RULE_ICONS.dice />} onClick={onRoll}>
+        <Button icon={<RULE_ICONS.dice colored />} onClick={onRoll}>
           {t('roll')}
         </Button>
       ),
@@ -314,7 +327,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
       }),
       ghost:
         tried && spot && confirm
-          ? { place: tried.place, lands: turned(drawn, spot.turn), rotate, confirm }
+          ? { place: tried.place, lands: turned(drawn, spot.turn), lakes, rotate, confirm }
           : null,
       spun: spot?.spun ?? 0,
       panel: (
@@ -325,6 +338,9 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
               : t(isForced ? 'ask.forced' : 'ask.explore')}
             {drawn.temple && (
               <strong> {t('templeOf', { god: t(`gods.${drawn.temple}.name`) })}</strong>
+            )}
+            {tried && lakes.length > 0 && (
+              <strong> {t('ask.lakes', { count: lakes.length })}</strong>
             )}
           </p>
           {rotate && (
@@ -343,11 +359,15 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
   }
 
   if (game.phase === 'claim') {
-    const last = game.tiles.length - 1;
+    const last = lastLaid(game.tiles);
     const options = claims(game).map((side) => {
       const about =
         side === 'temple'
-          ? { label: t('claimTemple'), help: t('help.temple', POINTS), icon: <RULE_ICONS.temple /> }
+          ? {
+              label: t('claimTemple'),
+              help: t('help.temple', POINTS),
+              icon: <RULE_ICONS.temple colored />,
+            }
           : aboutLand(board.region(areaOf(last, side)));
       return {
         ...about,
@@ -460,7 +480,7 @@ function Sources({ of }: { of: readonly Source[] }) {
         const Icon = GOOD_ICONS[good];
         return (
           <span key={`${good}${number}`}>
-            <Icon size={20} />
+            <Icon size={20} colored />
             {numberName(number)}
             {count > 1 && <small>×{count}</small>}
           </span>
@@ -475,7 +495,7 @@ interface PriceProps {
   hand: Hand;
   isCounted?: boolean;
 }
-/** What something costs, with whatever is already at hand lit up. */
+/** What something costs. What is already at hand is in color, and the rest are only outlines. */
 function Price({ of, hand, isCounted = false }: PriceProps) {
   const t = useTranslations('pallas');
   const goods = useGoods();
@@ -497,14 +517,14 @@ function Price({ of, hand, isCounted = false }: PriceProps) {
           if (of[good] === 0) return [];
           return (
             <span key={good} data-held={missing[good] === 0}>
-              <Icon size={15} />
+              <Icon size={15} colored={missing[good] === 0} />
               {of[good]}
             </span>
           );
         }
         return Array.from({ length: of[good] }, (_, index) => (
           <span key={`${good}${index}`} data-held={index < hand[good]}>
-            <Icon size={16} />
+            <Icon size={16} colored={index < hand[good]} />
           </span>
         ));
       })}
@@ -540,7 +560,7 @@ function PieceButton(props: PieceButtonProps) {
         onClick={onClick}
         {...handlers}
       >
-        <Icon size={24} />
+        <Icon size={24} colored={isPossible} />
         <span>{t(`pieces.${piece}`)}</span>
         <small key={count} aria-hidden="true">
           {count}/{limit}
@@ -580,7 +600,7 @@ export function TurnButtons(props: TurnButtonsProps) {
         variant="quiet"
         icon={
           <span className={styles.lockable} data-locked={isLocked} data-breaking={isBreaking}>
-            <RULE_ICONS.scales />
+            <RULE_ICONS.scales colored={isActive && !isLocked} />
             {(isLocked || isBreaking) && (
               // Two halves, which fall apart.
               <span aria-hidden="true">
@@ -597,7 +617,11 @@ export function TurnButtons(props: TurnButtonsProps) {
       >
         {t('trade')}
       </Button>
-      <Button icon={<RULE_ICONS.hourglass />} disabled={!isActive} onClick={onEnd}>
+      <Button
+        icon={<RULE_ICONS.hourglass colored={isActive} />}
+        disabled={!isActive}
+        onClick={onEnd}
+      >
         {t('endTurn')}
       </Button>
       <span className={styles.unseen} role="status">
@@ -627,7 +651,7 @@ export function Hoplites({ game, player, onRecruit }: HoplitesProps) {
       <span className={styles.hoplites} role="img" aria-label={label} {...handlers}>
         {Array.from({ length: all }, (_, index) => (
           <span key={index} data-away={index >= count}>
-            <HopliteIcon size={22} />
+            <HopliteIcon size={22} colored={index < count} />
           </span>
         ))}
         {tip}
@@ -675,7 +699,7 @@ function Card({ good, count, gained }: { good: Good; count: number; gained: numb
   const Icon = GOOD_ICONS[good];
   return (
     <li data-none={count === 0} data-gained={gained > 0} {...handlers}>
-      <Icon size={26} />
+      <Icon size={26} colored={count > 0} />
       <strong key={count}>{count}</strong>
       <span className={styles.unseen}>{t(`goods.${good}`)}</span>
       {gained > 0 && (

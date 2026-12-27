@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { Board } from '@/pallas/engine/board';
+import { Board, isSliver } from '@/pallas/engine/board';
 import { homeland } from '@/pallas/engine/homeland';
 import { MODES } from '@/pallas/engine/tiles';
 
@@ -24,6 +24,12 @@ it.each(MODES)('varies the middle of a %s homeland, and gives each tile its own 
     expect(new Set(numbers).size).toBe(7);
     expect(numbers).not.toContain(null);
     expect(numbers).not.toContain(7);
+  }
+});
+
+it.each(MODES)('never closes land on a single tile of a %s homeland', (mode) => {
+  for (const tiles of landsOf(mode)) {
+    expect(new Board(tiles).regions.filter(isSliver)).toEqual([]);
   }
 });
 

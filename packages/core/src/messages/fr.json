@@ -768,7 +768,6 @@
       "arms": "Soldat",
       "hoplite": "Hoplite"
     },
-    "gives": "{land} : donne {good}",
     "gameOver": "La partie est finie",
     "round": "Manche {round}",
     "tilesLeft": "{count, plural, one {# tuile restante} other {# tuiles restantes}}",
@@ -842,6 +841,7 @@
       "draw": "Prenez une tuile dans la pile.",
       "last": "La dernière tuile est posée, et les dés se reposent. Dépensez ce qui vous reste : en guerre, les biens ne valent rien. Un soldat se paie désormais avec n’importe quoi.",
       "forced": "Elle ne va nulle part : posez-la où vous voulez.",
+      "lakes": "{count, plural, one {Cela laisse un vide où rien n’entre, qui devient un lac.} other {Cela laisse # vides où rien n’entre, qui deviennent des lacs.}}",
       "raid": "Les Gris tiennent ce que nul n’a revendiqué, et c’est leur tour.",
       "noTarget": "Il n’y a rien à attaquer d’ici.",
       "march": "Choisissez vers laquelle de vos zones marcher."
@@ -926,7 +926,7 @@
       },
       "estates": {
         "title": "Terre fermée",
-        "text": "Toute terre fermée est occupée pour de bon. Les hoplites rentrent, et deux dés plus {more} lui donnent son propre numéro ; au-delà du plus haut, on repart du plus bas. Chaque fois qu’il sort, qui la dominait reçoit un de ses biens. S’ils étaient plusieurs, chacun en reçoit un. Le 7 reste à l’or : une pièce le change en 8 ou en 6. Si la partie commence avec assez de terres fermées pour tous, chacun en revendique une après les premiers villages, en commençant par le dernier joueur."
+        "text": "Toute terre fermée est occupée pour de bon. Les hoplites rentrent, et deux dés plus {more} lui donnent son propre numéro ; au-delà du plus haut, on repart du plus bas. Chaque fois qu’il sort, qui la dominait reçoit un de ses biens. S’ils étaient plusieurs, chacun en reçoit un. Le 7 reste à l’or : une pièce le change en 8 ou en 6. Une terre qu’une seule tuile commence et ferme d’un coup ne peut pas être revendiquée. Si la partie commence avec assez de terres fermées pour tous, chacun en revendique une après les premiers villages, en commençant par le dernier joueur."
       },
       "lakes": {
         "title": "Lacs",

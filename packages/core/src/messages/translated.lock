@@ -269,6 +269,7 @@ pallas.ask.draw dfdfb292cbf0
 pallas.ask.explore 9b289a3b3fe3
 pallas.ask.firstRoad e825915ac003
 pallas.ask.forced 56ca7a956d71
+pallas.ask.lakes 481a283f9cb2
 pallas.ask.last c9be4d2280d6
 pallas.ask.levy 3c2713e4772c
 pallas.ask.march 626ddb891fa9
@@ -322,7 +323,6 @@ pallas.fought a2df6437159e
 pallas.gameOver c18225cc2ef4
 pallas.get 5fb9c3aba7ad
 pallas.give c6402106c821
-pallas.gives f7f431e89d00
 pallas.gods.aphrodite.name c7f9dfcc110e
 pallas.gods.aphrodite.power 06fc4e106750
 pallas.gods.apollo.name 5cd51939cf68
@@ -458,7 +458,7 @@ pallas.patrons.selene a2b3bb60a3f4
 pallas.patrons.tyche 219e7b73c4b0
 pallas.peace.claim.text f7bfb3da4d36
 pallas.peace.claim.title 027f9989a9cb
-pallas.peace.estates.text 1226495abead
+pallas.peace.estates.text 635d91771c1b
 pallas.peace.estates.title c0d87eb0314f
 pallas.peace.fields.text a0de4f7954e4
 pallas.peace.fields.title 49217c7bb1de

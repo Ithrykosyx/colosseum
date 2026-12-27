@@ -768,7 +768,6 @@
       "arms": "Soldado",
       "hoplite": "Hoplita"
     },
-    "gives": "{land}: da {good}",
     "gameOver": "La partida ha terminado",
     "round": "Ronda {round}",
     "tilesLeft": "{count, plural, one {Queda # loseta} other {Quedan # losetas}}",
@@ -842,6 +841,7 @@
       "draw": "Toma una loseta del montón.",
       "last": "La última loseta está puesta y los dados descansan. Gasta lo que te queda: en la guerra los bienes no valen nada. Ahora un soldado se paga con cualquier cosa.",
       "forced": "No encaja en ningún sitio, así que puedes colocarla donde quieras.",
+      "lakes": "{count, plural, one {Esto deja un hueco en el que nada encaja, que se convierte en un lago.} other {Esto deja # huecos en los que nada encaja, que se convierten en lagos.}}",
       "raid": "Los Grises tienen lo que nadie reclamó, y ahora les toca.",
       "noTarget": "Desde aquí no hay nada que atacar.",
       "march": "Elige a cuál de tus zonas marchan."
@@ -926,7 +926,7 @@
       },
       "estates": {
         "title": "Tierra cerrada",
-        "text": "Toda tierra cerrada por completo queda ocupada para siempre. Los hoplitas vuelven, y dos dados más {more} le dan su propio número; si pasa del más alto, sigue desde el más bajo. Cada vez que sale, quien la lideraba recibe un bien. Si eran varios, todos. El 7 es solo del oro, así que una moneda lo convierte en 8 o 6. Si al empezar hay suficiente tierra cerrada para todos, cada jugador reclama una tras los primeros pueblos, empezando por el último."
+        "text": "Toda tierra cerrada por completo queda ocupada para siempre. Los hoplitas vuelven, y dos dados más {more} le dan su propio número; si pasa del más alto, sigue desde el más bajo. Cada vez que sale, quien la lideraba recibe un bien. Si eran varios, todos. El 7 es solo del oro, así que una moneda lo convierte en 8 o 6. La tierra que una sola loseta empieza y cierra a la vez no se puede reclamar. Si al empezar hay suficiente tierra cerrada para todos, cada jugador reclama una tras los primeros pueblos, empezando por el último."
       },
       "lakes": {
         "title": "Lagos",

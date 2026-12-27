@@ -56,7 +56,7 @@ export function Score({ game, gains }: { game: Game; gains: readonly Gain[] }) {
                 {t(`patrons.${patron}`)}
                 {isAhead && (
                   <span role="img" aria-label={t('ahead')}>
-                    <LaurelIcon size={20} />
+                    <LaurelIcon size={20} colored />
                   </span>
                 )}
               </strong>
@@ -101,10 +101,10 @@ function Tally({ value, all, gains }: { value: number; all: number; gains: reado
 }
 
 function CauseIcon({ cause }: Pick<Gain, 'cause'>) {
-  if (cause === 'temple') return <RULE_ICONS.temple size={18} />;
+  if (cause === 'temple') return <RULE_ICONS.temple size={18} colored />;
   if (cause === 'town' || cause === 'city') {
     const Icon = PIECE_ICONS[cause];
-    return <Icon size={18} />;
+    return <Icon size={18} colored />;
   }
   return <LandIcon land={cause} size={18} />;
 }
