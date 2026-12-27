@@ -1,0 +1,12 @@
+.tile {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 22.5%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.tile svg {
+  display: block;
+}

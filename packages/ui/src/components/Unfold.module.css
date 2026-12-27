@@ -1,0 +1,47 @@
+.unfold {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.unfold[data-motion='shown'] {
+  animation: unfold 200ms ease-out;
+}
+
+.unfold[data-motion='leaving'] {
+  animation: fold 200ms ease-in forwards;
+}
+
+.unfold > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+}
+
+/* Clipped only while moving, or an open list inside would be cut off. */
+@keyframes unfold {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: -1rem;
+    overflow: clip;
+    opacity: 0;
+  }
+
+  to {
+    overflow: clip;
+  }
+}
+
+@keyframes fold {
+  from {
+    overflow: clip;
+  }
+
+  to {
+    grid-template-rows: 0fr;
+    margin-top: -1rem;
+    overflow: clip;
+    opacity: 0;
+  }
+}

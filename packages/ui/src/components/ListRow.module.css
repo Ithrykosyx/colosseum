@@ -1,0 +1,20 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.body h3 {
+  font-size: 1.05rem;
+}
+
+.body p {
+  color: var(--muted);
+  font-size: 0.925rem;
+}

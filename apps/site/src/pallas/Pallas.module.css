@@ -1,0 +1,2598 @@
+.page {
+  width: min(74rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 4rem;
+}
+
+/* Who plays on the left, and on the right for how long and with which tiles. */
+.setUp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 27rem);
+  align-items: start;
+  gap: 1.25rem 2rem;
+}
+
+.options,
+.brief {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.brief > p {
+  color: var(--muted);
+}
+
+.rules {
+  margin-top: 2rem;
+}
+
+.seats,
+.score,
+.contests,
+.chronicle {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats {
+  display: grid;
+  gap: 1rem;
+}
+
+.seats li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.seats li > div {
+  flex: 1 1 11rem;
+}
+
+.seats li > fieldset {
+  flex: 0 1 22rem;
+}
+
+.page [role='combobox'] .crest,
+.page [role='option'] .crest,
+.trade .crest {
+  width: 30px;
+  height: 30px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* A player is told by their color and by their sign, which is drawn in --sign. */
+.table [data-patron='grey'],
+.page [data-patron='grey'] {
+  --own: #5b5a57;
+  --sign: #fff;
+}
+
+.page [data-patron='hestia'],
+.table [data-patron='hestia'] {
+  --own: #b3261e;
+  --sign: #fff;
+}
+
+.page [data-patron='selene'],
+.table [data-patron='selene'] {
+  --own: #5aa9e6;
+  --sign: #0b1a29;
+}
+
+.page [data-patron='helios'],
+.table [data-patron='helios'] {
+  --own: #f2c230;
+  --sign: #241a00;
+}
+
+.page [data-patron='hades'],
+.table [data-patron='hades'] {
+  --own: #54287f;
+  --sign: #fff;
+}
+
+.page [data-patron='nike'],
+.table [data-patron='nike'] {
+  --own: #f4ecd8;
+  --sign: #1d1a14;
+}
+
+.page [data-patron='pan'],
+.table [data-patron='pan'] {
+  --own: #ee7a2b;
+  --sign: #2a1200;
+}
+
+.page [data-patron='persephone'],
+.table [data-patron='persephone'] {
+  --own: #c93480;
+  --sign: #fff;
+}
+
+.page [data-patron='hecate'],
+.table [data-patron='hecate'] {
+  --own: #1d3f94;
+  --sign: #fff;
+}
+
+.page [data-patron='tyche'],
+.table [data-patron='tyche'] {
+  --own: #078080;
+  --sign: #fff;
+}
+
+.page [data-patron='iris'],
+.table [data-patron='iris'] {
+  --own: #cdb6f8;
+  --sign: #1e1038;
+}
+
+.crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--edge) solid var(--border);
+  border-radius: 50%;
+  background: var(--own);
+  color: var(--sign);
+}
+
+.table {
+  --forest: #2f5d3a;
+  --quarry: #8d939c;
+  --pasture: #a9c46c;
+  --farm: #e3c56a;
+  --ink: #17130c;
+  --sea: #14283b;
+  --drawer-top: 4.75rem;
+  /* How far an open drawer pushes the middle aside, where there is room for that. */
+  --aside: 0rem;
+
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--sea);
+}
+
+[data-theme='light'] .table {
+  --sea: #b9d3de;
+}
+
+@media (min-width: 80rem) {
+  .table[data-aside='left'] {
+    --aside: 11rem;
+  }
+
+  .table[data-aside='right'] {
+    --aside: -11rem;
+  }
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.map[data-dragging='true'],
+.map[data-dragging='true'] .mark {
+  cursor: grabbing;
+}
+
+/* Wider than the page, so that it can slide aside for a drawer and still fill it. What is padding
+   here is left free for what lies over the map. */
+.field {
+  position: absolute;
+  inset: 0 -12rem;
+  padding: 4.5rem 15rem 13rem;
+  translate: var(--aside);
+  transition: translate var(--motion);
+}
+
+.field > canvas,
+.field > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.field > svg {
+  overflow: hidden;
+}
+
+.noPicture {
+  position: absolute;
+  top: 5rem;
+  right: 4.5rem;
+  left: 4.5rem;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.turning {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Lands. */
+.table [data-land='forest'] {
+  fill: var(--forest);
+}
+
+.table [data-land='quarry'] {
+  fill: var(--quarry);
+}
+
+.table [data-land='pasture'] {
+  fill: var(--pasture);
+}
+
+.table [data-land='farm'] {
+  fill: var(--farm);
+}
+
+/* Drawn over its own edge, or hairlines would show between the sixths. */
+.tile [data-ground] {
+  stroke-width: 1;
+}
+
+.tile [data-ground][data-land='forest'] {
+  stroke: var(--forest);
+}
+
+.tile [data-ground][data-land='quarry'] {
+  stroke: var(--quarry);
+}
+
+.tile [data-ground][data-land='pasture'] {
+  stroke: var(--pasture);
+}
+
+.tile [data-ground][data-land='farm'] {
+  stroke: var(--farm);
+}
+
+.tile .wall {
+  fill: none;
+  stroke: #1c3a24;
+  stroke-width: 3.5;
+}
+
+.tile .wall[data-land='quarry'] {
+  stroke: #4b5058;
+  stroke-dasharray: 7 3;
+}
+
+.rim {
+  fill: none;
+  stroke: rgb(23 19 12 / 35%);
+  stroke-width: 1;
+}
+
+.landIcon {
+  flex: none;
+  border-radius: 6px;
+}
+
+.temple {
+  fill: #fdf8ec;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* Numbers are cut in stone, like the titles. */
+.army text,
+.estate text,
+.standings li > span,
+.hand strong,
+.hand .plus,
+.points,
+.ranges td > div {
+  font-family: var(--font-display);
+}
+
+.army text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.badge {
+  color: var(--sign);
+  pointer-events: none;
+}
+
+.badge circle {
+  fill: var(--own);
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+/* On the colors of whoever owns it, so the number has an edge of its own. */
+.estate {
+  pointer-events: none;
+}
+
+.estate [data-patron] {
+  color: var(--sign);
+  fill: var(--own);
+}
+
+.estate > circle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.estate .faint {
+  opacity: 0.45;
+}
+
+.estate text {
+  fill: #fff;
+  stroke: #17130c;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 17px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.estate text[data-long='true'] {
+  font-size: 12.5px;
+}
+
+/* What a roll brings rises from where it came from. */
+.harvest {
+  pointer-events: none;
+  color: var(--sign);
+  animation: rise 2.4s ease-out both;
+}
+
+.harvest rect {
+  fill: var(--own);
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.harvest text {
+  fill: var(--sign);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Points rise from whatever they were given for. */
+.gain {
+  pointer-events: none;
+  animation: rise 2s ease-out both;
+}
+
+.gain rect {
+  fill: var(--own);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.gain text {
+  fill: var(--sign);
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.7);
+  }
+
+  15%,
+  65% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-62px);
+  }
+}
+
+/* War. */
+.army {
+  color: var(--sign);
+  pointer-events: none;
+}
+
+/* The white line parts it from land of the same color. */
+.army rect {
+  fill: var(--own);
+  stroke: #fff;
+  stroke-width: 2;
+  transition: fill var(--motion);
+}
+
+.army text {
+  fill: var(--sign);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.army .hurt {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.harbor circle {
+  fill: #12303d;
+  stroke: #dff3f7;
+  stroke-width: 1.5;
+  transition: fill var(--motion);
+}
+
+.harbor text {
+  fill: #eaf7fa;
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.harbor .reach {
+  fill: none;
+  stroke: none;
+  pointer-events: all;
+}
+
+.harbor[data-near='true'] circle:not(.reach) {
+  fill: #ffd27a;
+  stroke: #12303d;
+}
+
+.harbor[data-near='true'] text {
+  fill: #12303d;
+}
+
+.breath {
+  fill: #fdf8ec;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.breath[data-spent='true'] {
+  fill: var(--ink);
+}
+
+/* Where an army goes. Gold is where it comes from, on the land as on its sign. */
+.outline,
+.arrow {
+  --tone: #ffd76a;
+
+  pointer-events: none;
+}
+
+.outline[data-kind='strike'],
+.arrow[data-kind='strike'] {
+  --tone: #ff5a4d;
+}
+
+.outline[data-kind='march'] {
+  --tone: #fff;
+}
+
+.arrow[data-kind='nowhere'] {
+  --tone: #dfe3e6;
+}
+
+.outline path {
+  fill: none;
+  stroke: rgb(16 12 6 / 75%);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.outline path + path {
+  stroke: var(--tone);
+  stroke-width: 4.5;
+}
+
+.outline[data-kind='strike'] path + path {
+  stroke-dasharray: 10 8;
+}
+
+.arrow .casing {
+  fill: #17120a;
+  stroke: #17120a;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arrow .shaft {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+/* Marching is dashed, and so is whatever leads nowhere yet. */
+.arrow:not([data-kind='strike']) .shaft {
+  stroke-width: 6;
+  stroke-dasharray: 2 11;
+}
+
+.arrow .head {
+  fill: var(--tone);
+}
+
+.omen {
+  color: #fff;
+}
+
+.omen rect {
+  fill: #17120a;
+  stroke: var(--tone);
+  stroke-width: 2.5;
+}
+
+.omen text {
+  fill: #fff;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+/* Where an army that is being dragged can go. */
+.goal {
+  pointer-events: none;
+}
+
+.goal .ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.goal[data-prey='true'] .ring {
+  stroke: #ff5a4d;
+  stroke-width: 5;
+}
+
+/* What can be chosen. */
+.mark {
+  --from: 0;
+
+  cursor: pointer;
+  outline: none;
+}
+
+/* What the pointer has to hit is wider than what is seen, and never changes. */
+.mark .reach {
+  fill: none;
+  stroke: none;
+  pointer-events: all;
+}
+
+.mark path.reach {
+  stroke: transparent;
+  stroke-width: 34;
+  stroke-linecap: round;
+}
+
+.mark .ring,
+.mark .edgeMark {
+  --tone: #fff;
+
+  fill: rgb(255 255 255 / 14%);
+  stroke: var(--tone);
+  stroke-width: 2.5;
+  transition:
+    fill var(--motion),
+    stroke-width var(--motion),
+    stroke-opacity var(--motion);
+}
+
+.mark .dot {
+  fill: #fff;
+  transition: opacity var(--motion);
+}
+
+.mark .edgeMark {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-opacity: 0.8;
+}
+
+/* Good for whoever chooses it, good only for a rival, or neither. */
+.mark[data-tone='mine'] .ring {
+  --tone: #7be08c;
+
+  fill: rgb(80 200 105 / 30%);
+}
+
+.mark[data-tone='theirs'] .ring {
+  fill: rgb(255 150 50 / 30%);
+}
+
+.mark[data-tone='theirs'] .ring,
+.mark[data-tone='theirs'] .edgeMark {
+  --tone: #ffa347;
+
+  stroke-dasharray: 9 7;
+}
+
+.mark[data-tone='nobody'] .ring {
+  --tone: #dfe3e6;
+
+  fill: rgb(190 198 204 / 30%);
+}
+
+.mark:hover .ring {
+  stroke-width: 4;
+}
+
+.mark:hover .edgeMark {
+  stroke-opacity: 1;
+  stroke-width: 10;
+}
+
+/* What would be built there is seen through it. */
+.mark[data-builds='true']:hover .dot,
+.mark[data-builds='true']:focus-visible .dot {
+  opacity: 0;
+}
+
+.mark > rect.ring {
+  fill: none;
+  pointer-events: all;
+}
+
+.mark[data-prey='true'] > .ring {
+  --tone: #ff5a4d;
+
+  stroke-width: 5;
+}
+
+.mark[aria-pressed='true'] .ring {
+  --tone: #ffd76a;
+
+  fill: none;
+  stroke-width: 5;
+  pointer-events: all;
+}
+
+.mark:focus-visible .ring,
+.mark:focus-visible .edgeMark {
+  --tone: #ffd76a;
+
+  stroke-width: 7;
+  stroke-opacity: 1;
+}
+
+/* Gold is for where an army comes from, and never for where it goes. */
+.mark[data-goal='true'] > .ring {
+  --tone: #fff;
+}
+
+.mark[data-goal='true'][data-prey='true'] > .ring {
+  --tone: #ff5a4d;
+}
+
+/* What can be done with a tile, over the tile itself. */
+.round {
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+}
+
+.round > circle {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+  transition:
+    fill var(--motion),
+    stroke var(--motion);
+}
+
+.round[data-main='true'] {
+  color: var(--on-accent);
+}
+
+.round[data-main='true'] > circle {
+  fill: var(--accent);
+}
+
+.round:hover > circle {
+  stroke: #fff;
+}
+
+.round:focus-visible > circle {
+  stroke: #ffd76a;
+  stroke-width: 5;
+}
+
+/* Dice, thrown over the map. The size of a die is the measure of all of it. */
+.throw,
+.waiting {
+  --die: clamp(34px, 6.5vmin, 58px);
+}
+
+.throw {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1100px;
+  translate: var(--aside);
+}
+
+.floor,
+.floor > div,
+.die {
+  transform-style: preserve-3d;
+}
+
+.floor {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: rotateX(-54deg);
+}
+
+.floor > div {
+  position: absolute;
+}
+
+.die,
+.dieShadow,
+.die > span {
+  position: absolute;
+  width: var(--die);
+  height: var(--die);
+}
+
+.die,
+.dieShadow {
+  top: calc(var(--die) / -2);
+  left: calc(var(--die) / -2);
+}
+
+.die > span {
+  border-radius: 14%;
+  background: color-mix(in srgb, #fffaf0 calc(35% + var(--lit, 0.5) * 65%), #7c674a);
+  box-shadow: inset 0 0 0 1px rgb(60 40 15 / 45%);
+  fill: #1d1a14;
+}
+
+.dieShadow {
+  border-radius: 20%;
+  background: #000;
+  filter: blur(6px);
+}
+
+/* Waiting to be picked up. Now and then they rattle and turn over once. */
+.waiting {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  translate: calc(-50% + var(--aside)) -50%;
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 1.6rem 2rem 1rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.waiting > strong {
+  padding: 0.45rem 1.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.15rem;
+  transition: filter var(--motion);
+}
+
+.waiting:hover > strong {
+  filter: brightness(1.12);
+}
+
+.cradle {
+  display: flex;
+  gap: calc(var(--die) * 0.75);
+  perspective: 1100px;
+  filter: drop-shadow(0 14px 8px rgb(0 0 0 / 45%));
+}
+
+.cradle > .die {
+  --lit: 0.6;
+
+  position: relative;
+  top: 0;
+  left: 0;
+  transform: rotateX(-28deg) rotateY(35deg);
+  animation: fidget 2.6s ease-in-out infinite;
+}
+
+.cradle > .die + .die {
+  transform: rotateX(-28deg) rotateY(-20deg);
+  animation-name: fidget-too;
+  animation-delay: 120ms;
+}
+
+.cradle > .die > :first-child {
+  --lit: 1;
+}
+
+@keyframes fidget {
+  0%,
+  50%,
+  100% {
+    transform: rotateX(-28deg) rotateY(35deg);
+  }
+
+  56%,
+  68% {
+    transform: translate(-3px, -4px) rotateX(-22deg) rotateY(29deg);
+  }
+
+  62%,
+  74% {
+    transform: translate(3px, -5px) rotateX(-34deg) rotateY(42deg);
+  }
+
+  88% {
+    transform: translateY(calc(var(--die) * -0.45)) rotateX(-208deg) rotateY(35deg);
+  }
+
+  99.99% {
+    transform: rotateX(-388deg) rotateY(35deg);
+  }
+}
+
+@keyframes fidget-too {
+  0%,
+  50%,
+  100% {
+    transform: rotateX(-28deg) rotateY(-20deg);
+  }
+
+  56%,
+  68% {
+    transform: translate(3px, -5px) rotateX(-34deg) rotateY(-14deg);
+  }
+
+  62%,
+  74% {
+    transform: translate(-3px, -4px) rotateX(-22deg) rotateY(-27deg);
+  }
+
+  88% {
+    transform: translateY(calc(var(--die) * -0.45)) rotateX(152deg) rotateY(-20deg);
+  }
+
+  99.99% {
+    transform: rotateX(332deg) rotateY(-20deg);
+  }
+}
+
+.throwCaption,
+.throwResult {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 1.1rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 650;
+  text-align: center;
+  animation: appear 200ms ease-out;
+}
+
+.throwCaption {
+  top: 16%;
+}
+
+.throwResult {
+  top: 60%;
+  font-family: var(--font-display, inherit);
+  font-size: 1.6rem;
+}
+
+.throwResult:empty {
+  visibility: hidden;
+}
+
+/* A seven belongs to gold, so a coin settles it. */
+.toss {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.1rem 1.4rem;
+  border: var(--edge) solid var(--border);
+  border-radius: var(--radius, 16px);
+  background: var(--surface);
+  text-align: center;
+  animation: appear 200ms ease-out;
+}
+
+.throw:has(.toss) .floor {
+  opacity: 0.25;
+  transition: opacity var(--motion);
+}
+
+.toss > strong {
+  font-family: var(--font-display, inherit);
+  font-size: 1.6rem;
+  animation: appear 200ms ease-out 2100ms backwards;
+}
+
+.coin {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  transform-style: preserve-3d;
+  animation: flip 1400ms cubic-bezier(0.3, 0.1, 0.4, 1) 700ms backwards;
+}
+
+.coin[data-side='tails'] {
+  --face: 180deg;
+
+  transform: rotateX(180deg);
+}
+
+.coin > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 4px double #7a5412;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe4a0, #d9a441 65%, #a87423);
+  color: #4a3208;
+  backface-visibility: hidden;
+}
+
+.coin > span + span {
+  transform: rotateX(180deg);
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(0deg);
+  }
+
+  50% {
+    transform: translateY(-70px) rotateX(calc(720deg + var(--face, 0deg) / 2)) scale(1.15);
+  }
+
+  100% {
+    transform: rotateX(calc(1440deg + var(--face, 0deg)));
+  }
+}
+
+/* The tiles still to be laid. The one turned over slides out from under them, and shows its face. */
+.pile {
+  --tile: 9rem;
+
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 1.25rem);
+  display: grid;
+  justify-items: center;
+  width: 11rem;
+}
+
+.stack {
+  position: relative;
+  width: var(--tile);
+  padding: var(--tile) 0 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.stack:enabled {
+  cursor: pointer;
+}
+
+.stack > span,
+.reveal > svg {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.stack > strong {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  margin-left: 50%;
+  translate: -50%;
+  padding: 0.3rem 0.7rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.95rem;
+}
+
+.stack:enabled > strong {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* They lie on each other, and slide apart a little under the pointer. */
+.stack > span {
+  translate: 0 calc(var(--nth) * -6px);
+  transition:
+    translate var(--motion),
+    rotate var(--motion);
+}
+
+.stack:hover > span {
+  translate: calc(var(--nth) * 4px - 8px) calc(var(--nth) * -9px);
+  rotate: calc(var(--nth) * 3deg - 6deg);
+}
+
+/* The top one lifts for whoever is about to take it. */
+.stack:enabled > span:nth-last-of-type(1) {
+  animation: beckon 1.6s ease-in-out infinite alternate;
+}
+
+.stack:enabled:hover > span:nth-last-of-type(1) {
+  animation-play-state: paused;
+}
+
+@keyframes beckon {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.back {
+  display: block;
+  width: var(--tile);
+  height: var(--tile);
+}
+
+.back path {
+  fill: none;
+  stroke: #e0b252;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.back path:first-child {
+  fill: #5d2430;
+  stroke: #2a0f15;
+  stroke-width: 4;
+}
+
+.reveal {
+  position: relative;
+  width: var(--tile);
+  height: var(--tile);
+  margin-bottom: 1.6rem;
+  transform-style: preserve-3d;
+  animation: reveal 900ms cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+
+.reveal > svg {
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+.reveal > .back {
+  transform: rotateY(180deg);
+}
+
+@keyframes reveal {
+  from {
+    transform: perspective(40rem) translateY(10.6rem) rotateY(180deg);
+  }
+
+  45% {
+    transform: perspective(40rem) translateY(0) rotateY(180deg);
+  }
+
+  to {
+    transform: perspective(40rem) translateY(0) rotateY(0deg);
+  }
+}
+
+.spun {
+  transition: rotate 250ms ease-out;
+}
+
+/* Around the map. */
+.banner,
+.dock {
+  border: var(--edge) solid var(--border);
+  background: var(--surface);
+}
+
+.banner,
+.foot {
+  position: absolute;
+  left: 50%;
+  translate: calc(-50% + var(--aside));
+  transition: translate var(--motion);
+}
+
+.banner {
+  top: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: calc(100% - 20rem);
+  padding: 0.35rem 1rem 0.35rem 0.4rem;
+  border-radius: 999px;
+}
+
+.banner strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whoever is next lies on top of whoever comes after them. */
+.upcoming {
+  display: flex;
+  flex: none;
+  isolation: isolate;
+  margin: 0;
+  padding: 0 0 0 0.7rem;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.upcoming li {
+  position: relative;
+  animation: appear 200ms ease-out;
+}
+
+.upcoming li + li {
+  margin-left: -9px;
+}
+
+.upcoming .crest {
+  width: 32px;
+  height: 32px;
+}
+
+.dice {
+  display: flex;
+  gap: 0.3rem;
+  animation: tumble 200ms ease-out;
+}
+
+@keyframes tumble {
+  from {
+    opacity: 0;
+    rotate: -40deg;
+  }
+}
+
+/* Everyone, in the corner under quick access. */
+.standings {
+  position: absolute;
+  top: 4.75rem;
+  left: 0.75rem;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.standings li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.15rem 0.7rem 0.15rem 0.2rem;
+  border: var(--edge) solid transparent;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 800;
+  transition: border-color var(--motion);
+}
+
+.standings li[data-turn='true'] {
+  border-color: var(--accent);
+}
+
+.standings li > span:not(.crest, .unseen) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 2.5rem;
+}
+
+.standings .crest {
+  width: 28px;
+  height: 28px;
+}
+
+.standings .truce .crest {
+  width: 20px;
+  height: 20px;
+}
+
+.foot {
+  bottom: 0.75rem;
+  width: min(62rem, calc(100% - 26rem));
+  pointer-events: none;
+}
+
+@media (min-width: 100rem) {
+  .foot {
+    width: 70rem;
+  }
+}
+
+.foot > * {
+  pointer-events: auto;
+}
+
+.dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 0.7rem 1rem 0.9rem;
+  border-radius: 18px;
+}
+
+.latestNews {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+
+.latestNews p > span {
+  animation: appear 200ms ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 0.8rem;
+  min-height: 48px;
+}
+
+.actions > p {
+  text-align: center;
+}
+
+.actions > div:has(input[type='range']) {
+  flex: 0 1 15rem;
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What can be done, what is always there, and who is left. No column depends on what is in another,
+   so nothing moves when it is someone else's turn. */
+.line {
+  display: grid;
+  align-items: end;
+}
+
+.line[data-hand='true'] {
+  grid-template-columns: minmax(0, 29.6rem) minmax(16rem, 1fr) 11.4rem;
+  gap: 0.6rem 0.75rem;
+}
+
+.line[data-ends='true'] > .actions,
+.line[data-hand='true'] > .actions {
+  justify-content: flex-start;
+}
+
+.line[data-hand='true'] > .actions > p {
+  text-align: left;
+}
+
+.line[data-ends='true'] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem 1.25rem;
+}
+
+.ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(2, 5.2rem);
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.slots > button {
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0.3rem 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.slots > button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A lock hangs over the scales until the second turn. Then it shakes, and falls apart. */
+.lockable {
+  position: relative;
+  display: grid;
+}
+
+.lockable[data-locked='true'] > svg {
+  opacity: 0;
+}
+
+.lockable > span,
+.lockable > span > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.lockable > span > :first-child {
+  clip-path: inset(0 50% 0 0);
+}
+
+.lockable > span > :last-child {
+  clip-path: inset(0 0 0 50%);
+}
+
+.lockable[data-breaking='true'] > svg {
+  animation: appear 300ms 1s ease-out backwards;
+}
+
+.lockable[data-breaking='true'] > span {
+  animation: rattle 900ms ease-in-out;
+}
+
+.lockable[data-breaking='true'] > span > svg {
+  --aside: -11px;
+
+  animation: break-off 600ms 900ms ease-in forwards;
+}
+
+.lockable[data-breaking='true'] > span > :last-child {
+  --aside: 11px;
+}
+
+@keyframes rattle {
+  10%,
+  40%,
+  70% {
+    rotate: -13deg;
+  }
+
+  25%,
+  55%,
+  85% {
+    rotate: 13deg;
+  }
+}
+
+@keyframes break-off {
+  to {
+    opacity: 0;
+    translate: var(--aside) 20px;
+    rotate: calc(var(--aside) * 4deg / 1px);
+  }
+}
+
+.above > p,
+.offer > p {
+  text-align: center;
+}
+
+.offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1rem;
+}
+
+/* Everyone's last roll, across from the pile. */
+.rolled {
+  position: absolute;
+  right: calc(100% + 1.25rem);
+  bottom: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.8rem;
+  width: 9rem;
+  /* As tall as what is beside it usually is. */
+  height: 11.1rem;
+  padding: 0.6rem;
+  border: 3px solid var(--accent);
+  border-radius: 18px;
+  background: var(--surface);
+  animation: appear 200ms ease-out;
+}
+
+.rolled > strong {
+  font-family: var(--font-display, inherit);
+  font-size: 3.7rem;
+  line-height: 1;
+}
+
+.rolled .dice > svg {
+  width: 48px;
+  height: 48px;
+}
+
+.rolled .crest {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 32px;
+  height: 32px;
+}
+
+/* Who goes first. */
+.opening {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  max-height: calc(100% - 1.5rem);
+  overflow-y: auto;
+  padding: 1.5rem 1.8rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.opening > ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opening li {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  min-width: 6.4rem;
+  transition: opacity var(--motion);
+}
+
+.opening li[data-out='true'] {
+  opacity: 0.5;
+}
+
+.opening > p,
+.turnOrder {
+  min-height: 1.5em;
+}
+
+.turnOrder {
+  font-family: var(--font-display, inherit);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.spinning {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.spinning[data-rolling='true'] > svg {
+  animation: spin 420ms linear infinite;
+}
+
+.spinning[data-rolling='true'] > svg + svg {
+  animation-duration: 510ms;
+  animation-direction: reverse;
+}
+
+.spinning[data-rolling='false'] > svg {
+  animation: come-to-rest 260ms ease-out;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes come-to-rest {
+  from {
+    scale: 1.3;
+    rotate: -50deg;
+  }
+}
+
+.favors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Those at hand, and the outlines of those out on the land. */
+.garrison {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.garrison > button {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 34px;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--motion),
+    opacity var(--motion);
+}
+
+.garrison > button:hover:enabled {
+  border-color: var(--accent);
+}
+
+.garrison > button:disabled {
+  cursor: not-allowed;
+}
+
+.garrison > button:disabled > svg {
+  opacity: 0.4;
+}
+
+.hoplites {
+  display: flex;
+}
+
+.hoplites > span + span {
+  margin-left: -4px;
+}
+
+.hoplites > span {
+  color: var(--accent);
+  transition:
+    opacity var(--motion),
+    color var(--motion);
+}
+
+.hoplites > [data-away='true'] {
+  color: var(--muted);
+  opacity: 0.4;
+}
+
+.hand li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised);
+  transition: color var(--motion);
+}
+
+.hand li[data-none='true'] {
+  color: var(--muted);
+}
+
+.hand strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  animation: appear 200ms ease-out;
+}
+
+/* What was just added, beside what there is now. */
+.plus {
+  color: var(--success);
+  font-weight: 700;
+  animation: linger 3s ease-out both;
+}
+
+/* Over the corner of its number, so that nothing beside it has to move. */
+.standings .plus {
+  position: absolute;
+  bottom: 50%;
+  left: calc(100% - 0.6rem);
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.hand .plus {
+  position: absolute;
+  right: 0.5rem;
+}
+
+.hand li[data-gained='true'] {
+  animation: gained 1.4s ease-out;
+}
+
+@keyframes linger {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  12%,
+  70% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes gained {
+  15%,
+  60% {
+    border-color: var(--success);
+  }
+}
+
+.build {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.build button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 0.5rem;
+  min-height: 60px;
+  padding: 0.25rem 0.6rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    border-color var(--motion),
+    background var(--motion),
+    color var(--motion),
+    opacity var(--motion);
+}
+
+.build button:hover:enabled {
+  border-color: var(--accent);
+}
+
+/* The price stays bright, for it tells what is still missing. */
+.build button:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.build button > small {
+  position: absolute;
+  top: -0.7rem;
+  right: -5px;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  text-align: center;
+  animation: appear 200ms ease-out;
+}
+
+.build button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.price {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 1px;
+}
+
+.price > span {
+  display: flex;
+  align-items: center;
+  transition:
+    color var(--motion),
+    opacity var(--motion);
+}
+
+.price > [data-held='true'] {
+  color: var(--accent);
+}
+
+.price > [data-held='false'] {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+.build [aria-pressed='true'] .price > span {
+  color: inherit;
+}
+
+.price[data-counted='true'] {
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+}
+
+.sources > span {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.trade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.trade > :not(div),
+.trade > .row {
+  grid-column: 1 / -1;
+}
+
+/* At the market there is room for the buttons beside what is chosen. */
+.trade:not(:has(fieldset)) > .row {
+  grid-column: auto;
+  flex-wrap: nowrap;
+  align-self: end;
+}
+
+/* Its lists open over the map. */
+.dock:has(.trade) {
+  max-height: none;
+  overflow: visible;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker legend {
+  padding: 0;
+  font-weight: 650;
+}
+
+.picker > div,
+.picker span {
+  display: flex;
+  align-items: center;
+}
+
+.picker span {
+  gap: 0.25rem;
+  min-width: 2.7rem;
+}
+
+.contests {
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  max-height: 11rem;
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.contests li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.contests li > span:first-child {
+  min-width: 6rem;
+}
+
+.contests [data-patron] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--own);
+  color: var(--sign);
+}
+
+.contests [data-winner='true'] {
+  font-weight: 700;
+  outline: 2px solid var(--accent);
+}
+
+/* Both ends of an order, with what may come of it in between. */
+.duel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.duel > strong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.9rem 0.25rem 0.3rem;
+  border: var(--edge) solid var(--line);
+  border-radius: 999px;
+  text-align: left;
+}
+
+.duel .side:first-child,
+.actions > .side {
+  border-color: #c98a00;
+}
+
+.duel[data-kind='strike'] .side:last-child {
+  border-style: dashed;
+  border-color: #e0483c;
+}
+
+.side > span:last-child {
+  display: grid;
+  line-height: 1.25;
+}
+
+.side small {
+  white-space: nowrap;
+}
+
+.side .crest {
+  width: 30px;
+  height: 30px;
+}
+
+.strike {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.strike > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.strike > div + div {
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+
+.strike strong {
+  min-width: 2ch;
+  color: var(--muted);
+  font-family: var(--font-display, inherit);
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.strike [data-winner='true'] strong {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.strike .dice {
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 11.5rem;
+}
+
+/* The tablet of the score, which turns over when the war begins. */
+.tablet {
+  display: grid;
+  gap: 0.8rem;
+  animation: overturn 400ms ease-out;
+}
+
+@keyframes overturn {
+  from {
+    opacity: 0;
+    transform: perspective(50rem) rotateY(90deg);
+  }
+}
+
+.tablet > p {
+  color: var(--muted);
+}
+
+.score {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.score li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+}
+
+.score li > strong {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.score [data-winner='true'] > strong {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.score li > small,
+.bar {
+  grid-column: 2 / -1;
+}
+
+.score li > small {
+  color: var(--muted);
+}
+
+.score .crest {
+  grid-row: 1 / 3;
+}
+
+.score strong [role='img'] {
+  display: grid;
+  color: var(--accent);
+}
+
+.points {
+  display: flex;
+  align-items: center;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  transition: color var(--motion);
+}
+
+.points[data-counting='true'] {
+  color: var(--accent);
+}
+
+.points small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-right: 0.5rem;
+  color: var(--success);
+  font-size: 0.95rem;
+  animation: appear 200ms 300ms ease-out both;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--own);
+  transform-origin: left;
+}
+
+.chronicle {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+/* The rules open in as many columns as there is room for. */
+.scrolls {
+  container-type: inline-size;
+}
+
+.chapters {
+  display: grid;
+  gap: 1.4rem 2rem;
+}
+
+@container (min-width: 52rem) {
+  .chapters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .scrolls .steps {
+    width: 36rem;
+    margin-inline: auto;
+  }
+}
+
+/* The rules are written on a scroll, which is the same parchment whatever the theme. */
+.scroll {
+  --ink: #33230f;
+  --faded: #6b4d22;
+  --clay: #8f2f1c;
+
+  position: relative;
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.1rem 0;
+  padding: 2rem 1.4rem;
+  background:
+    linear-gradient(90deg, rgb(120 80 25 / 28%), transparent 9% 91%, rgb(120 80 25 / 28%)), #f2e2bd;
+  color: var(--ink);
+}
+
+/* Its rods. */
+.scroll::before,
+.scroll::after {
+  content: '';
+  position: absolute;
+  right: -0.6rem;
+  left: -0.6rem;
+  height: 1.1rem;
+  border: 2px solid #3b2410;
+  border-radius: 999px;
+  background: linear-gradient(#b98a4c, #7a4d22 55%, #54310f);
+}
+
+.scroll::before {
+  top: -0.55rem;
+}
+
+.scroll::after {
+  bottom: -0.55rem;
+}
+
+.scroll > h3 {
+  color: var(--clay);
+  font-size: 1.7rem;
+  text-align: center;
+}
+
+.steps,
+.yields,
+.prices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 2px solid var(--faded);
+}
+
+.steps li {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.steps li + li {
+  border-left: 1px solid rgb(107 77 34 / 45%);
+}
+
+.steps svg {
+  color: var(--clay);
+}
+
+.chapter {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+}
+
+.chapter h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--faded);
+  font-size: 1.1rem;
+}
+
+.chapter h4 > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--clay);
+  color: #fbf0d6;
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.rule > span {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--faded);
+  border-radius: 8px;
+  background: #fbf0d6;
+  color: var(--clay);
+}
+
+.rule h5 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rule p {
+  font-size: 0.925rem;
+}
+
+.yields,
+.prices,
+.ranges {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.7rem;
+  border: 1px solid var(--faded);
+  border-radius: 8px;
+  background: #fbf0d6;
+}
+
+.yields li,
+.prices li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.yields span,
+.prices strong {
+  flex: 1;
+}
+
+.prices span {
+  display: flex;
+}
+
+.ranges {
+  font-size: 0.82rem;
+}
+
+.ranges table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ranges th {
+  padding: 0.3rem 0.6rem 0.3rem 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ranges tbody tr {
+  border-top: 1px solid rgb(107 77 34 / 45%);
+}
+
+.ranges td {
+  padding: 0.3rem 0;
+}
+
+.ranges td > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.ranges [data-out='true'] {
+  font-weight: 400;
+  text-decoration: line-through;
+  opacity: 0.45;
+}
+
+.folded {
+  gap: 0;
+  padding: 1.1rem 1.4rem;
+}
+
+.folded > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--clay);
+  font-size: 1.2rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.folded > summary::-webkit-details-marker {
+  display: none;
+}
+
+.folded > summary > :last-child {
+  margin-left: auto;
+  transition: rotate var(--motion);
+}
+
+.folded[open] > summary > :last-child {
+  rotate: 90deg;
+}
+
+.gods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 0.9rem 1.6rem;
+  padding: 1.1rem 0 0.5rem;
+}
+
+/* Too narrow for the pile to stand beside what is below. */
+@media (max-width: 89.99rem) {
+  .foot {
+    width: min(62rem, calc(100% - 1.5rem));
+  }
+
+  .rolled {
+    right: auto;
+    bottom: calc(100% + 0.8rem);
+    left: 0;
+    gap: 0.35rem;
+    width: 8.5rem;
+    height: auto;
+    padding: 0.8rem 0.6rem 0.9rem;
+  }
+
+  .rolled > strong {
+    font-size: 2.9rem;
+  }
+
+  .rolled .dice > svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pile {
+    bottom: calc(100% + 0.6rem);
+    right: 0;
+    left: auto;
+    grid-auto-flow: column;
+    align-items: end;
+    width: auto;
+    gap: 1rem;
+  }
+
+  .reveal {
+    margin-bottom: 0;
+    animation-name: reveal-aside;
+  }
+
+  @keyframes reveal-aside {
+    from {
+      transform: perspective(40rem) translateX(10rem) rotateY(180deg);
+    }
+
+    45% {
+      transform: perspective(40rem) translateX(0) rotateY(180deg);
+    }
+
+    to {
+      transform: perspective(40rem) translateX(0) rotateY(0deg);
+    }
+  }
+}
+
+@media (max-width: 40rem) {
+  .table {
+    --tab-at: 5.2rem;
+  }
+
+  /* Under the buttons that turn the map in a war. */
+  .table:has(.turning) {
+    --tab-at: 9rem;
+  }
+
+  .field {
+    padding: 7.5rem 12.5rem 16rem;
+  }
+
+  /* So many standings reach down to where the land would be. */
+  .table:has(.standings li:nth-child(6)) .field {
+    padding-top: min(17rem, 32svh);
+  }
+
+  .banner {
+    right: 0.75rem;
+    left: auto;
+    gap: 0.45rem;
+    max-width: calc(100% - 5.5rem);
+    padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+    font-size: 0.9rem;
+    translate: none;
+  }
+
+  .banner > .crest {
+    width: 30px;
+    height: 30px;
+  }
+
+  .upcoming {
+    padding-left: 0.45rem;
+  }
+
+  .upcoming .crest {
+    width: 24px;
+    height: 24px;
+  }
+
+  .turning {
+    top: 3.9rem;
+  }
+
+  .duel {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+  }
+
+  .duel > strong {
+    font-size: 0.9rem;
+  }
+
+  .duel .side {
+    gap: 0.35rem;
+    padding-right: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .duel .crest {
+    width: 24px;
+    height: 24px;
+  }
+
+  .standings li {
+    gap: 0.3rem;
+    padding-right: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  .standings .crest {
+    width: 22px;
+    height: 22px;
+  }
+
+  .pile {
+    --tile: 4rem;
+  }
+
+  .stack > span {
+    translate: 0 calc(var(--nth) * -4px);
+  }
+
+  .stack > strong {
+    /* Level with the edge of what is below. */
+    margin-left: 100%;
+    translate: -100%;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .rolled {
+    grid-template-columns: auto auto;
+    align-items: center;
+    width: auto;
+    padding: 0.25rem 0.5rem;
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  .rolled > strong {
+    font-size: 1.4rem;
+  }
+
+  .rolled .dice > svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .rolled .crest {
+    top: -13px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .actions {
+    gap: 0.5rem;
+  }
+
+  .seats li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .seats li > fieldset {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 60rem) {
+  .setUp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* What is always there stays at the bottom. */
+  .line[data-hand='true'] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .garrison {
+    justify-self: end;
+  }
+
+  .line[data-hand='true'] > .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .line[data-ends='true'],
+  .line[data-hand='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    order: 1;
+  }
+
+  .garrison {
+    display: flex;
+    flex-wrap: wrap;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+
+  /* A trade needs all the room there is. */
+  .foot:has(.trade) :is(.actions, .garrison, .pile, .rolled) {
+    display: none;
+  }
+
+  .trade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trade > :first-child,
+  .trade:not(:has(fieldset)) > .row {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,132 @@
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: 650;
+}
+
+.field label[data-hidden='true'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.anchor {
+  position: relative;
+  min-width: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion);
+}
+
+.trigger:disabled {
+  border-color: var(--line);
+  cursor: default;
+}
+
+.trigger:hover:enabled,
+.trigger[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.trigger:enabled > svg:last-child {
+  rotate: 90deg;
+  transition: rotate var(--motion);
+}
+
+.trigger[aria-expanded='true'] > svg:last-child {
+  rotate: 270deg;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.search {
+  flex: none;
+  min-height: 42px;
+  margin: 0.5rem 0.5rem 0.15rem;
+  padding: 0.4rem 0.75rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.search:focus-visible {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+
+.list {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+}
+
+.list:empty {
+  display: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 40px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.option > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.option[data-active='true'] {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 var(--edge) var(--border);
+}
+
+.option[aria-selected='true'] {
+  font-weight: 650;
+}
+
+.none {
+  padding: 0.9rem;
+  color: var(--muted);
+}

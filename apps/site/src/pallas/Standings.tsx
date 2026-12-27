@@ -1,0 +1,96 @@
+import { useTranslations } from 'use-intl';
+import { useTip } from '@colosseum/ui/hooks/useTip';
+import { CardsIcon, HopliteIcon, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
+import { NikeIcon } from '@colosseum/ui/icons/icons';
+import { Crest } from '@/pallas/Crest';
+import { hoplitesLeft } from '@/pallas/engine/peace';
+import { patronOf, total, type Game } from '@/pallas/engine/state';
+import { heldBy, strengthOf, truceOf } from '@/pallas/engine/war';
+import { gainsIn, useNames } from '@/pallas/news';
+import styles from '@/pallas/Pallas.module.css';
+
+/** How everyone is doing, at a glance. Only how many cards they hold is known, and not which. */
+export function Standings({ game }: { game: Game }) {
+  const t = useTranslations('pallas');
+  return (
+    <ul className={styles.standings} aria-label={t('standings')}>
+      {game.players.map((_, player) => (
+        <Standing key={player} game={game} player={player} />
+      ))}
+      {game.war && (heldBy(game.war, null).length > 0 || game.war.grey !== 'here') && (
+        <Standing game={game} player={null} />
+      )}
+    </ul>
+  );
+}
+
+/** A player, or in war the Grey. */
+function Standing({ game, player }: { game: Game; player: number | null }) {
+  const t = useTranslations('pallas');
+  const { score = 0, hand } = (player === null ? null : game.players[player]) ?? {};
+  const nameOf = useNames(game);
+  const name = nameOf(player);
+  const { war } = game;
+  const points = gainsIn(game.news)
+    .filter((gain) => gain.player === player)
+    .reduce((sum, gain) => sum + gain.points, 0);
+  const goods = game.news.reduce(
+    (sum, each) =>
+      each.kind === 'gained' && each.player === player ? sum + total(each.goods) : sum,
+    0,
+  );
+  const facts = war
+    ? [
+        {
+          Icon: RULE_ICONS.flag,
+          count: heldBy(war, player).length,
+          of: 'zonesHeld' as const,
+          more: 0,
+        },
+        { Icon: HopliteIcon, count: strengthOf(war, player), of: 'soldiers' as const, more: 0 },
+      ]
+    : [
+        { Icon: NikeIcon, count: score, of: 'points' as const, more: points },
+        { Icon: CardsIcon, count: hand ? total(hand) : 0, of: 'cards' as const, more: goods },
+        {
+          Icon: HopliteIcon,
+          count: player === null ? 0 : hoplitesLeft(game, player),
+          of: 'hoplitesLeft' as const,
+          more: 0,
+        },
+      ];
+  const truce = war && player !== null && truceOf(war, player);
+  const partner = truce ? (truce.by === player ? truce.with : truce.by) : undefined;
+  const peace =
+    truce &&
+    partner !== undefined &&
+    t('truce.until', { other: nameOf(partner), by: nameOf(truce.by), round: truce.until });
+  const known = facts.map(({ count, of }) => t(of, { count }));
+  const { handlers, tip } = useTip(`${name}: ${[...known, ...(peace ? [peace] : [])].join(' · ')}`);
+  return (
+    <li data-turn={(game.phase === 'raid' ? null : game.turn) === player} {...handlers}>
+      <span className={styles.unseen}>{name}</span>
+      <Crest patron={player === null ? 'grey' : patronOf(game, player)} size={16} />
+      {facts.map(({ Icon, count, of, more }) => (
+        <span key={of}>
+          <Icon size={18} />
+          <span aria-hidden="true">{count}</span>
+          <span className={styles.unseen}>{t(of, { count })}</span>
+          {more > 0 && (
+            <small key={count} className={styles.plus} aria-hidden="true">
+              +{more}
+            </small>
+          )}
+        </span>
+      ))}
+      {peace && (
+        <span className={styles.truce}>
+          <RULE_ICONS.truce size={18} />
+          <Crest patron={patronOf(game, partner)} size={12} />
+          <span className={styles.unseen}>{peace}</span>
+        </span>
+      )}
+      {tip}
+    </li>
+  );
+}

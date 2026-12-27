@@ -1,0 +1,104 @@
+.root {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+.rail {
+  flex: none;
+  max-height: calc(100dvh - 1.5rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: var(--edge) solid transparent;
+  border-radius: 30px;
+  scrollbar-width: none;
+  transition:
+    border-color var(--motion),
+    background var(--motion),
+    box-shadow var(--motion);
+}
+
+.rail[data-open='true'] {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+}
+
+.logo {
+  display: block;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.logo svg {
+  display: block;
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.fold[data-motion='shown'] {
+  animation: unfurl 200ms ease-out;
+}
+
+.fold[data-motion='leaving'] {
+  animation: furl 200ms ease-in forwards;
+}
+
+.items {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Edge to edge: the rail's own outline gives the last one its shape. */
+.rail .items > * {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+}
+
+.rail .items > *:focus-visible {
+  outline-offset: -5px;
+}
+
+.rail .items > [aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.rail .items > [aria-expanded='true']:focus-visible {
+  outline-color: var(--on-accent);
+}
+
+.root > section {
+  flex: 0 1 22rem;
+  min-width: 0;
+  max-height: calc(100dvh - 1.5rem);
+}
+
+@keyframes unfurl {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes furl {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,22 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 72px;
+  margin-bottom: 1.5rem;
+  padding-left: var(--header-inset, 4rem);
+}
+
+.header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.header h1 {
+  font-size: clamp(1.5rem, 6vw, 3rem);
+  letter-spacing: 0.04em;
+}
+
+.header p {
+  color: var(--muted);
+}

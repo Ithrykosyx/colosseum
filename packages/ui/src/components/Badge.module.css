@@ -1,0 +1,9 @@
+.badge {
+  padding: 0.2rem 0.7rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

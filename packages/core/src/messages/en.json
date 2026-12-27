@@ -1,0 +1,1170 @@
+{
+  "quickAccess": {
+    "label": "Quick access",
+    "open": "Open quick access",
+    "close": "Close quick access",
+    "home": "Return to the Colosseum",
+    "restart": "Restart this app",
+    "useLight": "Switch to light mode",
+    "useDark": "Switch to dark mode",
+    "vision": "Color vision",
+    "language": "Language",
+    "ai": "AI key",
+    "closePanel": "Close panel"
+  },
+  "select": {
+    "search": "Search",
+    "none": "Nothing matches."
+  },
+  "console": {
+    "title": "Console",
+    "command": "Command",
+    "close": "Close console",
+    "done": "Done.",
+    "notNow": "Not possible right now.",
+    "unknown": "Unknown command."
+  },
+  "vision": {
+    "hint": "Changes the colors everywhere, so nothing depends on telling two of them apart.",
+    "default": "Full color",
+    "protanopia": "Protanopia (red-blind)",
+    "deuteranopia": "Deuteranopia (green-blind)",
+    "tritanopia": "Tritanopia (blue-blind)",
+    "achromatopsia": "Achromatopsia (no color)"
+  },
+  "ai": {
+    "hint": "Bring your own key. It is kept only in this browser, and every app here can use it.",
+    "warning": "Use a key with a low spending limit, and remove it on shared computers.",
+    "provider": "Provider",
+    "anthropic": "Claude",
+    "openai": "ChatGPT",
+    "google": "Gemini",
+    "key": "API key",
+    "save": "Check and save",
+    "remove": "Remove key",
+    "saved": "{provider} key saved: {masked}",
+    "checking": "Checking the key…",
+    "malformed": "That does not look like an API key.",
+    "valid": "The key works and is saved.",
+    "rejected": "{provider} rejected the key, or it is not allowed to list models. It was not saved.",
+    "unreachable": "{provider} could not be reached, so the key was not saved. Try again.",
+    "blocked": "This browser did not allow the saved key to be changed. Allow site data for this site, then try again."
+  },
+  "hub": {
+    "title": "Colosseum",
+    "eyebrow": "Welcome to the",
+    "tagline": "Games, tools and experiments, gathered under one roof.",
+    "apps": "Apps",
+    "planned": "Planned",
+    "workshop": "The workshop",
+    "workshopTitle": "Component library",
+    "workshopText": "Every button, icon and panel used across the Colosseum, built by hand.",
+    "footprint": "Elsewhere",
+    "github": "GitHub",
+    "githubText": "Source code and other projects"
+  },
+  "gallery": {
+    "title": "Component library",
+    "intro": "Live previews of every shared component. Change the theme or color vision from quick access to see them adapt.",
+    "components": "Components",
+    "icons": "Icons",
+    "sampleAction": "Primary action",
+    "sampleQuiet": "Quiet action",
+    "sampleDisabled": "Unavailable",
+    "sampleField": "Name",
+    "sampleFieldHint": "Shown beneath the field",
+    "sampleSlider": "Brightness",
+    "sampleChoice": "Choose a god",
+    "artemis": "Artemis",
+    "apollo": "Apollo",
+    "athena": "Athena",
+    "info": "Something worth knowing.",
+    "success": "It worked.",
+    "danger": "Something went wrong.",
+    "sampleRowText": "A row for lists of apps and links",
+    "samplePanel": "Panel",
+    "samplePanelText": "Holds the options opened from quick access.",
+    "sampleCheckbox": "Stars at night",
+    "sampleColor": "Choose a color",
+    "sampleNumber": "Number of columns",
+    "sampleToggles": "Choose any gods",
+    "sampleConfirm": "Clear the gods",
+    "sampleConfirmSure": "Really clear them?",
+    "sampleConfirmCancel": "Keep them",
+    "sampleCardText": "A part of a page, with room for anything.",
+    "sampleDisclosure": "Folded until wanted",
+    "sampleTime": "Time of day",
+    "sampleUnfold": "Show more",
+    "sampleGrand": "Begin"
+  },
+  "apps": {
+    "erebus": {
+      "name": "Erebus",
+      "tag": "Game",
+      "tagline": "Find your way through a darkness that is not empty."
+    },
+    "prometheus": {
+      "name": "Prometheus",
+      "tag": "Wallpaper",
+      "tagline": "Cut wallpapers from color and light."
+    },
+    "mnemosyne": {
+      "name": "Mnemosyne",
+      "tag": "Thesaurus",
+      "tagline": "Gather words, and keep them."
+    },
+    "sophrosyne": {
+      "name": "Sophrosyne",
+      "tag": "Journal",
+      "tagline": "Keep an even hand, one day at a time."
+    },
+    "pallas": {
+      "name": "Pallas",
+      "tag": "Strategy",
+      "tagline": "Settle the land in peace, then fight for it."
+    }
+  },
+  "erebus": {
+    "begin": "Enter the dark",
+    "calibrate": "Adjust brightness",
+    "calibrateTitle": "Before you go in",
+    "calibrateText": "Dim the room if you can. Adjust the brightness until the handprint is only just visible.",
+    "brightness": "Brightness",
+    "ready": "I can barely see it",
+    "paused": "Paused",
+    "resume": "Resume",
+    "leave": "Return to title",
+    "controls": "Controls",
+    "move": "Move",
+    "moveKeys": "W A S D",
+    "look": "Look",
+    "lookKeys": "Mouse or arrow keys",
+    "hands": "Feel with your hands",
+    "handsKeys": "1",
+    "lidar": "Equip the scanner",
+    "lidarKeys": "2",
+    "scan": "Scan",
+    "scanKeys": "Click or hold, or Space",
+    "dim": "Brightness",
+    "dimKeys": "− and +",
+    "pause": "Pause",
+    "pauseKeys": "Esc",
+    "equipped": "Equipped",
+    "handsName": "Hands",
+    "lidarName": "Scanner",
+    "warning": "Contains near-total darkness, sudden flashes, a view that lurches, and an unseen presence.",
+    "needsKeyboard": "Erebus needs a keyboard, so it cannot be played on this device yet.",
+    "unsupported": "This browser could not start 3D graphics (WebGL 2), which Erebus needs.",
+    "lockFailed": "The browser did not hand over the mouse. Wait a moment, then try again.",
+    "view": "A pitch-black cave, visible only through touch, scanning and sound",
+    "clear": "Clear everything sensed",
+    "clearKeys": "R",
+    "pickUp": "Pick up",
+    "pickUpKeys": "E or F",
+    "take": "E: pick up · {item}",
+    "moreToFind": "There is more to find in the dark. Under the scanner it shows larger than the rock, in a color of its own.",
+    "mapName": "Tactile map",
+    "mapHint": "Click to press a mark where you stand. Dashed passages can still shift.",
+    "items": {
+      "glasses": {
+        "name": "Glasses",
+        "use": "Glasses that show sound, on or off",
+        "keys": "3"
+      },
+      "map": {
+        "name": "Map",
+        "use": "Tactile map and pen",
+        "keys": "4 or M"
+      },
+      "boxes": {
+        "name": "Music box",
+        "use": "Wind up a music box and leave it",
+        "keys": "5"
+      },
+      "knife": {
+        "name": "Knife",
+        "use": "Use the knife",
+        "keys": "6 or K"
+      },
+      "tube": {
+        "name": "Groan tube",
+        "use": "Groan tube",
+        "keys": "7 or ?"
+      }
+    },
+    "notices": {
+      "glasses": "Glasses. Now sound can be seen, even through rock. 3 takes them off.",
+      "map": "A map made to be read by touch, and a pen. 4 opens it.",
+      "boxes": "Three music boxes. 5 winds one and sets it down. Something may come to listen.",
+      "knife": "A kitchen knife. 6 uses it on whatever is within reach, even the rock.",
+      "tube": "A groan tube. 7. There is no reason to have brought this.",
+      "knifeMissed": "Nothing there but air.",
+      "boxesBusy": "The spring is still winding back.",
+      "start": "Twenty fathoms down. Above lies Asphodel; below, Tartarus. Follow the slope.",
+      "wounded": "It bleeds, and it runs. It knows about you now.",
+      "enraged": "It bleeds again. This time it will come back for you.",
+      "ended": "It comes apart, and leaves a thread behind. A map would hold it.",
+      "shoved": "Something struck you.",
+      "scratched": "Four cuts in the rock. They will still be here when everything else has faded.",
+      "tremor": "The rock moves. The way you came may not be there any more.",
+      "water": "Water runs past your feet, {bearing, select, ahead {straight ahead} behind {back behind you} left {to your left} other {to your right}}. It knows the way down.",
+      "draft": "A breath of air reaches you from {bearing, select, ahead {straight ahead} behind {behind you} left {your left} other {your right}}. Somewhere up there it is open.",
+      "hush": "The dark drinks everything you had seen.",
+      "passing": "Something goes by, and does not stop.",
+      "called": "Someone says your name. You were not the only one to hear it.",
+      "wail": "Far off, something wails in pain. The cry comes down the tunnel, and through you."
+    },
+    "goal": "You begin twenty fathoms down. Climb, and you may come out in the meadows of Asphodel. Sink, and you may come to Tartarus. The ground tilts a little everywhere: follow it one way or the other.",
+    "seen": "Found so far: {endings}",
+    "sensitivity": "Look sensitivity",
+    "tint": "Change the scanner’s color",
+    "tintKeys": "Scroll, or C",
+    "depth": "Depth",
+    "fathoms": "{count, plural, one {# fathom} other {# fathoms}}",
+    "mapThread": "The thread leads on, the way you have been going.",
+    "again": "Go down again",
+    "timeBelow": "Time below",
+    "walked": "Walked",
+    "climbed": "Climbed",
+    "sank": "Sank",
+    "carriedOut": "Things carried out",
+    "endedCount": "Presences ended",
+    "strata": {
+      "asphodel": "The edge of Asphodel",
+      "lethe": "The banks of Lethe",
+      "erebus": "Erebus",
+      "cocytus": "The wailing of Cocytus",
+      "bronze": "The bronze threshold"
+    },
+    "endings": {
+      "asphodel": {
+        "name": "Asphodel",
+        "title": "You came up into Asphodel",
+        "text": "Pale flowers, as far as there is any far. No one here remembers how they came. You do, for now."
+      },
+      "tartarus": {
+        "name": "Tartarus",
+        "title": "You fell to Tartarus",
+        "text": "An anvil dropped from the earth falls nine days before it lands here. You have only begun."
+      }
+    }
+  },
+  "prometheus": {
+    "preview": "Preview",
+    "save": "Save image",
+    "shuffle": "New shuffle",
+    "count": "{count} facets",
+    "saved": "Saved {file} ({size}).",
+    "saveFailed": "The image could not be made. Try a smaller size.",
+    "flag": "Flag",
+    "left": "Left flag",
+    "right": "Right flag",
+    "top": "Top flag",
+    "bottom": "Bottom flag",
+    "axis": "Split direction",
+    "axisX": "Left and right",
+    "axisY": "Top and bottom",
+    "blend": "Where they meet",
+    "tri": "Triangles",
+    "pent": "Pentagons",
+    "hept": "Heptagons",
+    "shapesHint": "At least one shape always stays on. Without triangles, larger shapes overlap to fill the gaps.",
+    "share": "Share",
+    "detail": "Detail",
+    "variety": "Size variety",
+    "irregularity": "Irregularity",
+    "contrast": "Light and shadow",
+    "colorVariation": "Color variation",
+    "edgeMixing": "Stripe edge mixing",
+    "gradient": "Gradient between stripes",
+    "waviness": "Stripe waviness",
+    "output": "Image",
+    "size": "Size",
+    "width": "Width in pixels",
+    "height": "Height in pixels",
+    "seed": "Seed",
+    "seedHint": "The same seed and settings always give the same image.",
+    "name": "Name",
+    "direction": "Direction",
+    "stripe": "Color {number}",
+    "removeStripe": "Remove color {number}",
+    "addStripe": "Add a color",
+    "directions": {
+      "horizontal": "Horizontal stripes",
+      "vertical": "Vertical stripes",
+      "diag-down": "Diagonal, from top left",
+      "diag-up": "Diagonal, from bottom left"
+    },
+    "flagNames": {
+      "placiosexual": "Placiosexual",
+      "graysexual": "Graysexual",
+      "asexual": "Asexual",
+      "aromantic": "Aromantic",
+      "rainbow": "Rainbow pride",
+      "transgender": "Transgender",
+      "bisexual": "Bisexual",
+      "pansexual": "Pansexual",
+      "polysexual": "Polysexual",
+      "omnisexual": "Omnisexual",
+      "lesbian": "Lesbian",
+      "gayMen": "Gay men (MLM)",
+      "nonbinary": "Nonbinary",
+      "genderqueer": "Genderqueer",
+      "genderfluid": "Genderfluid",
+      "agender": "Agender"
+    },
+    "style": "Style",
+    "styleLegend": "Made from",
+    "styles": {
+      "facets": "Facets",
+      "fractal": "Fractal",
+      "flow": "Flow",
+      "formula": "Formula",
+      "dunes": "Dunes",
+      "cells": "Cells"
+    },
+    "styleHints": {
+      "facets": "Colors, cut like a gem",
+      "fractal": "Endless detail, up close",
+      "flow": "Colors folded like marble",
+      "formula": "Any math you can write",
+      "dunes": "Ridges shaped by wind",
+      "cells": "Neighbors, packed close"
+    },
+    "images": {
+      "facets": "Faceted wallpaper: {colors}",
+      "fractal": "Fractal wallpaper: {colors}",
+      "flow": "Flowing wallpaper: {colors}",
+      "formula": "Formula wallpaper: {colors}",
+      "dunes": "Wallpaper of dunes: {colors}",
+      "cells": "Wallpaper of cells: {colors}"
+    },
+    "firstFlag": "First flag",
+    "secondFlag": "Second flag",
+    "flagFailed": "This flag could not be loaded. Choose it again to retry.",
+    "fit": "Fit",
+    "fits": {
+      "stretch": "Stretch to the edges",
+      "fill": "Fill, and crop the rest",
+      "turn": "Turn on its side"
+    },
+    "customize": "Change these colors",
+    "cancel": "Cancel",
+    "fractal": "Fractal",
+    "fractals": {
+      "mandelbrot": "Mandelbrot set",
+      "julia": "Julia set",
+      "burningShip": "Burning Ship",
+      "newton": "Newton’s method"
+    },
+    "juliaX": "Real part",
+    "juliaY": "Imaginary part",
+    "depth": "Edge detail",
+    "warp": "Distortion",
+    "formula": "Formula",
+    "formulaHint": "x and y are the position, r the distance from the middle, a the angle, and k the slider below. Also pi, tau, e, phi and: {functions}.",
+    "example": "Start from",
+    "free": "k",
+    "examples": {
+      "own": "Your own",
+      "weave": "Weave",
+      "ripples": "Ripples",
+      "spiral": "Spiral",
+      "moire": "Moiré",
+      "plasma": "Plasma",
+      "petals": "Petals",
+      "tiles": "Tiles",
+      "marble": "Marble"
+    },
+    "problems": {
+      "empty": "Write a formula to see it.",
+      "unknown": "“{near}” is not something a formula can use.",
+      "unexpected": "“{near}” does not fit there.",
+      "unfinished": "The formula stops too soon. Is a bracket still open?",
+      "arguments": "“{near}” has the wrong number of values in its brackets."
+    },
+    "view": "View",
+    "zoom": "Zoom",
+    "times": "{number}×",
+    "turn": "Rotation",
+    "centerX": "Center, across",
+    "centerY": "Center, up",
+    "viewHint": "Click the picture to center it there.",
+    "cycles": "Color repeats",
+    "shift": "Color shift",
+    "smoothness": "Color blending",
+    "cut": "Cut into facets",
+    "saving": "Saving…",
+    "nations": {
+      "gb-eng": "England",
+      "gb-nir": "Northern Ireland",
+      "gb-sct": "Scotland",
+      "gb-wls": "Wales"
+    },
+    "colors": "Colors",
+    "source": "Take them from",
+    "sources": {
+      "palette": "A palette",
+      "own": "Your own",
+      "one": "One flag",
+      "two": "Two flags"
+    },
+    "palette": "Palette",
+    "palettes": {
+      "dusk": "Dusk",
+      "ember": "Ember",
+      "tide": "Tide",
+      "forest": "Forest",
+      "rosewater": "Rosewater",
+      "aurora": "Aurora",
+      "citrus": "Citrus",
+      "storm": "Storm",
+      "orchid": "Orchid",
+      "desert": "Desert",
+      "glacier": "Glacier",
+      "ink": "Ink and gold"
+    },
+    "chooseFlag": "Choose a flag",
+    "waiting": {
+      "one": "Choose a flag to see it here.",
+      "two": "Choose two flags to see them here."
+    },
+    "custom": "Custom",
+    "savedColors": "Saved colors",
+    "chooseSaved": "Open one of yours",
+    "nameHint": "Needed only to save these colors, which stay in this browser.",
+    "equalShares": "Equal shares",
+    "saveColors": "Save these colors",
+    "deleteColors": "Delete these colors",
+    "deleteColorsSure": "Really delete them?",
+    "colorsSaved": "{name} is saved, and is first in the list of flags.",
+    "colorsInvalid": "Give these colors a name, and at least one of them a share above zero.",
+    "colorsFull": "There is no room to save more. Delete some first.",
+    "blendAmount": "Blend",
+    "blends": {
+      "sharp": "Sharp",
+      "soft": "Soft",
+      "melted": "Melted"
+    },
+    "cutStyle": "Cut",
+    "cuts": {
+      "gem": "Gem",
+      "shards": "Shards",
+      "mosaic": "Mosaic",
+      "boulders": "Boulders",
+      "dust": "Dust"
+    },
+    "finish": "Finish",
+    "finishes": {
+      "gem": "Polished",
+      "silk": "Silk",
+      "crisp": "Crisp",
+      "storm": "Storm"
+    },
+    "largeShare": "Pentagons and heptagons",
+    "shape": "Shape",
+    "juliaSets": {
+      "lace": "Lace",
+      "dragon": "Dragon",
+      "whirlpools": "Whirlpools",
+      "coral": "Coral",
+      "fronds": "Fronds",
+      "lightning": "Lightning",
+      "pearls": "Pearls",
+      "rabbit": "Rabbit"
+    },
+    "movement": "Movement",
+    "movements": {
+      "calm": "Calm",
+      "lively": "Lively",
+      "wild": "Wild"
+    },
+    "bands": "Color bands",
+    "bandNames": {
+      "smooth": "Seamless",
+      "soft": "Soft",
+      "echoes": "Echoes",
+      "flat": "Flat",
+      "contours": "Contours"
+    },
+    "scene": "Look at",
+    "scenes": {
+      "whole": "The whole",
+      "near": "Close up",
+      "middle": "Middle distance",
+      "far": "Far away",
+      "seahorses": "Seahorses",
+      "elephants": "Elephants",
+      "spirals": "Spirals",
+      "needle": "Needle",
+      "galaxy": "Galaxy",
+      "lightning": "Lightning",
+      "armada": "Armada",
+      "mast": "Mast",
+      "branch": "Branch",
+      "knot": "Knot"
+    },
+    "device": "Made for",
+    "devices": {
+      "phone": "Phone",
+      "tablet": "Tablet",
+      "desktop": "Desktop",
+      "profile": "Profile picture"
+    },
+    "format": "File type",
+    "formatHints": {
+      "png": "Exact, but larger",
+      "jpeg": "Smaller, nearly the same"
+    },
+    "limit": "Largest file",
+    "noLimit": "Any size",
+    "limitKilobytes": "Limit in kilobytes",
+    "tooLarge": {
+      "png": "A PNG of this picture is over the limit. Try JPEG, or a smaller size.",
+      "jpeg": "Even at a lower quality, this picture is over the limit. Try a smaller size."
+    }
+  },
+  "mnemosyne": {
+    "mode": "Choose a trial",
+    "question": "Question",
+    "intro": "You have three tries at each word, in English. Two right in a row and the words grow rarer. A word you know is never asked again; a word you miss returns.",
+    "fetching": "Drawing new words from the spring…",
+    "empty": "No new words could be found just now. Try another trial, or come back later.",
+    "allWon": "You have remembered every word kept here. With a key of your own, an AI can find you more.",
+    "tryAgain": "Try again",
+    "notKept": "This browser is not allowing progress to be saved, so it will be lost when you close the page.",
+    "addKey": "Let an AI judge your answers and find new words",
+    "addKeyText": "With your own key, an AI judges what you mean rather than how you say it, and finds new words when you run low. Each answer it judges uses a little of your credit. Without a key, you compare your definitions yourself. With a Gemini key, words are also said in its voice, once paid for each word; otherwise your device says them for free.",
+    "judging": "Weighing your words…",
+    "miss": "Not yet. {left, plural, one {# try} other {# tries}} left.",
+    "opening": "It begins with “{letters}” and has {count} characters.",
+    "won": "Correct.",
+    "rose": "Two in a row, so the words grow rarer.",
+    "lost": "Here is the answer. It will come back to you.",
+    "returning": "A word you missed returns.",
+    "askMeaning": "What does this word mean? Any one of its meanings counts.",
+    "askWord": "Which word means this? Any word that truly fits counts.",
+    "answer": "Your answer",
+    "answerMeaningHint": "Explain it in your own words. Enter sends it, and Shift+Enter starts a new line.",
+    "answerWordHint": "Type the word, then press Enter.",
+    "submit": "Answer",
+    "giveUp": "Show me",
+    "yourAnswer": "You wrote: {answer}",
+    "matched": "Mine matched",
+    "missed": "Mine missed",
+    "next": "Next word",
+    "rank": "Level {level}: {name}",
+    "tally": "{won} remembered · {missed} to return · {streak} in a row",
+    "ledger": "Your words",
+    "waiting": "Adrift on Lethe",
+    "nothingWaiting": "Nothing is waiting to return.",
+    "dueNow": "A missed word, ready to return",
+    "dueIn": "A missed word, back after {count} more",
+    "remembered": "Remembered",
+    "nothingWon": "Your first word is waiting above.",
+    "erase": "Erase my progress",
+    "eraseSure": "Erase everything?",
+    "keep": "Keep it",
+    "modes": {
+      "define": "Define it",
+      "name": "Name it",
+      "open": "Open waters",
+      "find": "Find me a word"
+    },
+    "modeHints": {
+      "define": "From word to meaning",
+      "name": "From meaning to word",
+      "open": "Both ways, with archaic words and phrases",
+      "find": "Describe a meaning, and get the words for it"
+    },
+    "compare": {
+      "rejected": "The key was rejected, so the AI could not judge this. Compare the two and decide for yourself.",
+      "limited": "The key has reached a limit, so the AI could not judge this. Compare the two and decide for yourself.",
+      "unavailable": "The AI could not be reached. Compare the two and decide for yourself.",
+      "noKey": "Compare the two and decide for yourself."
+    },
+    "ranks": {
+      "1": "Wanderer",
+      "2": "Listener",
+      "3": "Reciter",
+      "4": "Rhapsode",
+      "5": "Keeper of names"
+    },
+    "hear": "Hear it",
+    "noVoice": "This device has no voice to say it with.",
+    "wonOther": "Correct. “{given}” fits; the word I had in mind was “{word}”.",
+    "findIntro": "Describe what you mean, and look through the words that fit.",
+    "describe": "The meaning you have in mind",
+    "describeExample": "For example: the smell after rain",
+    "find": "Find the word",
+    "searching": "Searching the spring…",
+    "findLocal": "Without a key, only the words kept here are searched, by the English words in their meanings.",
+    "findFailed": "The AI could not help just now, so only the words kept here were searched.",
+    "nothingFound": "No word found. Try describing it another way."
+  },
+  "calendar": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today"
+  },
+  "sophrosyne": {
+    "intro": "Start with one goal; you can add more at any time. Each day, mark how it went and write as much or as little as you like. Everything is kept in this browser and never sent anywhere.",
+    "show": "Show",
+    "allGoals": "All goals",
+    "newGoal": "New goal",
+    "kind": "What kind of goal is it?",
+    "goalName": "Goal",
+    "goalNameHint": "A few words only you need to understand",
+    "why": "My why",
+    "whyHint": "Your reasons, to read again in a hard moment",
+    "days": "Days",
+    "incomplete": "Give it a name and at least one day.",
+    "save": "Save",
+    "addGoal": "Add goal",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editGoal": "Edit {name}",
+    "endGoal": "End this goal",
+    "resumeGoal": "Take it up again",
+    "pastGoals": "Past goals",
+    "deleteGoal": "Delete goal and its marks",
+    "deleteGoalSure": "Delete it for good?",
+    "keep": "Keep",
+    "current": "Current streak",
+    "best": "Best streak",
+    "recent": "Held, last 30 days",
+    "recentCount": "{held} of {recent}",
+    "calendar": "Calendar",
+    "dayMark": "{goal}: {outcome}",
+    "written": "Has notes or events",
+    "future": "You can mark how a day went once it comes. Events and thoughts can be added now.",
+    "urge": "Urge",
+    "urgeHint": "1 is faint, 5 is intense",
+    "mood": "Mood",
+    "moodHint": "1 is low, 5 is good",
+    "triggersTitle": "Triggers or context",
+    "ownTrigger": "Something else",
+    "add": "Add",
+    "notes": "Thoughts",
+    "notesHint": "What helped? What was hard? What do you want to remember?",
+    "events": "Events",
+    "eventName": "New event",
+    "time": "Time",
+    "remove": "Remove {name}",
+    "atTime": "{name}, {time}",
+    "checkIns": "Check-ins",
+    "checkInThoughts": "Thoughts on this check-in",
+    "recurring": "Recurring check-ins",
+    "recurringText": "These appear as a checklist on every day you choose, each with room for your thoughts.",
+    "everyDay": "Every day",
+    "suggest": "Add “{name}”",
+    "checkInName": "New check-in",
+    "addCheckIn": "Add check-in",
+    "noReminders": "This page cannot send reminders. Set one on your phone to go with each check-in.",
+    "backup": "Backup and privacy",
+    "backupText": "Your journal exists only in this browser, where anyone who uses it could read it. Clearing the browser’s data erases it, and Safari may do so after a week without a visit, so save a backup now and then. The backup file is not encrypted.",
+    "export": "Save a backup",
+    "import": "Restore a backup",
+    "importedGoal": "Imported goal",
+    "imported": "Restored. Nothing you had already written was replaced.",
+    "unreadable": "That file is not a backup this app can read. Nothing was changed.",
+    "erase": "Erase everything",
+    "eraseSure": "Erase the whole journal?",
+    "notKept": "This browser is not allowing the journal to be saved, so your changes will be lost when you close the page. Save a backup now.",
+    "support": "This is a tool to lean on, not a replacement for a therapist or a support group. If things feel heavy, reaching out to someone is a strong move.",
+    "kinds": {
+      "resist": "Hold back",
+      "build": "Build up"
+    },
+    "kindHints": {
+      "resist": "Something to resist or do less of",
+      "build": "Something to do, or do more of"
+    },
+    "outcomes": {
+      "resist": {
+        "held": "Held strong",
+        "struggled": "Struggled but held",
+        "slipped": "Slipped"
+      },
+      "build": {
+        "held": "Did it",
+        "struggled": "Did some",
+        "slipped": "Missed it"
+      }
+    },
+    "legend": {
+      "held": "Held, or done",
+      "struggled": "Struggled, or partly done",
+      "slipped": "Slipped, or missed"
+    },
+    "afterSlip": {
+      "resist": "A slip is information, not a verdict. Note what led up to it, then carry on from here.",
+      "build": "One missed day does not undo the others. Note what got in the way, then carry on from here."
+    },
+    "triggers": {
+      "stress": "Stress",
+      "boredom": "Boredom",
+      "loneliness": "Loneliness",
+      "lateNight": "Late night",
+      "tired": "Tired",
+      "anxious": "Anxious",
+      "scrolling": "Scrolling",
+      "alone": "Home alone"
+    },
+    "suggestions": {
+      "morning": "Morning intention",
+      "evening": "Evening reflection"
+    }
+  },
+  "color": {
+    "pick": "Pick: {label}",
+    "plane": "Saturation and brightness",
+    "planeValue": "{saturation}% saturation, {brightness}% brightness",
+    "hue": "Hue",
+    "dropper": "Take a color from the screen",
+    "hint": "Or type it, as hex, rgb(…) or hsl(…)."
+  },
+  "time": {
+    "example": "such as {time}"
+  },
+  "pallas": {
+    "intro": "Lay the land, claim it, and build on it in peace. Once it has all been laid, stop there or go to war over it.",
+    "nameOf": "Player {number}",
+    "playedBy": "Played by",
+    "person": "Person",
+    "computer": "Computer",
+    "remove": "Remove {name}",
+    "add": "Add",
+    "length": "Length",
+    "lengths": {
+      "short": "Short",
+      "standard": "Standard",
+      "long": "Long"
+    },
+    "tilesToLay": "About {count} tiles to lay",
+    "begin": "Begin",
+    "map": "Map of the land",
+    "turnLeft": "Turn the map left",
+    "turnRight": "Turn the map right",
+    "noPicture": "Your browser cannot draw the land, because it lacks WebGL 2. Everything can still be chosen from the marks.",
+    "someGoods": "{count} {good}",
+    "goods": {
+      "wood": "wood",
+      "stone": "stone",
+      "wool": "wool",
+      "food": "food",
+      "gold": "gold"
+    },
+    "lands": {
+      "forest": "Forest",
+      "quarry": "Quarry",
+      "pasture": "Pasture",
+      "farm": "Farm"
+    },
+    "pieces": {
+      "road": "Road",
+      "town": "Town",
+      "city": "City",
+      "arms": "Soldier",
+      "hoplite": "Hoplite"
+    },
+    "gives": "{land} gives {good}",
+    "gameOver": "The game is over",
+    "round": "Round {round}",
+    "tilesLeft": "{count, plural, one {# tile left} other {# tiles left}}",
+    "rolled": "Rolled {number}",
+    "notKept": "Your browser would not save the game. It will be lost when you close this page.",
+    "pass": "Pass the device to {name}.",
+    "ready": "I am {name}",
+    "playing": "{name} is playing…",
+    "actions": "Your move",
+    "score": "Score",
+    "scorePeace": "Points so far",
+    "scoreWar": "Worth of the land held, out of {all}. Whoever holds all of it wins.",
+    "chronicle": "Chronicle",
+    "fast": "Faster computer players",
+    "newGame": "New game",
+    "newGameSure": "Give up this game?",
+    "keepPlaying": "Keep playing",
+    "zonesHeld": "{count, plural, one {# zone} other {# zones}}",
+    "soldiers": "{count, plural, one {# soldier} other {# soldiers}}",
+    "reserves": "{count} in reserve",
+    "points": "{count, plural, one {# point} other {# points}}",
+    "cards": "{count, plural, one {# card} other {# cards}}",
+    "hoplitesLeft": "{count, plural, one {# hoplite} other {# hoplites}} to place",
+    "roadsBuilt": "{count, plural, one {# road} other {# roads}}",
+    "armedCount": "{count, plural, one {# soldier} other {# soldiers}} armed",
+    "favorsHeld": "Favored by {gods}",
+    "news": {
+      "rolled": "{name} rolled {number}.",
+      "gained": "{name} received {goods}.",
+      "laid": "{name} laid a tile.",
+      "built": {
+        "road": "{name} built a road.",
+        "town": "{name} founded a town.",
+        "city": "{name} raised a town to a city.",
+        "arms": "{name} armed a soldier.",
+        "hoplite": "{name} won over another hoplite."
+      },
+      "closed": "{land}: {points, plural, one {# point} other {# points}} for {names}.",
+      "field": "{land}: {points, plural, one {# point} other {# points}} for {names}, from the walls beside it.",
+      "shared": "{land}: shared evenly by {names}, so no points, but all of them keep a claim.",
+      "temple": "The temple of {god}: {points, plural, one {# point} other {# points}} for {name}.",
+      "exchanged": "{name} gave the market {give} for {get}.",
+      "traded": "{name} gave {other} {give} for {get}.",
+      "prayed": "{name} called on {god}.",
+      "levied": "{name} raised {count, plural, one {# soldier} other {# soldiers}}.",
+      "struck": "{name} struck {victim}, {attack} to {defence}.",
+      "conquered": "{land}: {name} took it from {victim}.",
+      "fallen": "{name} has no land left.",
+      "conceded": "{name} laid down their arms. The land went to {heirs}.",
+      "held": "{land}: closed by {names}. From now on, {number} gives {good}.",
+      "drilled": "{count, plural, one {A soldier} other {# soldiers}} of {name} learned something.",
+      "flooded": "Nothing fits the gap any more, so it became a lake.",
+      "truce": "{name} and {other} made a truce.",
+      "truceOver": "The truce between {name} and {other} is over.",
+      "coin": "A 7 brings gold and nothing else, so a coin made it {number}.",
+      "returned": "The Grey have come back, to a forest and a quarry on the coast."
+    },
+    "ask": {
+      "settle": "Choose a corner for your first town.",
+      "stake": "Some land is closed already. Which will you claim?",
+      "firstRoad": "Now choose where your first road goes.",
+      "explore": "Choose where to lay this tile.",
+      "turn": "Rotate it until it lies as you want.",
+      "onlyWay": "It fits here in one way only.",
+      "claim": "Send a hoplite to claim something here?",
+      "build": "Choose where to build.",
+      "levy": "{count, plural, one {# soldier} other {# soldiers}} to place. Choose one of your zones.",
+      "attack": "Drag one of your armies to where it should go, or choose its zone.",
+      "spent": "Your armies can do no more this turn.",
+      "target": "Choose a zone to strike, or drag the army there.",
+      "occupy": "The zone is yours. How many move in?",
+      "draw": "Take a tile from the pile.",
+      "last": "The last tile lies, and the dice rest. Spend what you have left, for goods are worth nothing in a war. A soldier can now be paid for with anything.",
+      "forced": "It fits nowhere, so you may lay it anywhere.",
+      "raid": "The Grey hold what nobody claimed, and now it is their turn.",
+      "noTarget": "There is nothing to strike from here.",
+      "march": "Choose which of your zones they march to."
+    },
+    "zone": "{land}, {name}, {count}",
+    "templeOf": "It has a temple of {god}.",
+    "back": "Back",
+    "roll": "Roll",
+    "lay": "Lay it here",
+    "claimLand": "{land} ×{count}",
+    "claimTemple": "Temple",
+    "claimNothing": "Claim nothing",
+    "trade": "Trade",
+    "endTurn": "End turn",
+    "concede": "Concede",
+    "concedeSure": "Give your land to your nearest rivals?",
+    "fightOn": "Fight on",
+    "hand": "Your goods",
+    "tradeWith": "Trade with",
+    "market": "Market",
+    "give": "Give",
+    "get": "Get",
+    "rate": "{rate} {good}",
+    "exchange": "Exchange",
+    "offer": "Offer",
+    "asking": "{name}, do you give {give} for {get}?",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "refused": "{name} does not want that.",
+    "fewer": "Less {good}",
+    "more": "More {good}",
+    "verdict": "All land is laid. {name} has the lead. Accept your defeat with grace, or wage war to be truly victorious! {name} will get a minor advantage, but it is not insurmountable.",
+    "toWar": "To war",
+    "stopHere": "End the game here",
+    "contests": "Battles for shared land",
+    "fought": "{name}: {before} → {after}",
+    "howMany": "How many",
+    "placeSoldiers": "Place {count}",
+    "occupy": "Move {count} in",
+    "march": "March with {count}",
+    "strike": "Strike",
+    "attackDice": "Attack: {total}, from {dice}",
+    "defenceDice": "Defense: {total}, from {dice}",
+    "wins": "{name} wins.",
+    "endings": {
+      "peace": "The land stays at peace, and they gained the most from it.",
+      "conquest": "No rival has any land left. Well fought, {others}.",
+      "surrender": "The last rival has laid down their arms. Well fought, {others}.",
+      "grey": "The Grey have taken all the land, and nobody wins."
+    },
+    "rules": "Quick rules",
+    "rulesPeace": "Peace",
+    "rulesWar": "War",
+    "peace": {
+      "lay": {
+        "title": "Laying tiles",
+        "text": "Forest must meet forest and quarry must meet quarry. Pastures and farms may meet each other. If a tile fits nowhere, lay it anywhere."
+      },
+      "claim": {
+        "title": "Forests and quarries",
+        "text": "Once closed all around, one gives {walledTile} points a tile to whoever has the most hoplites there. A tie gives nobody points."
+      },
+      "fields": {
+        "title": "Pastures and farms",
+        "text": "At the end of the peace they give {openField} points for each closed forest or quarry beside them."
+      },
+      "temples": {
+        "title": "Temples",
+        "text": "There is one for each of twelve gods. A priest scores {temple} points and the god’s favor when six tiles surround it. A favor is worth a power in war."
+      },
+      "roads": {
+        "title": "Roads, towns and cities",
+        "text": "A road earns a gold whenever a tile beside it gives anything. Towns are worth {town} points and need a road and two edges between them. Raising one to a city gives {city} more. All of them help in war."
+      },
+      "limits": {
+        "title": "How much you can build",
+        "text": "You can have {roads} roads, {towns} towns, {cities} cities and {armed} soldiers at the usual price. After that the next costs double, the one after triple, and so on. A town that becomes a city makes room for another town."
+      },
+      "trade": {
+        "title": "Trade",
+        "text": "From your second turn, three of a good buy any other at the market, or two if you have led closed land that gives it. Players may trade as they agree."
+      },
+      "numbers": {
+        "title": "Numbers",
+        "text": "When a tile’s number is rolled, a town beside it receives one of each area it touches, and a city two. A 7 gives everyone a gold."
+      },
+      "estates": {
+        "title": "Closed land",
+        "text": "Any land that is closed all around is settled for good. The hoplites come home, and two dice plus {more} give it a number of its own, counting on from the lowest once past the highest. Whenever that is rolled, whoever led it receives one of its goods. If several led it, each does. A 7 stays gold’s, so a coin turns it into 8 or 6. If a game begins with enough closed land for everyone, each player claims one after the first towns, the last player first."
+      },
+      "lakes": {
+        "title": "Lakes",
+        "text": "A gap that no tile left in the pile fits fills with water. It closes the land around it, and nobody crosses it in a war."
+      },
+      "soldiers": {
+        "title": "Soldiers and hoplites",
+        "text": "Soldiers wait for the war. On each of your rolls every one of them may learn something, and after {drill} lessons counts as two. You can also win over up to {extra} more hoplites. Later players pay a little less for those."
+      },
+      "last": {
+        "title": "The last round",
+        "text": "Once all the land is laid, everyone has one more turn without dice to spend what is left. Soldiers can then be paid for with any goods, at market rates."
+      }
+    },
+    "war": {
+      "muster": {
+        "title": "Peace is Forgotten",
+        "text": "Every forest, quarry and field is a zone. Hoplites and towns give shares in its soldiers, and those who share a zone fight at once until one is left. Forests and quarries raise far more than fields."
+      },
+      "lead": {
+        "title": "Advantage",
+        "text": "Whoever won the peace begins with an army at least {least}% larger than any other. No army begins more than {most}% larger than another, and everyone has at least {zones} zones."
+      },
+      "levy": {
+        "title": "New soldiers",
+        "text": "Each turn raises at least 3: one for 3 tiles of forest or quarry, one for 9 of field, one for 2 towns (a city counts twice), and one for holding all four lands. Your first turn adds the soldiers you armed, and one for every {perReserve} points."
+      },
+      "strike": {
+        "title": "Striking",
+        "text": "Everyone in your zone who can stand rolls a die, and so does everyone in theirs. The higher total takes the zone, and a tie goes to the defender. Your own town beside your zone adds {edgeTown} to your total and a city {edgeCity}, in attack and defense. Defending a quarry adds {edgeQuarry}."
+      },
+      "wounds": {
+        "title": "Wounds and Stamina",
+        "text": "A zone that is taken loses everyone who defended it. Otherwise the attacker loses a soldier for every {usual} the defenders rolled. Whoever wins only has wounded: an attacker one for every {usual} rolled against them, a defender one for every {held}. The wounded defend but cannot attack. Each attack costs a zone one of its {stamina} stamina, and with none left only half of it defends. Each turn restores one of each, or everything beside your own town."
+      },
+      "march": {
+        "title": "Marching",
+        "text": "Once a turn, move soldiers to a neighboring zone of yours, or to any that your own roads lead to."
+      },
+      "sea": {
+        "title": "The sea",
+        "text": "A channel joins pastures and farms on the coast that face each other from the two ends of a row of tiles. Armies can land there, but without help from their towns. Nobody can land in a forest or a quarry."
+      },
+      "win": {
+        "title": "Worth",
+        "text": "A forest or quarry is worth 2 for each tile, and a field 1 for every 2. A temple adds 1."
+      },
+      "concede": {
+        "title": "Conceding",
+        "text": "On your turn you may concede. Each of your zones goes to the nearest rival with one soldier to hold it, and the rest go home."
+      },
+      "grey": {
+        "title": "The Grey",
+        "text": "They hold all land that nobody claimed, and never make peace. After each round they grow, and may take up to {captures} zones. To win you must beat them too. As long as you have rivals left, they come back at the end of the turn in which they were beaten: to a new forest and a new quarry on the coast, with at least {returning} soldiers in each. They then rest for one round."
+      },
+      "ramp": {
+        "title": "War Accelerates",
+        "text": "In the first round each player can take one zone, in the second two, and so on."
+      },
+      "truce": {
+        "title": "Truces",
+        "text": "On your turn you can offer another player a truce. Neither may attack the other until whoever offered it has had {truce} more turns. Nobody can keep two at once, and the last two players none."
+      }
+    },
+    "godsTitle": "Boons",
+    "gods": {
+      "zeus": {
+        "name": "Zeus",
+        "power": "Strikes down up to three soldiers in a neighboring enemy zone, but never the last."
+      },
+      "hera": {
+        "name": "Hera",
+        "power": "Nobody may attack one of your zones until your next turn."
+      },
+      "poseidon": {
+        "name": "Poseidon",
+        "power": "Nobody may attack across the sea until your next turn."
+      },
+      "demeter": {
+        "name": "Demeter",
+        "power": "Raises a soldier in every farm zone you hold."
+      },
+      "athena": {
+        "name": "Athena",
+        "power": "Adds 4 to your total in defense until your next turn."
+      },
+      "apollo": {
+        "name": "Apollo",
+        "power": "Heals all your wounded and restores all stamina."
+      },
+      "artemis": {
+        "name": "Artemis",
+        "power": "Adds 6 to your total when you attack from a forest this turn."
+      },
+      "ares": {
+        "name": "Ares",
+        "power": "Adds 4 to your total in every attack this turn."
+      },
+      "aphrodite": {
+        "name": "Aphrodite",
+        "power": "A neighboring enemy zone with at most two soldiers joins you."
+      },
+      "hephaestus": {
+        "name": "Hephaestus",
+        "power": "Raises four soldiers in one of your quarries."
+      },
+      "hermes": {
+        "name": "Hermes",
+        "power": "This turn you may march as often as you like, between any of your zones."
+      },
+      "dionysus": {
+        "name": "Dionysus",
+        "power": "A neighboring enemy zone loses all its stamina."
+      }
+    },
+    "patrons": {
+      "hestia": "Hestia",
+      "selene": "Selene",
+      "helios": "Helios",
+      "hades": "Hades",
+      "nike": "Nike",
+      "pan": "Pan",
+      "persephone": "Persephone",
+      "hecate": "Hecate",
+      "tyche": "Tyche",
+      "iris": "Iris"
+    },
+    "draw": "Draw a tile",
+    "rotate": "Rotate",
+    "ahead": "In the lead",
+    "hoplitesOf": "{count} of {all} hoplites left to place",
+    "help": {
+      "draw": "Turns over the top tile. You then choose where it goes.",
+      "walled": "Closed all around, it pays {walledTile} points a tile to whoever has the most hoplites in it: {points} at its size now. It then gets a number of its own, and gives you {good} whenever that is rolled.",
+      "field": "At the end it pays {openField} points for each closed forest or quarry beside it. If it is closed all around before then, your hoplite comes home, and it gets a number of its own that gives you {good}.",
+      "temple": "A priest here earns {temple} points and the favor of the god once six tiles surround the temple.",
+      "nobody": "You have {all}, and each comes home only when what it claimed is closed. If you run out, you can claim nothing.",
+      "road": "Leads to places for new towns, and earns a gold when a tile beside it is rolled. In war, armies march along it.",
+      "town": "{town} points, and one of whatever each area it touches gives. In war it raises soldiers and heals them.",
+      "city": "{city} points more, twice the goods of a town, and twice the soldiers in war. It takes the place of one of your towns.",
+      "arms": "Kept back until war, when it joins your army on your first turn. Each time you roll it may learn something, and the higher the roll, the likelier. One who has learned all there is counts as two.",
+      "trade": "Three of a good buy one of any other, or two if you have closed land that gives it. You can also deal with another player.",
+      "theirs": "This helps a rival and none of your own land.",
+      "hoplite": "Another hoplite to claim land with, for good. There are three to be had, and each costs more than the last. Whoever plays later pays a little less.",
+      "tradeLocked": "Trade opens on your second turn."
+    },
+    "closing": "{land} closed. Its own number is…",
+    "chapters": {
+      "land": "Land",
+      "yields": "Income",
+      "growth": "Building",
+      "before": "Start",
+      "turn": "Turn",
+      "end": "Victory"
+    },
+    "steps": {
+      "roll": "Roll",
+      "claim": "Claim",
+      "build": "Build",
+      "play": "Play"
+    },
+    "size": "Size",
+    "itsNumber": "Its own number",
+    "tilesFrom": "{count}+ tiles",
+    "pair": "{pair} is one number: rolling either pays both.",
+    "standings": "How everyone is doing",
+    "goodsHelp": {
+      "wood": "From forests. For roads and towns.",
+      "stone": "From quarries. For roads, towns and cities.",
+      "wool": "From pastures. For towns and soldiers.",
+      "food": "From farms. For towns, cities and soldiers.",
+      "gold": "From roads beside tiles that are rolled, and from every 7. For cities and soldiers."
+    },
+    "upcoming": "Next turns, in order",
+    "mode": "Tiles",
+    "modes": {
+      "standard": "Standard",
+      "chaos": "Chaos"
+    },
+    "modeHints": {
+      "standard": "Lands in thirds and halves, which fit together easily",
+      "chaos": "Lands down to sixths, which often fit nowhere"
+    },
+    "grey": "the Grey",
+    "opening": "Who goes first?",
+    "openingTie": "A tie! They roll again.",
+    "openingPlace": "{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "openingRolls": "{name} rolled {rolls}",
+    "continue": "Continue",
+    "goodNames": {
+      "wood": "Wood",
+      "stone": "Stone",
+      "wool": "Wool",
+      "food": "Food",
+      "gold": "Gold"
+    },
+    "goodAt": "{count, plural, =1 {{good} {number}} other {# × {good} {number}}}",
+    "noYield": "Gives nothing",
+    "idleRoad": "Gives you no gold, and leads to no place for a town.",
+    "spots": {
+      "mine": "Extends your {land}",
+      "theirs": "Extends the {land} of {names}",
+      "nobody": "Beside {count, plural, one {# tile} other {# tiles}}"
+    },
+    "tradeOpen": "You can trade from now on.",
+    "missing": "Missing: {goods}",
+    "recruit": "Another hoplite",
+    "armedWorth": "{count} armed, worth {worth} in a war",
+    "withinLimit": "{count} of {limit} at the usual price.",
+    "beyondLimit": "{count} of {limit}. The next costs {times} times as much.",
+    "offerFrom": "{other}, {name} offers you {give} for {get}.",
+    "conquests": "{count, plural, =0 {You can take no more zones this turn.} one {You can take # more zone this turn.} other {You can take # more zones this turn.}}",
+    "warSteps": {
+      "raise": "Raise",
+      "strike": "Strike",
+      "march": "March",
+      "outlast": "Outlast"
+    },
+    "coin": {
+      "question": "A 7 only brings gold. Heads makes it 8, tails 6.",
+      "heads": "Heads",
+      "tails": "Tails"
+    },
+    "truce": {
+      "name": "Truce",
+      "help": "Neither of you may attack the other until you have had {turns} more turns.",
+      "choose": "Who should lay down their arms?",
+      "refused": "{name} sees no need for a truce.",
+      "ask": "{name}, {other} offers you a truce of {turns} turns. Do you agree?",
+      "until": "At truce with {other}, until {by} ends their turn in round {round}"
+    },
+    "channel": "Channel {letter}, from {from} to {to}",
+    "chance": "{chance, number, percent} to win",
+    "dice": "{count, plural, one {# die} other {# dice}} +{bonus}"
+  }
+}

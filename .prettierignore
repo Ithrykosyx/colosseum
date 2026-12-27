@@ -1,0 +1,6 @@
+.next
+out
+coverage
+yarn.lock
+.yarn
+next-env.d.ts

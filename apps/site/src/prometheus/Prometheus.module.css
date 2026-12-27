@@ -1,0 +1,133 @@
+.page {
+  width: min(76rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 4rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.workshop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+  align-items: start;
+  gap: 2rem;
+}
+
+.stage {
+  position: sticky;
+  top: 5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+/* Sized by the finished image, because a preview may hold fewer pixels than that. */
+.frame {
+  position: relative;
+  width: min(100%, calc((100dvh - 17rem) * var(--shape)));
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 35%);
+}
+
+.canvas[data-empty='true'] {
+  visibility: hidden;
+}
+
+.waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 2rem;
+  border: var(--edge) dashed var(--border);
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.canvas[data-pattern='true'] {
+  cursor: crosshair;
+}
+
+.actions,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+.picker {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.swatch {
+  flex: none;
+  width: 32px;
+  height: 24px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.cloth {
+  height: 4rem;
+  border: var(--edge) solid var(--border);
+  border-radius: 12px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.stripes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stripe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem 44px;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 54rem) {
+  .workshop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    position: static;
+  }
+
+  .frame {
+    width: min(100%, calc(65dvh * var(--shape)));
+  }
+}

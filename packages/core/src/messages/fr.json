@@ -1,0 +1,1170 @@
+{
+  "quickAccess": {
+    "label": "Accès rapide",
+    "open": "Ouvrir l’accès rapide",
+    "close": "Fermer l’accès rapide",
+    "home": "Retourner au Colisée",
+    "restart": "Redémarrer cette application",
+    "useLight": "Passer en mode clair",
+    "useDark": "Passer en mode sombre",
+    "vision": "Vision des couleurs",
+    "language": "Langue",
+    "ai": "Clé d’IA",
+    "closePanel": "Fermer le panneau"
+  },
+  "select": {
+    "search": "Rechercher",
+    "none": "Aucun résultat."
+  },
+  "console": {
+    "title": "Console",
+    "command": "Commande",
+    "close": "Fermer la console",
+    "done": "Fait.",
+    "notNow": "Impossible pour le moment.",
+    "unknown": "Commande inconnue."
+  },
+  "vision": {
+    "hint": "Modifie les couleurs partout, pour que rien ne dépende de la distinction entre deux d’entre elles.",
+    "default": "Toutes les couleurs",
+    "protanopia": "Protanopie (cécité au rouge)",
+    "deuteranopia": "Deutéranopie (cécité au vert)",
+    "tritanopia": "Tritanopie (cécité au bleu)",
+    "achromatopsia": "Achromatopsie (aucune couleur)"
+  },
+  "ai": {
+    "hint": "Utilisez votre propre clé. Elle reste uniquement dans ce navigateur, et toutes les applications d’ici peuvent l’utiliser.",
+    "warning": "Utilisez une clé avec un plafond de dépenses bas, et supprimez-la sur les ordinateurs partagés.",
+    "provider": "Fournisseur",
+    "anthropic": "Claude",
+    "openai": "ChatGPT",
+    "google": "Gemini",
+    "key": "Clé API",
+    "save": "Vérifier et enregistrer",
+    "remove": "Supprimer la clé",
+    "saved": "Clé {provider} enregistrée : {masked}",
+    "checking": "Vérification de la clé…",
+    "malformed": "Cela ne ressemble pas à une clé API.",
+    "valid": "La clé fonctionne et a été enregistrée.",
+    "rejected": "{provider} a refusé la clé, ou elle n’est pas autorisée à lister les modèles. Elle n’a pas été enregistrée.",
+    "unreachable": "Impossible de joindre {provider}, la clé n’a donc pas été enregistrée. Réessayez.",
+    "blocked": "Ce navigateur n’a pas permis de modifier la clé enregistrée. Autorisez les données de ce site, puis réessayez."
+  },
+  "hub": {
+    "title": "Colisée",
+    "eyebrow": "Bienvenue au",
+    "tagline": "Jeux, outils et expériences, réunis sous un même toit.",
+    "apps": "Applications",
+    "planned": "Prévu",
+    "workshop": "L’atelier",
+    "workshopTitle": "Bibliothèque de composants",
+    "workshopText": "Chaque bouton, icône et panneau utilisé dans le Colisée, fait main.",
+    "footprint": "Ailleurs",
+    "github": "GitHub",
+    "githubText": "Code source et autres projets"
+  },
+  "gallery": {
+    "title": "Bibliothèque de composants",
+    "intro": "Aperçus interactifs de tous les composants partagés. Changez le thème ou la vision des couleurs depuis l’accès rapide pour les voir s’adapter.",
+    "components": "Composants",
+    "icons": "Icônes",
+    "sampleAction": "Action principale",
+    "sampleQuiet": "Action discrète",
+    "sampleDisabled": "Indisponible",
+    "sampleField": "Nom",
+    "sampleFieldHint": "Affiché sous le champ",
+    "sampleSlider": "Luminosité",
+    "sampleChoice": "Choisissez une divinité",
+    "artemis": "Artémis",
+    "apollo": "Apollon",
+    "athena": "Athéna",
+    "info": "Une information utile.",
+    "success": "Cela a fonctionné.",
+    "danger": "Un problème est survenu.",
+    "sampleRowText": "Une ligne pour les listes d’applications et de liens",
+    "samplePanel": "Panneau",
+    "samplePanelText": "Contient les options ouvertes depuis l’accès rapide.",
+    "sampleCheckbox": "Étoiles la nuit",
+    "sampleColor": "Choisissez une couleur",
+    "sampleNumber": "Nombre de colonnes",
+    "sampleToggles": "Choisir plusieurs dieux",
+    "sampleConfirm": "Retirer les dieux",
+    "sampleConfirmSure": "Vraiment les retirer ?",
+    "sampleConfirmCancel": "Les garder",
+    "sampleCardText": "Une partie de la page, où tout peut trouver sa place.",
+    "sampleDisclosure": "Replié jusqu’à ce qu’on en ait besoin",
+    "sampleTime": "Heure de la journée",
+    "sampleUnfold": "Afficher plus",
+    "sampleGrand": "Commencer"
+  },
+  "apps": {
+    "erebus": {
+      "name": "Érèbe",
+      "tag": "Jeu",
+      "tagline": "Trouvez votre chemin dans une obscurité qui n’est pas vide."
+    },
+    "prometheus": {
+      "name": "Prométhée",
+      "tag": "Fonds d’écran",
+      "tagline": "Taillez des fonds d’écran dans la couleur et la lumière."
+    },
+    "mnemosyne": {
+      "name": "Mnémosyne",
+      "tag": "Thésaurus",
+      "tagline": "Récoltez des mots, et gardez-les."
+    },
+    "sophrosyne": {
+      "name": "Sophrosyne",
+      "tag": "Journal",
+      "tagline": "Garder la mesure, un jour à la fois."
+    },
+    "pallas": {
+      "name": "Pallas",
+      "tag": "Stratégie",
+      "tagline": "Peuplez les terres en paix, puis battez-vous pour elles."
+    }
+  },
+  "erebus": {
+    "begin": "Entrer dans le noir",
+    "calibrate": "Régler la luminosité",
+    "calibrateTitle": "Avant d’entrer",
+    "calibrateText": "Tamisez la lumière de la pièce si possible. Réglez la luminosité jusqu’à ce que l’empreinte de main soit à peine visible.",
+    "brightness": "Luminosité",
+    "ready": "Je la vois à peine",
+    "paused": "En pause",
+    "resume": "Reprendre",
+    "leave": "Retour à l’écran titre",
+    "controls": "Commandes",
+    "move": "Se déplacer",
+    "moveKeys": "W A S D (Z Q S D en AZERTY)",
+    "look": "Regarder",
+    "lookKeys": "Souris ou touches fléchées",
+    "hands": "Tâter avec les mains",
+    "handsKeys": "1",
+    "lidar": "Prendre le scanner",
+    "lidarKeys": "2",
+    "scan": "Scanner",
+    "scanKeys": "Clic, clic maintenu ou Espace",
+    "dim": "Luminosité",
+    "dimKeys": "− et +",
+    "pause": "Pause",
+    "pauseKeys": "Échap",
+    "equipped": "Équipé",
+    "handsName": "Mains",
+    "lidarName": "Scanner",
+    "warning": "Contient une obscurité presque totale, des éclairs soudains, une vue qui vacille et une présence invisible.",
+    "needsKeyboard": "Érèbe nécessite un clavier et n’est donc pas encore jouable sur cet appareil.",
+    "unsupported": "Ce navigateur n’a pas pu démarrer l’affichage 3D (WebGL 2) dont Érèbe a besoin.",
+    "lockFailed": "Le navigateur n’a pas cédé le contrôle de la souris. Patientez un instant, puis réessayez.",
+    "view": "Une grotte plongée dans le noir, visible seulement par le toucher, le scanner et le son",
+    "clear": "Effacer tout ce qui a été perçu",
+    "clearKeys": "R",
+    "pickUp": "Ramasser",
+    "pickUpKeys": "E ou F",
+    "take": "E : ramasser · {item}",
+    "moreToFind": "Il reste des choses à trouver dans le noir. Sous le scanner, elles paraissent plus grandes que la roche, d’une couleur à elles.",
+    "mapName": "Carte tactile",
+    "mapHint": "Cliquez pour laisser une marque là où vous êtes. Les passages en pointillés peuvent encore bouger.",
+    "items": {
+      "glasses": {
+        "name": "Lunettes",
+        "use": "Lunettes qui montrent le son, mises ou non",
+        "keys": "3"
+      },
+      "map": {
+        "name": "Carte",
+        "use": "Carte tactile et poinçon",
+        "keys": "4 ou M"
+      },
+      "boxes": {
+        "name": "Boîte à musique",
+        "use": "Remonter une boîte à musique et la laisser",
+        "keys": "5"
+      },
+      "knife": {
+        "name": "Couteau",
+        "use": "Utiliser le couteau",
+        "keys": "6 ou K"
+      },
+      "tube": {
+        "name": "Tube gémissant",
+        "use": "Tube gémissant",
+        "keys": "7 ou ?"
+      }
+    },
+    "notices": {
+      "glasses": "Des lunettes. Le son devient visible, même à travers la roche. 3 pour les retirer.",
+      "map": "Une carte faite pour être lue du bout des doigts, et un poinçon. 4 pour l’ouvrir.",
+      "boxes": "Trois boîtes à musique. 5 pour en remonter une et la poser. Quelque chose viendra peut-être écouter.",
+      "knife": "Un couteau de cuisine. 6 l’utilise sur ce qui est à portée, même la roche.",
+      "tube": "Un tube gémissant. 7. Il n’y avait aucune raison d’apporter ça.",
+      "knifeMissed": "Rien là que de l’air.",
+      "boxesBusy": "Le ressort se rembobine encore.",
+      "start": "Vingt brasses de fond. Au-dessus, Asphodèle ; au-dessous, le Tartare. Suivez la pente.",
+      "wounded": "Elle saigne et s’enfuit. Maintenant, elle vous connaît.",
+      "enraged": "Elle saigne encore. Cette fois, elle reviendra pour vous.",
+      "ended": "Elle se défait et laisse un fil derrière elle. Une carte saurait le garder.",
+      "shoved": "Quelque chose vous a frappé.",
+      "scratched": "Quatre entailles dans la roche. Elles seront encore là quand tout le reste se sera effacé.",
+      "tremor": "La roche bouge. Le chemin par lequel vous êtes venu n’existe peut-être plus.",
+      "water": "De l’eau court à vos pieds, {bearing, select, ahead {droit devant} behind {vers l’arrière} left {vers la gauche} other {vers la droite}}. Elle connaît le chemin du bas.",
+      "draft": "Un souffle d’air vous parvient {bearing, select, ahead {de devant} behind {de derrière} left {de la gauche} other {de la droite}}. Là-haut, quelque part, c’est ouvert.",
+      "hush": "Le noir boit tout ce que vous aviez vu.",
+      "passing": "Quelque chose passe, sans s’arrêter.",
+      "called": "Quelqu’un dit votre nom. Vous n’êtes pas seul à l’avoir entendu.",
+      "wail": "Au loin, quelque chose hurle de douleur. Le cri descend le tunnel et vous traverse."
+    },
+    "goal": "Vous commencez à vingt brasses de profondeur. En montant, vous déboucherez peut-être sur les prairies d’Asphodèle. En descendant, vous atteindrez peut-être le Tartare. Le sol penche un peu partout : suivez-le dans un sens ou dans l’autre.",
+    "seen": "Trouvé jusqu’ici : {endings}",
+    "sensitivity": "Sensibilité du regard",
+    "tint": "Changer la couleur du scanner",
+    "tintKeys": "Molette ou C",
+    "depth": "Profondeur",
+    "fathoms": "{count, plural, one {# brasse} other {# brasses}}",
+    "mapThread": "Le fil mène plus loin, dans le sens que vous avez suivi.",
+    "again": "Redescendre",
+    "timeBelow": "Temps passé en bas",
+    "walked": "Parcouru",
+    "climbed": "Montée",
+    "sank": "Descente",
+    "carriedOut": "Objets rapportés",
+    "endedCount": "Présences achevées",
+    "strata": {
+      "asphodel": "La lisière d’Asphodèle",
+      "lethe": "Les rives du Léthé",
+      "erebus": "Érèbe",
+      "cocytus": "Les plaintes du Cocyte",
+      "bronze": "Le seuil de bronze"
+    },
+    "endings": {
+      "asphodel": {
+        "name": "Asphodèle",
+        "title": "Vous êtes remonté jusqu’à Asphodèle",
+        "text": "Des fleurs pâles, aussi loin que le lointain existe. Ici, personne ne se rappelle comment il est venu. Vous, si, pour l’instant."
+      },
+      "tartarus": {
+        "name": "Tartare",
+        "title": "Vous êtes tombé au Tartare",
+        "text": "Une enclume lâchée de la terre tombe neuf jours avant d’arriver ici. Vous venez à peine de commencer."
+      }
+    }
+  },
+  "prometheus": {
+    "preview": "Aperçu",
+    "save": "Enregistrer l’image",
+    "shuffle": "Nouveau tirage",
+    "count": "{count} facettes",
+    "saved": "{file} enregistré ({size}).",
+    "saveFailed": "L’image n’a pas pu être créée. Essayez une taille plus petite.",
+    "flag": "Drapeau",
+    "left": "Drapeau de gauche",
+    "right": "Drapeau de droite",
+    "top": "Drapeau du haut",
+    "bottom": "Drapeau du bas",
+    "axis": "Sens de la séparation",
+    "axisX": "Gauche et droite",
+    "axisY": "Haut et bas",
+    "blend": "Là où ils se rejoignent",
+    "tri": "Triangles",
+    "pent": "Pentagones",
+    "hept": "Heptagones",
+    "shapesHint": "Au moins une forme reste toujours active. Sans triangles, les grandes formes se chevauchent pour combler les vides.",
+    "share": "Part",
+    "detail": "Détail",
+    "variety": "Variété des tailles",
+    "irregularity": "Irrégularité",
+    "contrast": "Ombre et lumière",
+    "colorVariation": "Variation des couleurs",
+    "edgeMixing": "Mélange au bord des bandes",
+    "gradient": "Dégradé entre les bandes",
+    "waviness": "Ondulation des bandes",
+    "output": "Image",
+    "size": "Taille",
+    "width": "Largeur en pixels",
+    "height": "Hauteur en pixels",
+    "seed": "Graine",
+    "seedHint": "La même graine et les mêmes réglages donnent toujours la même image.",
+    "name": "Nom",
+    "direction": "Sens",
+    "stripe": "Couleur {number}",
+    "removeStripe": "Retirer la couleur {number}",
+    "addStripe": "Ajouter une couleur",
+    "directions": {
+      "horizontal": "Bandes horizontales",
+      "vertical": "Bandes verticales",
+      "diag-down": "Diagonale, depuis le haut à gauche",
+      "diag-up": "Diagonale, depuis le bas à gauche"
+    },
+    "flagNames": {
+      "placiosexual": "Placiosexuel",
+      "graysexual": "Graysexuel",
+      "asexual": "Asexuel",
+      "aromantic": "Aromantique",
+      "rainbow": "Arc-en-ciel",
+      "transgender": "Transgenre",
+      "bisexual": "Bisexuel",
+      "pansexual": "Pansexuel",
+      "polysexual": "Polysexuel",
+      "omnisexual": "Omnisexuel",
+      "lesbian": "Lesbien",
+      "gayMen": "Hommes gays (MLM)",
+      "nonbinary": "Non binaire",
+      "genderqueer": "Genderqueer",
+      "genderfluid": "Genre fluide",
+      "agender": "Agenre"
+    },
+    "style": "Style",
+    "styleLegend": "À partir de",
+    "styles": {
+      "facets": "Facettes",
+      "fractal": "Fractale",
+      "flow": "Flux",
+      "formula": "Formule",
+      "dunes": "Dunes",
+      "cells": "Cellules"
+    },
+    "styleHints": {
+      "facets": "Des couleurs taillées comme une gemme",
+      "fractal": "Des détails sans fin, de près",
+      "flow": "Des couleurs plissées comme le marbre",
+      "formula": "Toutes les maths que vous savez écrire",
+      "dunes": "Des crêtes sculptées par le vent",
+      "cells": "Des voisines serrées"
+    },
+    "images": {
+      "facets": "Fond d’écran à facettes : {colors}",
+      "fractal": "Fond d’écran fractal : {colors}",
+      "flow": "Fond d’écran fluide : {colors}",
+      "formula": "Fond d’écran de formule : {colors}",
+      "dunes": "Fond d’écran de dunes : {colors}",
+      "cells": "Fond d’écran de cellules : {colors}"
+    },
+    "firstFlag": "Premier drapeau",
+    "secondFlag": "Second drapeau",
+    "flagFailed": "Ce drapeau n’a pas pu être chargé. Choisissez-le à nouveau pour réessayer.",
+    "fit": "Ajustement",
+    "fits": {
+      "stretch": "Étirer jusqu’aux bords",
+      "fill": "Remplir et rogner le reste",
+      "turn": "Tourner sur le côté"
+    },
+    "customize": "Modifier ces couleurs",
+    "cancel": "Annuler",
+    "fractal": "Fractale",
+    "fractals": {
+      "mandelbrot": "Ensemble de Mandelbrot",
+      "julia": "Ensemble de Julia",
+      "burningShip": "Navire en feu",
+      "newton": "Méthode de Newton"
+    },
+    "juliaX": "Partie réelle",
+    "juliaY": "Partie imaginaire",
+    "depth": "Détail du bord",
+    "warp": "Distorsion",
+    "formula": "Formule",
+    "formulaHint": "x et y sont la position, r la distance au centre, a l’angle et k le curseur ci-dessous. Aussi pi, tau, e, phi et : {functions}.",
+    "example": "Partir de",
+    "free": "k",
+    "examples": {
+      "own": "La vôtre",
+      "weave": "Tissage",
+      "ripples": "Ondulations",
+      "spiral": "Spirale",
+      "moire": "Moiré",
+      "plasma": "Plasma",
+      "petals": "Pétales",
+      "tiles": "Carreaux",
+      "marble": "Marbre"
+    },
+    "problems": {
+      "empty": "Écrivez une formule pour la voir.",
+      "unknown": "« {near} » ne peut pas servir dans une formule.",
+      "unexpected": "« {near} » n’a pas sa place ici.",
+      "unfinished": "La formule s’arrête trop tôt. Une parenthèse est-elle restée ouverte ?",
+      "arguments": "« {near} » n’a pas le bon nombre de valeurs entre parenthèses."
+    },
+    "view": "Vue",
+    "zoom": "Zoom",
+    "times": "{number}×",
+    "turn": "Rotation",
+    "centerX": "Centre, horizontal",
+    "centerY": "Centre, vertical",
+    "viewHint": "Cliquez sur l’image pour la centrer à cet endroit.",
+    "cycles": "Répétitions des couleurs",
+    "shift": "Décalage des couleurs",
+    "smoothness": "Fondu des couleurs",
+    "cut": "Tailler en facettes",
+    "saving": "Enregistrement…",
+    "nations": {
+      "gb-eng": "Angleterre",
+      "gb-nir": "Irlande du Nord",
+      "gb-sct": "Écosse",
+      "gb-wls": "Pays de Galles"
+    },
+    "colors": "Couleurs",
+    "source": "Les prendre dans",
+    "sources": {
+      "palette": "Une palette",
+      "own": "Les vôtres",
+      "one": "Un drapeau",
+      "two": "Deux drapeaux"
+    },
+    "palette": "Palette",
+    "palettes": {
+      "dusk": "Crépuscule",
+      "ember": "Braise",
+      "tide": "Marée",
+      "forest": "Forêt",
+      "rosewater": "Eau de rose",
+      "aurora": "Aurore boréale",
+      "citrus": "Agrumes",
+      "storm": "Orage",
+      "orchid": "Orchidée",
+      "desert": "Désert",
+      "glacier": "Glacier",
+      "ink": "Encre et or"
+    },
+    "chooseFlag": "Choisissez un drapeau",
+    "waiting": {
+      "one": "Choisissez un drapeau pour le voir ici.",
+      "two": "Choisissez deux drapeaux pour les voir ici."
+    },
+    "custom": "Personnalisé",
+    "savedColors": "Couleurs enregistrées",
+    "chooseSaved": "Ouvrez l’une des vôtres",
+    "nameHint": "Nécessaire uniquement pour enregistrer ces couleurs, qui restent dans ce navigateur.",
+    "equalShares": "Parts égales",
+    "saveColors": "Enregistrer ces couleurs",
+    "deleteColors": "Supprimer ces couleurs",
+    "deleteColorsSure": "Vraiment les supprimer ?",
+    "colorsSaved": "{name} est enregistré, en tête de la liste des drapeaux.",
+    "colorsInvalid": "Donnez un nom à ces couleurs, et à l’une d’elles au moins une part supérieure à zéro.",
+    "colorsFull": "Il n’y a plus de place. Supprimez-en d’abord.",
+    "blendAmount": "Fondu",
+    "blends": {
+      "sharp": "Net",
+      "soft": "Doux",
+      "melted": "Fondu"
+    },
+    "cutStyle": "Taille",
+    "cuts": {
+      "gem": "Gemme",
+      "shards": "Éclats",
+      "mosaic": "Mosaïque",
+      "boulders": "Rochers",
+      "dust": "Poussière"
+    },
+    "finish": "Finition",
+    "finishes": {
+      "gem": "Poli",
+      "silk": "Soie",
+      "crisp": "Franc",
+      "storm": "Orage"
+    },
+    "largeShare": "Pentagones et heptagones",
+    "shape": "Forme",
+    "juliaSets": {
+      "lace": "Dentelle",
+      "dragon": "Dragon",
+      "whirlpools": "Tourbillons",
+      "coral": "Corail",
+      "fronds": "Frondes",
+      "lightning": "Éclair",
+      "pearls": "Perles",
+      "rabbit": "Lapin"
+    },
+    "movement": "Mouvement",
+    "movements": {
+      "calm": "Calme",
+      "lively": "Vif",
+      "wild": "Sauvage"
+    },
+    "bands": "Bandes de couleur",
+    "bandNames": {
+      "smooth": "Continues",
+      "soft": "Douces",
+      "echoes": "Échos",
+      "flat": "Plates",
+      "contours": "Courbes de niveau"
+    },
+    "scene": "Regarder",
+    "scenes": {
+      "whole": "L’ensemble",
+      "near": "De près",
+      "middle": "À mi-distance",
+      "far": "De loin",
+      "seahorses": "Hippocampes",
+      "elephants": "Éléphants",
+      "spirals": "Spirales",
+      "needle": "Aiguille",
+      "galaxy": "Galaxie",
+      "lightning": "Éclair",
+      "armada": "Armada",
+      "mast": "Mât",
+      "branch": "Branche",
+      "knot": "Nœud"
+    },
+    "device": "Destinée à",
+    "devices": {
+      "phone": "Téléphone",
+      "tablet": "Tablette",
+      "desktop": "Ordinateur",
+      "profile": "Photo de profil"
+    },
+    "format": "Type de fichier",
+    "formatHints": {
+      "png": "Exact, mais plus lourd",
+      "jpeg": "Plus léger, presque identique"
+    },
+    "limit": "Fichier maximal",
+    "noLimit": "Sans limite",
+    "limitKilobytes": "Limite en kilo-octets",
+    "tooLarge": {
+      "png": "En PNG, cette image dépasse la limite. Essayez le JPEG ou une taille plus petite.",
+      "jpeg": "Même en qualité réduite, cette image dépasse la limite. Essayez une taille plus petite."
+    }
+  },
+  "mnemosyne": {
+    "mode": "Choisissez une épreuve",
+    "question": "Question",
+    "intro": "Vous avez trois essais par mot, tous en anglais. Deux bonnes réponses de suite, et les mots se font plus rares. Un mot connu ne revient jamais ; un mot manqué revient.",
+    "fetching": "De nouveaux mots montent de la source…",
+    "empty": "Aucun nouveau mot n’a été trouvé pour l’instant. Essayez une autre épreuve ou revenez plus tard.",
+    "allWon": "Vous avez retenu tous les mots réunis ici. Avec votre propre clé, une IA peut vous en trouver d’autres.",
+    "tryAgain": "Réessayer",
+    "notKept": "Ce navigateur ne permet pas d’enregistrer la progression : elle sera perdue à la fermeture de la page.",
+    "addKey": "Laissez une IA juger vos réponses et trouver de nouveaux mots",
+    "addKeyText": "Avec votre propre clé, une IA juge ce que vous voulez dire plutôt que la façon de le dire, et trouve de nouveaux mots quand il en reste peu. Chaque réponse jugée consomme un peu de votre crédit. Sans clé, vous comparez vous-même vos définitions. Avec une clé Gemini, les mots sont aussi prononcés par sa voix, payée une fois par mot ; sinon, votre appareil les prononce gratuitement.",
+    "judging": "Vos mots sont pesés…",
+    "miss": "Pas encore. {left, plural, one {Il reste # essai} other {Il reste # essais}}.",
+    "opening": "Il commence par « {letters} » et compte {count} caractères.",
+    "won": "Correct.",
+    "rose": "Deux de suite : les mots se font plus rares.",
+    "lost": "Voici la réponse. Ce mot reviendra.",
+    "returning": "Un mot manqué revient.",
+    "askMeaning": "Que signifie ce mot ? N’importe lequel de ses sens compte.",
+    "askWord": "Quel mot a ce sens ? Tout mot qui convient vraiment compte.",
+    "answer": "Votre réponse",
+    "answerMeaningHint": "Expliquez avec vos propres mots, en anglais ou en français. Entrée envoie, Maj+Entrée va à la ligne.",
+    "answerWordHint": "Écrivez le mot en anglais, puis appuyez sur Entrée.",
+    "submit": "Répondre",
+    "giveUp": "Montrer",
+    "yourAnswer": "Vous avez écrit : {answer}",
+    "matched": "La mienne convient",
+    "missed": "La mienne non",
+    "next": "Mot suivant",
+    "rank": "Niveau {level} : {name}",
+    "tally": "{won} retenus · {missed} à revoir · {streak} de suite",
+    "ledger": "Vos mots",
+    "waiting": "À la dérive sur le Léthé",
+    "nothingWaiting": "Rien n’attend de revenir.",
+    "dueNow": "Un mot manqué, prêt à revenir",
+    "dueIn": "{count, plural, one {Un mot manqué, de retour après # autre} other {Un mot manqué, de retour après # autres}}",
+    "remembered": "Retenus",
+    "nothingWon": "Votre premier mot vous attend plus haut.",
+    "erase": "Effacer ma progression",
+    "eraseSure": "Tout effacer ?",
+    "keep": "Garder",
+    "modes": {
+      "define": "Définir",
+      "name": "Nommer",
+      "open": "Eaux libres",
+      "find": "Trouve-moi un mot"
+    },
+    "modeHints": {
+      "define": "Du mot au sens",
+      "name": "Du sens au mot",
+      "open": "Dans les deux sens, avec archaïsmes et locutions",
+      "find": "Décrivez un sens, recevez les mots"
+    },
+    "compare": {
+      "rejected": "La clé a été refusée, l’IA n’a donc pas pu juger. Comparez et décidez vous-même.",
+      "limited": "La clé a atteint une limite, l’IA n’a donc pas pu juger. Comparez et décidez vous-même.",
+      "unavailable": "Impossible de joindre l’IA. Comparez et décidez vous-même.",
+      "noKey": "Comparez et décidez vous-même."
+    },
+    "ranks": {
+      "1": "Vagabond",
+      "2": "Auditeur",
+      "3": "Récitant",
+      "4": "Rhapsode",
+      "5": "Gardien des noms"
+    },
+    "hear": "Écouter",
+    "noVoice": "Cet appareil n’a pas de voix pour le dire.",
+    "wonOther": "Correct. « {given} » convient ; le mot auquel je pensais était « {word} ».",
+    "findIntro": "Décrivez ce que vous voulez dire et parcourez les mots qui conviennent.",
+    "describe": "Le sens que vous avez en tête",
+    "describeExample": "Par exemple : l’odeur après la pluie",
+    "find": "Trouver le mot",
+    "searching": "Recherche dans la source…",
+    "findLocal": "Sans clé, seuls les mots conservés ici sont parcourus, d’après les mots anglais de leurs définitions.",
+    "findFailed": "L’IA n’a pas pu aider pour l’instant : seuls les mots conservés ici ont été parcourus.",
+    "nothingFound": "Aucun mot trouvé. Essayez de le décrire autrement."
+  },
+  "calendar": {
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "today": "Aujourd’hui"
+  },
+  "sophrosyne": {
+    "intro": "Commencez par un objectif ; vous pourrez en ajouter à tout moment. Chaque jour, notez comment il s’est passé et écrivez autant ou aussi peu que vous voulez. Tout est conservé dans ce navigateur et n’est jamais envoyé.",
+    "show": "Afficher",
+    "allGoals": "Tous les objectifs",
+    "newGoal": "Nouvel objectif",
+    "kind": "Quel type d’objectif est-ce ?",
+    "goalName": "Objectif",
+    "goalNameHint": "Quelques mots que vous seul devez comprendre",
+    "why": "Mon pourquoi",
+    "whyHint": "Vos raisons, à relire dans un moment difficile",
+    "days": "Jours",
+    "incomplete": "Donnez-lui un nom et au moins un jour.",
+    "save": "Enregistrer",
+    "addGoal": "Ajouter l’objectif",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "editGoal": "Modifier {name}",
+    "endGoal": "Terminer cet objectif",
+    "resumeGoal": "Le reprendre",
+    "pastGoals": "Objectifs passés",
+    "deleteGoal": "Supprimer l’objectif et ses marques",
+    "deleteGoalSure": "Supprimer pour de bon ?",
+    "keep": "Garder",
+    "current": "Série actuelle",
+    "best": "Meilleure série",
+    "recent": "Tenus, 30 derniers jours",
+    "recentCount": "{held} sur {recent}",
+    "calendar": "Calendrier",
+    "dayMark": "{goal} : {outcome}",
+    "written": "Contient des notes ou des événements",
+    "future": "Vous pourrez noter cette journée quand elle viendra. Événements et pensées peuvent être ajoutés dès maintenant.",
+    "urge": "Envie",
+    "urgeHint": "1 : légère, 5 : intense",
+    "mood": "Humeur",
+    "moodHint": "1 : basse, 5 : bonne",
+    "triggersTitle": "Déclencheurs ou contexte",
+    "ownTrigger": "Autre chose",
+    "add": "Ajouter",
+    "notes": "Pensées",
+    "notesHint": "Qu’est-ce qui a aidé ? Qu’est-ce qui a été dur ? Que voulez-vous retenir ?",
+    "events": "Événements",
+    "eventName": "Nouvel événement",
+    "time": "Heure",
+    "remove": "Retirer {name}",
+    "atTime": "{name}, {time}",
+    "checkIns": "Points du jour",
+    "checkInThoughts": "Pensées sur ce point",
+    "recurring": "Points réguliers",
+    "recurringText": "Ils apparaissent sous forme de liste chaque jour choisi, avec de la place pour vos pensées.",
+    "everyDay": "Tous les jours",
+    "suggest": "Ajouter « {name} »",
+    "checkInName": "Nouveau point",
+    "addCheckIn": "Ajouter le point",
+    "noReminders": "Cette page ne peut pas envoyer de rappels. Réglez-en un sur votre téléphone pour chaque point.",
+    "backup": "Sauvegarde et confidentialité",
+    "backupText": "Votre journal n’existe que dans ce navigateur, où toute personne qui l’utilise pourrait le lire. Effacer les données du navigateur le supprime, et Safari peut le faire après une semaine sans visite : pensez à le sauvegarder de temps en temps. Le fichier n’est pas chiffré.",
+    "export": "Enregistrer une sauvegarde",
+    "import": "Restaurer une sauvegarde",
+    "importedGoal": "Objectif importé",
+    "imported": "Restauré. Rien de ce que vous aviez déjà écrit n’a été remplacé.",
+    "unreadable": "Ce fichier n’est pas une sauvegarde lisible par cette application. Rien n’a été modifié.",
+    "erase": "Tout effacer",
+    "eraseSure": "Effacer tout le journal ?",
+    "notKept": "Ce navigateur ne permet pas d’enregistrer le journal : vos changements seront perdus à la fermeture de la page. Enregistrez une sauvegarde maintenant.",
+    "support": "C’est un outil sur lequel s’appuyer, qui ne remplace ni un thérapeute ni un groupe de soutien. Si c’est lourd à porter, se tourner vers quelqu’un est une vraie force.",
+    "kinds": {
+      "resist": "Retenir",
+      "build": "Cultiver"
+    },
+    "kindHints": {
+      "resist": "Une chose à laquelle résister, ou à faire moins",
+      "build": "Une chose à faire, ou à faire davantage"
+    },
+    "outcomes": {
+      "resist": {
+        "held": "Tenu bon",
+        "struggled": "Difficile, mais tenu",
+        "slipped": "Écart"
+      },
+      "build": {
+        "held": "Fait",
+        "struggled": "Fait en partie",
+        "slipped": "Manqué"
+      }
+    },
+    "legend": {
+      "held": "Tenu ou fait",
+      "struggled": "Difficile ou fait en partie",
+      "slipped": "Écart ou manqué"
+    },
+    "afterSlip": {
+      "resist": "Un écart est une information, pas un verdict. Notez ce qui l’a précédé, puis repartez d’ici.",
+      "build": "Un jour manqué n’efface pas les autres. Notez ce qui a gêné, puis repartez d’ici."
+    },
+    "triggers": {
+      "stress": "Stress",
+      "boredom": "Ennui",
+      "loneliness": "Solitude",
+      "lateNight": "Tard le soir",
+      "tired": "Fatigue",
+      "anxious": "Anxiété",
+      "scrolling": "Écrans",
+      "alone": "Seul chez soi"
+    },
+    "suggestions": {
+      "morning": "Intention du matin",
+      "evening": "Bilan du soir"
+    }
+  },
+  "color": {
+    "pick": "Choisir : {label}",
+    "plane": "Saturation et luminosité",
+    "planeValue": "{saturation} % de saturation, {brightness} % de luminosité",
+    "hue": "Teinte",
+    "dropper": "Prélever une couleur à l’écran",
+    "hint": "Ou saisissez-la en hex, rgb(…) ou hsl(…)."
+  },
+  "time": {
+    "example": "par exemple {time}"
+  },
+  "pallas": {
+    "intro": "Posez les terres, revendiquez-les et bâtissez en paix. Une fois tout posé, arrêtez-vous là ou disputez-vous-les à la guerre.",
+    "nameOf": "Joueur {number}",
+    "playedBy": "Joué par",
+    "person": "Personne",
+    "computer": "Ordinateur",
+    "remove": "Retirer {name}",
+    "add": "Ajouter",
+    "length": "Durée",
+    "lengths": {
+      "short": "Courte",
+      "standard": "Normale",
+      "long": "Longue"
+    },
+    "tilesToLay": "Environ {count} tuiles à poser",
+    "begin": "Commencer",
+    "map": "Carte des terres",
+    "turnLeft": "Tourner la carte à gauche",
+    "turnRight": "Tourner la carte à droite",
+    "noPicture": "Votre navigateur ne peut pas dessiner les terres, faute de WebGL 2. Tout reste accessible par les repères.",
+    "someGoods": "{count} {good}",
+    "goods": {
+      "wood": "bois",
+      "stone": "pierre",
+      "wool": "laine",
+      "food": "vivres",
+      "gold": "or"
+    },
+    "lands": {
+      "forest": "Forêt",
+      "quarry": "Carrière",
+      "pasture": "Pâturage",
+      "farm": "Champ"
+    },
+    "pieces": {
+      "road": "Route",
+      "town": "Village",
+      "city": "Cité",
+      "arms": "Soldat",
+      "hoplite": "Hoplite"
+    },
+    "gives": "{land} : donne {good}",
+    "gameOver": "La partie est finie",
+    "round": "Manche {round}",
+    "tilesLeft": "{count, plural, one {# tuile restante} other {# tuiles restantes}}",
+    "rolled": "Résultat : {number}",
+    "notKept": "Votre navigateur n’a pas pu enregistrer la partie. Elle sera perdue à la fermeture de cette page.",
+    "pass": "Passez l’appareil à {name}.",
+    "ready": "Je suis {name}",
+    "playing": "{name} joue…",
+    "actions": "À vous de jouer",
+    "score": "Score",
+    "scorePeace": "Points pour l’instant",
+    "scoreWar": "Valeur des terres tenues, sur {all}. Qui les tient toutes gagne.",
+    "chronicle": "Chronique",
+    "fast": "Ordinateur plus rapide",
+    "newGame": "Nouvelle partie",
+    "newGameSure": "Abandonner cette partie ?",
+    "keepPlaying": "Continuer",
+    "zonesHeld": "{count, plural, one {# zone} other {# zones}}",
+    "soldiers": "{count, plural, one {# soldat} other {# soldats}}",
+    "reserves": "{count} en réserve",
+    "points": "{count, plural, one {# point} other {# points}}",
+    "cards": "{count, plural, one {# carte} other {# cartes}}",
+    "hoplitesLeft": "{count, plural, one {# hoplite} other {# hoplites}} à placer",
+    "roadsBuilt": "{count, plural, one {# route} other {# routes}}",
+    "armedCount": "{count, plural, one {# soldat armé} other {# soldats armés}}",
+    "favorsHeld": "Faveur de {gods}",
+    "news": {
+      "rolled": "{name} a obtenu {number}.",
+      "gained": "{name} reçoit {goods}.",
+      "laid": "{name} pose une tuile.",
+      "built": {
+        "road": "{name} construit une route.",
+        "town": "{name} fonde un village.",
+        "city": "{name} transforme un village en cité.",
+        "arms": "{name} arme un soldat.",
+        "hoplite": "{name} rallie un hoplite de plus."
+      },
+      "closed": "{land} : {points, plural, one {# point} other {# points}} pour {names}.",
+      "field": "{land} : {points, plural, one {# point} other {# points}} pour {names}, grâce aux murs voisins.",
+      "shared": "{land} : partage égal entre {names}. Aucun point, mais chacun garde ses droits.",
+      "temple": "Temple de {god} : {points, plural, one {# point} other {# points}} pour {name}.",
+      "exchanged": "{name} donne au marché {give} contre {get}.",
+      "traded": "{name} donne à {other} {give} contre {get}.",
+      "prayed": "{name} invoque {god}.",
+      "levied": "{name} lève {count, plural, one {# soldat} other {# soldats}}.",
+      "struck": "{name} frappe {victim} : {attack} à {defence}.",
+      "conquered": "{land} : {name} s’en empare. Avant : {victim}.",
+      "fallen": "{name} n’a plus de terre.",
+      "conceded": "{name} dépose les armes. Ses terres vont à {heirs}.",
+      "held": "{land} : fermé par {names}. Désormais, un {number} donne : {good}.",
+      "drilled": "{count, plural, one {Un soldat} other {# soldats}} de {name} : de l’expérience en plus.",
+      "flooded": "Plus rien n’entre dans ce vide, qui devient un lac.",
+      "truce": "{name} et {other} concluent une trêve.",
+      "truceOver": "La trêve entre {name} et {other} est finie.",
+      "coin": "Un 7 ne donne que de l’or : une pièce l’a changé en {number}.",
+      "returned": "Les Gris sont revenus, dans une forêt et une carrière sur la côte."
+    },
+    "ask": {
+      "settle": "Choisissez un coin pour votre premier village.",
+      "stake": "Des terres sont déjà fermées. Laquelle revendiquez-vous ?",
+      "firstRoad": "Choisissez maintenant où va votre première route.",
+      "explore": "Choisissez où poser cette tuile.",
+      "turn": "Faites-la pivoter jusqu’à la bonne position.",
+      "onlyWay": "Elle ne s’ajuste ici que d’une façon.",
+      "claim": "Envoyer un hoplite revendiquer quelque chose ici ?",
+      "build": "Choisissez où bâtir.",
+      "levy": "{count, plural, one {# soldat} other {# soldats}} à placer. Choisissez une de vos zones.",
+      "attack": "Faites glisser une de vos armées là où elle doit aller, ou choisissez sa zone.",
+      "spent": "Vos armées ne peuvent plus rien faire ce tour-ci.",
+      "target": "Choisissez une zone à attaquer, ou faites-y glisser l’armée.",
+      "occupy": "La zone est à vous. Combien s’y installent ?",
+      "draw": "Prenez une tuile dans la pile.",
+      "last": "La dernière tuile est posée, et les dés se reposent. Dépensez ce qui vous reste : en guerre, les biens ne valent rien. Un soldat se paie désormais avec n’importe quoi.",
+      "forced": "Elle ne va nulle part : posez-la où vous voulez.",
+      "raid": "Les Gris tiennent ce que nul n’a revendiqué, et c’est leur tour.",
+      "noTarget": "Il n’y a rien à attaquer d’ici.",
+      "march": "Choisissez vers laquelle de vos zones marcher."
+    },
+    "zone": "{land}, {name}, {count}",
+    "templeOf": "Elle porte un temple de {god}.",
+    "back": "Retour",
+    "roll": "Lancer",
+    "lay": "Poser ici",
+    "claimLand": "{land} ×{count}",
+    "claimTemple": "Temple",
+    "claimNothing": "Ne rien revendiquer",
+    "trade": "Commercer",
+    "endTurn": "Finir le tour",
+    "concede": "Se rendre",
+    "concedeSure": "Céder vos terres aux rivaux les plus proches ?",
+    "fightOn": "Continuer le combat",
+    "hand": "Vos biens",
+    "tradeWith": "Commercer avec",
+    "market": "Marché",
+    "give": "Donner",
+    "get": "Recevoir",
+    "rate": "{rate} {good}",
+    "exchange": "Échanger",
+    "offer": "Proposer",
+    "asking": "{name}, donnez-vous {give} contre {get} ?",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "refused": "{name} n’en veut pas.",
+    "fewer": "Moins de {good}",
+    "more": "Plus de {good}",
+    "verdict": "Toutes les terres sont posées. {name} est en tête. Acceptez la défaite avec grâce, ou partez en guerre pour la vraie victoire ! {name} aura un léger avantage, mais rien d’insurmontable.",
+    "toWar": "À la guerre",
+    "stopHere": "Finir la partie ici",
+    "contests": "Batailles pour les terres partagées",
+    "fought": "{name} : {before} → {after}",
+    "howMany": "Combien",
+    "placeSoldiers": "Placer {count}",
+    "occupy": "En installer {count}",
+    "march": "Marcher à {count}",
+    "strike": "Frapper",
+    "attackDice": "Attaque : {total}, avec {dice}",
+    "defenceDice": "Défense : {total}, avec {dice}",
+    "wins": "{name} l’emporte.",
+    "endings": {
+      "peace": "Les terres restent en paix, et personne n’en a mieux profité.",
+      "conquest": "Aucun rival n’a plus de terre. Bien combattu, {others}.",
+      "surrender": "Le dernier rival a déposé les armes. Bien combattu, {others}.",
+      "grey": "Les Gris ont pris toutes les terres, et personne ne gagne."
+    },
+    "rules": "Règles rapides",
+    "rulesPeace": "La paix",
+    "rulesWar": "La guerre",
+    "peace": {
+      "lay": {
+        "title": "Poser les tuiles",
+        "text": "La forêt doit toucher la forêt, et la carrière la carrière. Pâturages et champs peuvent se toucher. Une tuile qui ne va nulle part se pose n’importe où."
+      },
+      "claim": {
+        "title": "Forêts et carrières",
+        "text": "Une fois fermées, elles rapportent {walledTile} points par tuile à qui y a le plus d’hoplites. Une égalité ne rapporte rien."
+      },
+      "fields": {
+        "title": "Pâturages et champs",
+        "text": "À la fin de la paix, ils rapportent {openField} points par forêt ou carrière fermée voisine."
+      },
+      "temples": {
+        "title": "Temples",
+        "text": "Il y en a un pour chacun des douze dieux. Un prêtre obtient {temple} points et la faveur du dieu quand six tuiles l’entourent. Une faveur vaut un pouvoir en guerre."
+      },
+      "roads": {
+        "title": "Routes, villages et cités",
+        "text": "Une route rapporte un or quand une tuile voisine produit. Un village vaut {town} points et demande une route et deux arêtes d’écart. En faire une cité en donne {city} de plus. Tout sert à la guerre."
+      },
+      "limits": {
+        "title": "Combien construire",
+        "text": "Vous pouvez avoir {roads} routes, {towns} villages, {cities} cités et {armed} soldats au prix normal. Ensuite, le prochain coûte le double, le suivant le triple, et ainsi de suite. Un village devenu cité laisse la place à un autre village."
+      },
+      "trade": {
+        "title": "Commerce",
+        "text": "Dès votre deuxième tour, trois exemplaires d’un bien en achètent un autre au marché, ou deux si vous avez dominé une terre fermée qui le donne. Les joueurs échangent comme ils l’entendent."
+      },
+      "numbers": {
+        "title": "Numéros",
+        "text": "Quand le numéro d’une tuile sort, un village voisin reçoit un bien de chaque terre touchée, et une cité deux. Un 7 donne un or à tous."
+      },
+      "estates": {
+        "title": "Terre fermée",
+        "text": "Toute terre fermée est occupée pour de bon. Les hoplites rentrent, et deux dés plus {more} lui donnent son propre numéro ; au-delà du plus haut, on repart du plus bas. Chaque fois qu’il sort, qui la dominait reçoit un de ses biens. S’ils étaient plusieurs, chacun en reçoit un. Le 7 reste à l’or : une pièce le change en 8 ou en 6. Si la partie commence avec assez de terres fermées pour tous, chacun en revendique une après les premiers villages, en commençant par le dernier joueur."
+      },
+      "lakes": {
+        "title": "Lacs",
+        "text": "Un vide où n’entre plus aucune tuile de la pile se remplit d’eau. Il ferme les terres autour, et nul ne le traverse en guerre."
+      },
+      "soldiers": {
+        "title": "Soldats et hoplites",
+        "text": "Les soldats attendent la guerre. À chacun de vos lancers, chacun peut apprendre ; après {drill} leçons, il compte pour deux. Vous pouvez aussi rallier jusqu’à {extra} hoplites de plus. Les derniers à jouer les paient un peu moins."
+      },
+      "last": {
+        "title": "Le dernier tour",
+        "text": "Une fois toutes les terres posées, chacun a un dernier tour sans dés pour dépenser ce qui lui reste. Les soldats se paient alors avec n’importe quels biens, au taux du marché."
+      }
+    },
+    "war": {
+      "muster": {
+        "title": "La paix est oubliée",
+        "text": "Chaque forêt, carrière ou champ est une zone. Hoplites et villages donnent une part de ses soldats, et ceux qui la partagent se battent aussitôt jusqu’au dernier. Forêts et carrières en lèvent bien plus que les champs."
+      },
+      "lead": {
+        "title": "Avantage",
+        "text": "Le vainqueur de la paix commence avec une armée au moins {least} % plus grande que toute autre. Aucune ne dépasse une autre de plus de {most} %, et chacun a au moins {zones} zones."
+      },
+      "levy": {
+        "title": "Nouveaux soldats",
+        "text": "Chaque tour en lève au moins 3 : un pour 3 tuiles de forêt ou carrière, un pour 9 de champ, un pour 2 villages (une cité compte double) et un pour les quatre terres. Le premier tour ajoute ceux que vous avez armés et un par {perReserve} points."
+      },
+      "strike": {
+        "title": "Attaquer",
+        "text": "Tous ceux qui tiennent debout dans votre zone lancent un dé, et tous ceux de la zone attaquée aussi. Le total le plus haut la prend ; l’égalité va au défenseur. Un de vos villages à côté de votre zone ajoute {edgeTown} à votre total et une ville {edgeCity}, en attaque comme en défense. Défendre une carrière ajoute {edgeQuarry}."
+      },
+      "wounds": {
+        "title": "Blessures et endurance",
+        "text": "Une zone prise perd tous ses défenseurs. Sinon, l’attaquant perd un soldat tous les {usual} points lancés par la défense. Le vainqueur n’a que des blessés : l’attaquant un tous les {usual} points lancés contre lui, le défenseur un tous les {held}. Les blessés défendent mais n’attaquent plus. Chaque attaque coûte un des {stamina} points d’endurance de la zone ; sans endurance, seule la moitié défend. Chaque tour rend un de chaque, ou tout à côté de votre village."
+      },
+      "march": {
+        "title": "Marcher",
+        "text": "Une fois par tour, déplacez des soldats vers une de vos zones voisines, ou vers toute zone où mènent vos routes."
+      },
+      "sea": {
+        "title": "La mer",
+        "text": "Un chenal relie les pâturages et les fermes de la côte qui se font face aux deux bouts d’une rangée de tuiles. On peut y débarquer, mais sans l’aide de ses villages. Personne ne débarque dans une forêt ou une carrière."
+      },
+      "win": {
+        "title": "Valeur",
+        "text": "Une forêt ou carrière vaut 2 par tuile, un champ 1 pour 2 tuiles. Un temple ajoute 1."
+      },
+      "concede": {
+        "title": "Se rendre",
+        "text": "À votre tour, vous pouvez vous rendre. Chacune de vos zones va au rival le plus proche avec un soldat pour la tenir, et les autres rentrent chez eux."
+      },
+      "grey": {
+        "title": "Les Gris",
+        "text": "Ils tiennent toutes les terres sans maître, et ne font jamais la paix. Après chaque manche ils grandissent, et peuvent prendre jusqu’à {captures} zones. Pour gagner, il faut les vaincre aussi. Tant qu’il vous reste des rivaux, ils reviennent à la fin du tour où ils ont été vaincus : dans une forêt et une carrière nouvelles sur la côte, avec au moins {returning} soldats dans chacune. Ils se reposent ensuite une manche."
+      },
+      "ramp": {
+        "title": "La guerre s’accélère",
+        "text": "À la première manche, chacun peut prendre une zone, à la deuxième deux, et ainsi de suite."
+      },
+      "truce": {
+        "title": "Trêves",
+        "text": "À votre tour, vous pouvez proposer une trêve à un autre joueur. Aucun ne peut attaquer l’autre avant que celui qui l’a proposée ait joué {truce} tours de plus. Personne ne peut en avoir deux à la fois, et les deux derniers joueurs aucune."
+      }
+    },
+    "godsTitle": "Bienfaits",
+    "gods": {
+      "zeus": {
+        "name": "Zeus",
+        "power": "Foudroie jusqu’à trois soldats dans une zone ennemie voisine, mais jamais le dernier."
+      },
+      "hera": {
+        "name": "Héra",
+        "power": "Personne ne peut attaquer une de vos zones jusqu’à votre prochain tour."
+      },
+      "poseidon": {
+        "name": "Poséidon",
+        "power": "Personne ne peut attaquer par la mer jusqu’à votre prochain tour."
+      },
+      "demeter": {
+        "name": "Déméter",
+        "power": "Lève un soldat dans chacune de vos zones de champs."
+      },
+      "athena": {
+        "name": "Athéna",
+        "power": "Ajoute 4 à votre total en défense jusqu’à votre prochain tour."
+      },
+      "apollo": {
+        "name": "Apollon",
+        "power": "Guérit tous vos blessés et rend toute l’endurance."
+      },
+      "artemis": {
+        "name": "Artémis",
+        "power": "Ajoute 6 à votre total quand vous attaquez depuis une forêt ce tour-ci."
+      },
+      "ares": {
+        "name": "Arès",
+        "power": "Ajoute 4 à votre total à chaque attaque ce tour-ci."
+      },
+      "aphrodite": {
+        "name": "Aphrodite",
+        "power": "Une zone ennemie voisine d’au plus deux soldats vous rejoint."
+      },
+      "hephaestus": {
+        "name": "Héphaïstos",
+        "power": "Lève quatre soldats dans une de vos carrières."
+      },
+      "hermes": {
+        "name": "Hermès",
+        "power": "Ce tour-ci, marchez autant que vous voulez entre toutes vos zones."
+      },
+      "dionysus": {
+        "name": "Dionysos",
+        "power": "Une zone ennemie voisine perd toute son endurance."
+      }
+    },
+    "patrons": {
+      "hestia": "Hestia",
+      "selene": "Séléné",
+      "helios": "Hélios",
+      "hades": "Hadès",
+      "nike": "Niké",
+      "pan": "Pan",
+      "persephone": "Perséphone",
+      "hecate": "Hécate",
+      "tyche": "Tyché",
+      "iris": "Iris"
+    },
+    "draw": "Piochez une tuile",
+    "rotate": "Pivoter",
+    "ahead": "En tête",
+    "hoplitesOf": "{count} hoplites sur {all} encore à placer",
+    "help": {
+      "draw": "Retourne la tuile du dessus. Vous choisissez ensuite où la poser.",
+      "walled": "Une fois fermée, elle rapporte {walledTile} points par tuile à qui y a le plus d’hoplites : {points} à sa taille actuelle. Elle reçoit ensuite son propre numéro et vous donne : {good}, chaque fois qu’il sort.",
+      "field": "À la fin, il rapporte {openField} points par forêt ou carrière fermée voisine. S’il est entouré avant, votre hoplite rentre et il reçoit son propre numéro, qui vous donne : {good}.",
+      "temple": "Un prêtre y gagne {temple} points et la faveur du dieu quand six tuiles entourent le temple.",
+      "nobody": "Vous en avez {all}, et chacun ne rentre que lorsque sa terre est fermée. Sans hoplite, vous ne pouvez rien revendiquer.",
+      "road": "Mène vers de nouveaux villages et rapporte un or quand une tuile voisine sort. En guerre, les armées la suivent.",
+      "town": "{town} points, et un bien de chaque terre qu’il touche. En guerre, il lève et soigne des soldats.",
+      "city": "{city} points de plus, deux fois les biens d’un village et deux fois ses soldats en guerre. Elle remplace un de vos villages.",
+      "arms": "Gardé en réserve jusqu’à la guerre, où il rejoint votre armée à votre premier tour. À chacun de vos lancers il peut apprendre, surtout si le résultat est élevé. Qui a tout appris compte pour deux.",
+      "trade": "Trois exemplaires d’un bien en achètent un autre, ou deux si vous avez fermé une terre qui le donne. Vous pouvez aussi traiter avec un autre joueur.",
+      "theirs": "Cela aide un rival, et aucune de vos terres.",
+      "hoplite": "Un hoplite de plus pour revendiquer des terres, définitivement. Il y en a trois, chacun plus cher que le précédent. Qui joue plus tard paie un peu moins.",
+      "tradeLocked": "Le commerce s’ouvre à votre deuxième tour."
+    },
+    "closing": "{land} : fermé. Son numéro est…",
+    "chapters": {
+      "land": "Terre",
+      "yields": "Revenus",
+      "growth": "Construction",
+      "before": "Début",
+      "turn": "Tour",
+      "end": "Victoire"
+    },
+    "steps": {
+      "roll": "Lancer",
+      "claim": "Prendre",
+      "build": "Bâtir",
+      "play": "Poser"
+    },
+    "size": "Taille",
+    "itsNumber": "Son numéro",
+    "tilesFrom": "{count}+ tuiles",
+    "pair": "{pair} est un seul numéro : l’un ou l’autre paie les deux.",
+    "standings": "Où en est chacun",
+    "goodsHelp": {
+      "wood": "Vient des forêts. Pour les routes et les villages.",
+      "stone": "Vient des carrières. Pour les routes, les villages et les cités.",
+      "wool": "Vient des pâturages. Pour les villages et les soldats.",
+      "food": "Vient des champs. Pour les villages, les cités et les soldats.",
+      "gold": "Vient des routes voisines des tuiles qui sortent, et de chaque 7. Pour les cités et les soldats."
+    },
+    "upcoming": "Prochains tours, dans l’ordre",
+    "mode": "Tuiles",
+    "modes": {
+      "standard": "Normales",
+      "chaos": "Chaos"
+    },
+    "modeHints": {
+      "standard": "Des terres en tiers et en moitiés, faciles à assembler",
+      "chaos": "Des terres jusqu’au sixième, souvent impossibles à caser"
+    },
+    "grey": "les Gris",
+    "opening": "Qui commence ?",
+    "openingTie": "Égalité ! On relance.",
+    "openingPlace": "{place, selectordinal, one {#er} other {#e}}",
+    "openingRolls": "{name} a obtenu {rolls}",
+    "continue": "Continuer",
+    "goodNames": {
+      "wood": "Bois",
+      "stone": "Pierre",
+      "wool": "Laine",
+      "food": "Vivres",
+      "gold": "Or"
+    },
+    "goodAt": "{count, plural, =1 {{good} {number}} other {# × {good} {number}}}",
+    "noYield": "Ne donne rien",
+    "idleRoad": "Ne rapporte pas d’or et ne mène à aucun lieu pour un village.",
+    "spots": {
+      "mine": "Agrandit la vôtre : {land}",
+      "theirs": "Agrandit celle de {names} : {land}",
+      "nobody": "À côté de {count, plural, one {# tuile} other {# tuiles}}"
+    },
+    "tradeOpen": "Vous pouvez désormais commercer.",
+    "missing": "Il manque : {goods}",
+    "recruit": "Un hoplite de plus",
+    "armedWorth": "{count} armés, qui en valent {worth} en guerre",
+    "withinLimit": "{count} sur {limit} au prix normal.",
+    "beyondLimit": "{count} sur {limit}. Le prochain coûte {times} fois le prix normal.",
+    "offerFrom": "{other}, {name} vous propose {give} contre {get}.",
+    "conquests": "{count, plural, =0 {Vous ne pouvez plus prendre de zone ce tour-ci.} one {Vous pouvez encore prendre # zone ce tour-ci.} other {Vous pouvez encore prendre # zones ce tour-ci.}}",
+    "warSteps": {
+      "raise": "Lever",
+      "strike": "Frapper",
+      "march": "Marcher",
+      "outlast": "Durer"
+    },
+    "coin": {
+      "question": "Un 7 ne donne que de l’or. Face en fait un 8, pile un 6.",
+      "heads": "Face",
+      "tails": "Pile"
+    },
+    "truce": {
+      "name": "Trêve",
+      "help": "Aucun de vous ne peut attaquer l’autre avant que vous ayez joué {turns} tours de plus.",
+      "choose": "Qui devrait déposer les armes ?",
+      "refused": "{name} ne voit pas l’intérêt d’une trêve.",
+      "ask": "{name}, {other} vous propose une trêve de {turns} tours. Acceptez-vous ?",
+      "until": "En trêve avec {other}, jusqu’à la fin du tour de {by} à la manche {round}"
+    },
+    "channel": "Chenal {letter}, de {from} à {to}",
+    "chance": "{chance, number, percent} de gagner",
+    "dice": "{count, plural, one {# dé} other {# dés}} +{bonus}"
+  }
+}

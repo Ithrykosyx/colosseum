@@ -1,0 +1,485 @@
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { I18nProvider } from '@colosseum/core/i18n';
+import en from '@colosseum/core/messages/en.json';
+import { AppShell } from '@colosseum/ui/components/AppShell';
+import { choose } from '@/pallas/engine/bot';
+import { newGame, play, replay } from '@/pallas/engine/game';
+import { hoplitesOf, spotsOf, stakes } from '@/pallas/engine/peace';
+import {
+  EMPTY_HAND,
+  PATRONS,
+  soldiers,
+  total,
+  type Action,
+  type Game,
+} from '@/pallas/engine/state';
+import { heldBy, landOf, marches, targets, zoneOf } from '@/pallas/engine/war';
+import { Pallas } from '@/pallas/Pallas';
+import { gameStore, saveGame } from '@/pallas/save';
+import { Trade } from '@/pallas/Trade';
+
+const NAMES = en.pallas.patrons;
+
+const nameIn = (game: Game, player: number) => NAMES[game.players[player]?.patron ?? 'pan'];
+/** What can be chosen on the map, but not how it is looked at. */
+const marks = (name: RegExp) =>
+  within(screen.getByRole('group', { name: 'Map of the land' })).getAllByRole('button', { name });
+const PLACES = /^(Beside|Extends)/;
+const YIELDS = /\d|Gives nothing/;
+
+function open() {
+  const view = render(
+    <I18nProvider>
+      <Pallas />
+    </I18nProvider>,
+  );
+  return { user: userEvent.setup(), ...view };
+}
+
+/** Saves a game that the computer has played, for everyone, up to some point. People go by turn. */
+function playUntil(isThere: (game: Game) => boolean, people: number[], count = 2) {
+  const setup = {
+    players: Array.from({ length: count }, (_, index) => ({
+      patron: PATRONS[index] ?? 'pan',
+      bot: true,
+    })),
+    length: 'short' as const,
+    mode: 'standard' as const,
+    seed: 6,
+  };
+  newGame(setup).opening.forEach(({ seat }, turn) => {
+    const player = setup.players[seat];
+    if (player) player.bot = !people.includes(turn);
+  });
+  let game = newGame(setup);
+  const actions: Action[] = [];
+  while (!isThere(game)) {
+    const action = choose(game);
+    const next = action && play(game, action);
+    if (!next) throw new Error(`Never got there, but to ${game.phase}`);
+    actions.push(action);
+    game = next;
+  }
+  saveGame(setup, actions);
+  return game;
+}
+
+beforeEach(() => {
+  // jsdom has neither, so these also show that the game can be played without a picture.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  // Nor does it know what people prefer. With less motion, dice are not thrown but shown.
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  gameStore.clear();
+});
+
+it('rolls for the turns, and settles with the keyboard', async () => {
+  const { user } = open();
+  // Whoever begins, it is a person.
+  for (const person of screen.getAllByRole('radio', { name: 'Person' })) await user.click(person);
+  await user.click(screen.getByRole('button', { name: 'Begin' }));
+  const opening = screen.getByRole('region', { name: 'Who goes first?' });
+  expect(within(opening).getAllByRole('listitem')).toHaveLength(3);
+  within(opening).getByText('1st');
+  expect(screen.queryByText('Choose a corner for your first town.')).toBeNull();
+
+  await user.click(within(opening).getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Choose a corner for your first town.');
+  expect(screen.queryByRole('region', { name: 'Who goes first?' })).toBeNull();
+  screen.getByText(/Your browser cannot draw the land/);
+  marks(YIELDS)[0]?.focus();
+  await user.keyboard('{Enter}');
+  screen.getByText('Now choose where your first road goes.');
+  marks(YIELDS)[0]?.focus();
+  await user.keyboard(' ');
+  expect(gameStore.get()?.actions).toHaveLength(1);
+  expect(gameStore.get()?.setup.players[0]).toEqual({ patron: 'nike', bot: false });
+});
+
+it('offers each player the patrons that nobody else has', async () => {
+  const { user } = open();
+  await user.click(screen.getByRole('combobox', { name: 'Player 1' }));
+  const names = screen.getAllByRole('option').map(({ textContent }) => textContent);
+  expect(names).toContain('Nike');
+  expect(names).not.toContain('Hades');
+  expect(names).toHaveLength(PATRONS.length - 2);
+  await user.click(screen.getByRole('option', { name: 'Tyche' }));
+
+  // A new player is given the first that is free, in an order that never changes.
+  await user.click(screen.getByRole('button', { name: 'Add' }));
+  await user.click(screen.getByRole('button', { name: 'Begin' }));
+  expect(gameStore.get()?.setup.players).toEqual([
+    { patron: 'tyche', bot: false },
+    { patron: 'hades', bot: true },
+    { patron: 'persephone', bot: true },
+    { patron: 'hestia', bot: true },
+  ]);
+});
+
+it('has the rules at hand before the game begins', () => {
+  open();
+  screen.getByRole('heading', { name: 'Laying tiles' });
+});
+
+it('shows whose turns come next, in order', () => {
+  const game = playUntil(({ phase, turn }) => phase === 'roll' && turn === 0, [0], 4);
+  open();
+  const next = screen.getByRole('list', { name: 'Next turns, in order' });
+  const names = within(next)
+    .getAllByRole('listitem')
+    .map(({ textContent }) => textContent);
+  expect(names).toEqual([1, 2, 3].map((player) => nameIn(game, player)));
+});
+
+it('lets people claim land that is closed from the start', async () => {
+  const game = playUntil(({ phase }) => phase === 'stake', [0, 1]);
+  const { user } = open();
+  screen.getByText('Some land is closed already. Which will you claim?');
+  const actions = screen.getByRole('region', { name: 'Your move' });
+  const options = within(actions).getAllByRole('button');
+  expect(options).toHaveLength(stakes(game).length);
+  if (options[0]) await user.click(options[0]);
+  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'stake', region: stakes(game)[0]?.id });
+});
+
+it('goes on where it was left, and shows whose hand it is only to them', async () => {
+  const game = playUntil(({ phase, turn }) => phase === 'roll' && turn === 1, [0, 1]);
+  const { user } = open();
+  expect(screen.queryByRole('list', { name: 'Your goods' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: `I am ${nameIn(game, 1)}` }));
+  const hand = screen.getByRole('list', { name: 'Your goods' });
+  expect(within(hand).getAllByRole('listitem')[0]?.textContent).toBe(
+    `${game.players[1]?.hand.wood}wood`,
+  );
+  // Once over the map, and once below with everything else.
+  const [overMap, below] = screen.getAllByRole('button', { name: 'Roll' });
+  expect(below).toBeDefined();
+  if (overMap) await user.click(overMap);
+  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'roll' });
+});
+
+it('draws a tile from the pile, and turns and lays it from over the map', async () => {
+  const canTurn = (game: Game) => {
+    const [spot] = spotsOf(game).spots;
+    return (spot?.turns.length ?? 0) > 1;
+  };
+  playUntil(
+    (game) => {
+      const drawn = game.phase === 'draw' ? play(game, { type: 'draw' }) : null;
+      return drawn !== null && canTurn(drawn);
+    },
+    [0, 1],
+  );
+  const { user } = open();
+  const ready = screen.queryByRole('button', { name: /^I am/ });
+  if (ready) await user.click(ready);
+  await user.click(screen.getByRole('button', { name: 'Draw a tile' }));
+  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'draw' });
+
+  const map = within(screen.getByRole('group', { name: 'Map of the land' }));
+  const [place] = marks(PLACES);
+  if (place) await user.click(place);
+  // Once over the tile, and once below with a word beside the icon.
+  expect(screen.getAllByRole('button', { name: 'Rotate' })).toHaveLength(2);
+  await user.click(map.getByRole('button', { name: 'Rotate' }));
+  await user.click(map.getByRole('button', { name: 'Lay it here' }));
+  const [laid] = gameStore.get()?.actions.slice(-1) ?? [];
+  expect(laid).toMatchObject({ type: 'lay' });
+  expect(laid?.type === 'lay' && laid.turn).not.toBe(0);
+});
+
+it('offers no turning where a tile fits in one way only', async () => {
+  const isStuck = (game: Game) => {
+    const [spot] = spotsOf(game).spots;
+    return spot?.turns.length === 1;
+  };
+  playUntil((game) => game.phase === 'explore' && isStuck(game), [0, 1]);
+  const { user } = open();
+  const ready = screen.queryByRole('button', { name: /^I am/ });
+  if (ready) await user.click(ready);
+  const [place] = marks(PLACES);
+  if (place) await user.click(place);
+  expect(screen.getAllByRole('button', { name: 'Lay it here' })).toHaveLength(2);
+  expect(screen.queryByRole('button', { name: 'Rotate' })).toBeNull();
+});
+
+it('shows how many hoplites are left', () => {
+  const game = playUntil(({ phase, hoplites }) => phase === 'roll' && hoplites.length > 2, [0], 2);
+  open();
+  const all = hoplitesOf(game, 0);
+  const left = all - game.hoplites.filter(({ player }) => player === 0).length;
+  screen.getByRole('img', { name: `${left} of ${all} hoplites left to place` });
+});
+
+it('shows how many cards and hoplites everyone has, but not which cards', () => {
+  const game = playUntil(({ phase, turn }) => phase === 'roll' && turn === 0, [0], 3);
+  open();
+  const standings = screen.getByRole('list', { name: 'How everyone is doing' });
+  const rows = within(standings).getAllByRole('listitem');
+  expect(rows).toHaveLength(3);
+  rows.forEach((row, player) => {
+    const cards = total(game.players[player]?.hand ?? EMPTY_HAND);
+    const away = game.hoplites.filter((each) => each.player === player).length;
+    expect(row.textContent).toContain(`${cards} card`);
+    expect(row.textContent).toContain(`${hoplitesOf(game, player) - away} hoplite`);
+    expect(row.textContent).not.toMatch(/wood|stone|wool|food|gold/);
+  });
+});
+
+it('slides the rules out and in', async () => {
+  playUntil(({ phase }) => phase === 'roll', [0, 1]);
+  const { user } = open();
+  const tab = screen.getByRole('button', { name: 'Quick rules' });
+  expect(tab.getAttribute('aria-expanded')).toBe('false');
+  await user.click(tab);
+  expect(tab.getAttribute('aria-expanded')).toBe('true');
+  await user.click(tab);
+  expect(tab.getAttribute('aria-expanded')).toBe('false');
+});
+
+it('opens one drawer at a time on a narrow screen, where they share a side', async () => {
+  playUntil(({ phase }) => phase === 'roll', [0, 1]);
+  const { user } = open();
+  const [rules, score] = ['Quick rules', 'Score'].map((name) =>
+    screen.getByRole('button', { name }),
+  );
+  if (!rules || !score) throw new Error('There are no tabs');
+  await user.click(rules);
+  await user.click(score);
+  expect(score.getAttribute('aria-expanded')).toBe('true');
+  expect(rules.getAttribute('aria-expanded')).toBe('false');
+});
+
+it('ends the peace without opening the score, and counts land from then on', async () => {
+  // The last move before the land is judged, so that the end of peace is seen.
+  playUntil(
+    (game) => game.phase === 'last' && play(game, { type: 'end' })?.phase === 'verdict',
+    [0, 1],
+  );
+  const { user } = open();
+  const ready = screen.queryByRole('button', { name: /^I am/ });
+  if (ready) await user.click(ready);
+  await user.click(screen.getByRole('button', { name: 'End turn' }));
+  screen.getByText(/^All land is laid\./);
+  const tab = screen.getByRole('button', { name: 'Score' });
+  expect(tab.getAttribute('aria-expanded')).toBe('false');
+  await user.click(tab);
+  screen.getByText(/Worth of the land held/);
+  await user.click(screen.getByRole('button', { name: 'To war' }));
+  screen.getByText(/to place. Choose one of your zones/);
+});
+
+it('keeps trade locked on the first turn, and opens it on the second', () => {
+  const trade = () => screen.getByRole('button', { name: 'Trade' });
+  playUntil(({ phase, turns }) => phase === 'build' && turns === 0, [0]);
+  const { unmount } = open();
+  expect(trade()).toHaveProperty('disabled', true);
+  expect(screen.queryByText('You can trade from now on.')).toBeNull();
+  unmount();
+
+  playUntil(({ phase, turns }) => phase === 'build' && turns === 2, [0]);
+  open();
+  expect(trade()).toHaveProperty('disabled', false);
+  screen.getByText('You can trade from now on.');
+});
+
+it('keeps the buttons of a turn there while someone else plays', () => {
+  playUntil(({ phase, turn }) => phase === 'roll' && turn === 1, [0]);
+  open();
+  for (const name of ['Trade', 'End turn']) {
+    expect(screen.getByRole('button', { name })).toHaveProperty('disabled', true);
+  }
+});
+
+const shown = (name: string) => screen.getByRole('combobox', { name }).textContent;
+
+it('begins a trade with the best deal there is, for what is missing', () => {
+  const game = playUntil(({ phase, turns }) => phase === 'build' && turns === 2, [0]);
+  const [first] = game.players;
+  if (first) first.hand = { wood: 1, stone: 5, wool: 4, food: 0, gold: 1 };
+  render(
+    <I18nProvider>
+      <Trade game={{ ...game, deeds: [] }} act={vi.fn()} onBack={vi.fn()} />
+    </I18nProvider>,
+  );
+  expect([shown('Trade with'), shown('Give'), shown('Get')]).toEqual(['Market', '3 Stone', 'Food']);
+});
+
+it('can end where the peace does, and the most points win', async () => {
+  const game = playUntil(({ phase }) => phase === 'verdict', [0, 1]);
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: 'End the game here' }));
+  const best = game.players.reduce((one, other) => (other.score > one.score ? other : one));
+  screen.getByText(`${NAMES[best.patron]} wins.`);
+  screen.getByText(/The land stays at peace/);
+});
+
+it('lets a player concede, once they are sure, and goes on while the Grey hold land', async () => {
+  const game = playUntil(({ phase }) => phase === 'levy', [0, 1]);
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: 'Concede' }));
+  await user.click(screen.getByRole('button', { name: 'Give your land to your nearest rivals?' }));
+  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'concede' });
+  const standings = screen.getByRole('list', { name: 'How everyone is doing' });
+  const [first, second, grey] = within(standings).getAllByRole('listitem');
+  expect((game.turn === 0 ? first : second)?.textContent).toContain('0 zones');
+  expect(grey?.textContent).toMatch(/^the Grey/);
+  screen.getByText(/to place. Choose one of your zones/);
+});
+
+it('makes a truce once the other player has agreed', async () => {
+  const game = playUntil(({ phase }) => phase === 'levy', [0, 1, 2], 3);
+  const partner = (game.turn + 1) % 3;
+  const other = nameIn(game, partner);
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: 'Truce' }));
+  await user.click(screen.getByRole('button', { name: other }));
+  await user.click(screen.getByRole('button', { name: 'Refuse' }));
+  screen.getByText(`${other} sees no need for a truce.`);
+  await user.click(screen.getByRole('button', { name: 'Back' }));
+
+  await user.click(screen.getByRole('button', { name: 'Truce' }));
+  await user.click(screen.getByRole('button', { name: other }));
+  await user.click(screen.getByRole('button', { name: 'Accept' }));
+  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'truce', with: partner });
+  expect(screen.queryByRole('button', { name: 'Truce' })).toBeNull();
+  expect(screen.getAllByText(/^At truce with/)).toHaveLength(2);
+});
+
+it('offers no truce to the last two', () => {
+  playUntil(({ phase }) => phase === 'levy', [0, 1]);
+  open();
+  screen.getByText(/to place. Choose one of your zones/);
+  expect(screen.queryByRole('button', { name: 'Truce' })).toBeNull();
+});
+
+/** What a zone is called on the map: its land, whose it is and how many stand there. */
+const zoneName = (game: Game, region: number) => {
+  const zone = zoneOf(game, region);
+  const owner = zone?.owner ?? null;
+  const name = owner === null ? 'the Grey' : nameIn(game, owner);
+  const land = en.pallas.lands[landOf(game, region)];
+  return `${land}, ${name}, ${zone ? soldiers(zone) : 0}`;
+};
+const isMark = (name: string) => (label: string) => label === name || label.startsWith(`${name} ·`);
+const pressed = (name: string) =>
+  screen
+    .getAllByRole('button', { name: isMark(name) })
+    .some((mark) => mark.getAttribute('aria-pressed') === 'true');
+
+it('names both ends of an attack, and goes on from the zone that was taken', async () => {
+  const strikeIn = (game: Game) => {
+    const action = game.phase === 'attack' && game.turn === 0 ? choose(game) : null;
+    return action?.type === 'strike' ? action : null;
+  };
+  const isTaken = (game: Game) => {
+    const action = strikeIn(game);
+    const next = action && play(game, action);
+    if (next?.phase !== 'occupy') return false;
+    // There must be more to do from there, or nothing would be chosen.
+    const base = zoneOf(next, action?.from ?? -1);
+    const after = play(next, { type: 'occupy', count: base ? soldiers(base) - 1 : 1 });
+    return after?.phase === 'attack' && targets(after, action?.to ?? -1).length > 0;
+  };
+  const game = playUntil(isTaken, [0, 1]);
+  const action = strikeIn(game);
+  if (!action) throw new Error('There was no strike');
+  const { user } = open();
+  const pick = async (region: number) => {
+    const [mark] = screen.getAllByRole('button', { name: isMark(zoneName(game, region)) });
+    if (mark) await user.click(mark);
+  };
+  screen.getByText(/^Drag one of your armies/);
+  await pick(action.from);
+  expect(pressed(zoneName(game, action.from))).toBe(true);
+  await pick(action.to);
+  screen.getByText(/\d+% to win/);
+  await user.click(screen.getByRole('button', { name: 'Strike' }));
+  expect(gameStore.get()?.actions.at(-1)).toEqual(action);
+
+  await user.click(screen.getByRole('button', { name: /^Move \d+ in$/ }));
+  const { setup, actions } = gameStore.get() ?? {};
+  const after = setup && actions ? replay(setup, actions).game : game;
+  expect(pressed(zoneName(after, action.to))).toBe(true);
+});
+
+it('marches only once that was chosen, so that a click on an own zone never means both', async () => {
+  const wayIn = (game: Game) => {
+    if (game.phase !== 'attack' || game.turn !== 0 || !game.war) return null;
+    const names = game.war.zones.map(({ region }) => zoneName(game, region));
+    const isKnown = (region: number) =>
+      names.filter((name) => name === zoneName(game, region)).length === 1;
+    const ways = heldBy(game.war, 0).flatMap(({ region: from }) =>
+      marches(game, from).map((to) => ({ from, to })),
+    );
+    return ways.find(({ from, to }) => isKnown(from) && isKnown(to)) ?? null;
+  };
+  const game = playUntil((each) => wayIn(each) !== null, [0, 1]);
+  const way = wayIn(game);
+  if (!way) throw new Error('There was no way to march');
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: zoneName(game, way.from) }));
+  await user.click(screen.getByRole('button', { name: 'March' }));
+  await user.click(screen.getByRole('button', { name: zoneName(game, way.to) }));
+  await user.click(screen.getByRole('button', { name: /^March with \d+$/ }));
+  expect(gameStore.get()?.actions.at(-1)).toMatchObject({ type: 'march', ...way });
+});
+
+it('skips to the war from the console, and only once', async () => {
+  playUntil(({ phase }) => phase === 'roll', [0, 1]);
+  const { user } = open();
+  await user.keyboard('~');
+  const command = screen.getByLabelText('Command');
+  await user.type(command, 'skip_stage_2{Enter}');
+  screen.getByText('Unknown command.');
+  expect(screen.queryByText('Done.')).toBeNull();
+  await user.type(command, 'skip_stage_1{Enter}');
+  screen.getByText('Done.');
+  screen.getByText(/to place. Choose one of your zones/);
+  await user.type(command, 'skip_stage_1{Enter}');
+  screen.getByText('Not possible right now.');
+});
+
+it('goes back to the players when the app is restarted', async () => {
+  playUntil(({ phase }) => phase === 'roll', [0, 1]);
+  const user = userEvent.setup();
+  render(
+    <AppShell app="pallas">
+      <Pallas />
+    </AppShell>,
+  );
+  expect(screen.queryByRole('button', { name: 'Begin' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Open quick access' }));
+  await user.click(screen.getByRole('button', { name: 'Restart this app' }));
+  screen.getByRole('button', { name: 'Begin' });
+  expect(gameStore.get()).toBeNull();
+});
+
+it('gives a game up only when asked twice', async () => {
+  playUntil(({ phase }) => phase === 'roll', [0, 1]);
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: 'Score' }));
+  await user.click(screen.getByRole('button', { name: 'New game' }));
+  expect(gameStore.get()).not.toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Give up this game?' }));
+  expect(gameStore.get()).toBeNull();
+  screen.getByRole('button', { name: 'Begin' });
+});

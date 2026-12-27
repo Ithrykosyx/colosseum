@@ -1,0 +1,126 @@
+.sky {
+  overflow: hidden;
+  padding-top: 1rem;
+  background: linear-gradient(#090b24, #232a66);
+}
+
+[data-theme='light'] .sky {
+  background: linear-gradient(#4a63a8, #a9bfe6);
+}
+
+.heading,
+.main {
+  width: min(60rem, 100%);
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem;
+}
+
+.heading h1 {
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  letter-spacing: 0.04em;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.main {
+  display: grid;
+  gap: 2.75rem;
+  padding-top: 0;
+  padding-bottom: 5rem;
+}
+
+.main h2 {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.5rem;
+}
+
+/* Two across on a phone and three on a desk, however many apps there come to be. */
+.apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(9rem, 30%), 1fr));
+  gap: clamp(0.75rem, 2.5vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app {
+  position: relative;
+  display: grid;
+  align-content: start;
+  height: 100%;
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  text-decoration: none;
+  transition:
+    border-color 160ms,
+    translate 160ms;
+}
+
+a.app:hover {
+  border-color: var(--accent);
+  translate: 0 -3px;
+}
+
+.name {
+  margin-top: 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.6vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+
+.app[data-planned] {
+  border-style: dashed;
+  background: none;
+}
+
+.app[data-planned] > span:first-child {
+  filter: grayscale(0.75) opacity(0.6);
+}
+
+/* The badge, laid over the corner of the picture. */
+.app[data-planned] > span:last-child {
+  position: absolute;
+  top: 1.6rem;
+  right: 1.6rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.card {
+  display: block;
+  padding: 0.4rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.75rem 0 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--accent);
+}

@@ -1,0 +1,33 @@
+.arena {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: clamp(11rem, 30vw, 17rem);
+}
+
+.star,
+.moon {
+  fill: #eef1ff;
+}
+
+.wall {
+  fill: #cdbb95;
+}
+
+.arch {
+  fill: #2a2145;
+}
+
+.trim {
+  fill: none;
+  stroke: #8f7c55;
+  stroke-width: 2.5;
+}
+
+.ground {
+  fill: #8f7c55;
+}
+
+[data-theme='light'] .wall {
+  fill: #ead9b4;
+}

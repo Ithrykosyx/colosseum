@@ -1,0 +1,183 @@
+.page {
+  width: min(76rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 4rem;
+}
+
+.columns {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 60.01rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.column,
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.columns h3 {
+  font-size: 1.05rem;
+}
+
+.columns .own,
+.list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A person's own words, so not in the capitals-only display face. */
+.columns .own {
+  font-family: inherit;
+  font-size: 1.35rem;
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+.why {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.inline > div:first-child {
+  flex: 1 1 11rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.list,
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.list small {
+  display: block;
+  color: var(--muted);
+}
+
+.checkIn {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend [data-outcome] {
+  display: flex;
+}
+
+.columns [data-outcome='held'] {
+  color: var(--success);
+}
+
+.columns [data-outcome='struggled'] {
+  color: var(--accent);
+}
+
+.columns [data-outcome='slipped'] {
+  color: var(--danger);
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+  line-height: 0;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0.2;
+}
+
+.written {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+.marks ~ .written {
+  position: absolute;
+  bottom: 3px;
+}

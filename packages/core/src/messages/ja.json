@@ -1,0 +1,1170 @@
+{
+  "quickAccess": {
+    "label": "クイックアクセス",
+    "open": "クイックアクセスを開く",
+    "close": "クイックアクセスを閉じる",
+    "home": "コロッセオに戻る",
+    "restart": "このアプリをやり直す",
+    "useLight": "ライトモードに切り替える",
+    "useDark": "ダークモードに切り替える",
+    "vision": "色覚",
+    "language": "言語",
+    "ai": "AIキー",
+    "closePanel": "パネルを閉じる"
+  },
+  "select": {
+    "search": "検索",
+    "none": "一致するものがありません。"
+  },
+  "console": {
+    "title": "コンソール",
+    "command": "コマンド",
+    "close": "コンソールを閉じる",
+    "done": "実行しました。",
+    "notNow": "今は実行できません。",
+    "unknown": "不明なコマンドです。"
+  },
+  "vision": {
+    "hint": "すべての画面の配色を変え、色の区別に頼らずに使えるようにします。",
+    "default": "すべての色",
+    "protanopia": "1型2色覚(赤が見えにくい)",
+    "deuteranopia": "2型2色覚(緑が見えにくい)",
+    "tritanopia": "3型2色覚(青が見えにくい)",
+    "achromatopsia": "1色覚(色の区別なし)"
+  },
+  "ai": {
+    "hint": "ご自身のキーをお使いください。キーはこのブラウザにのみ保存され、ここにあるすべてのアプリで使えます。",
+    "warning": "利用上限額を低く設定したキーを使い、共用のパソコンでは必ず削除してください。",
+    "provider": "プロバイダー",
+    "anthropic": "Claude",
+    "openai": "ChatGPT",
+    "google": "Gemini",
+    "key": "APIキー",
+    "save": "確認して保存",
+    "remove": "キーを削除",
+    "saved": "保存済みの{provider}のキー：{masked}",
+    "checking": "キーを確認しています…",
+    "malformed": "APIキーの形式ではないようです。",
+    "valid": "キーは有効です。保存しました。",
+    "rejected": "{provider}がキーを拒否したか、モデル一覧の取得が許可されていません。キーは保存されませんでした。",
+    "unreachable": "{provider}に接続できなかったため、キーは保存されませんでした。もう一度お試しください。",
+    "blocked": "ブラウザの設定により、保存されたキーを変更できませんでした。このサイトのデータ保存を許可してから、もう一度お試しください。"
+  },
+  "hub": {
+    "title": "コロッセオ",
+    "eyebrow": "ようこそ",
+    "tagline": "ゲーム、ツール、実験作を、ひとつ屋根の下に。",
+    "apps": "アプリ",
+    "planned": "予定",
+    "workshop": "工房",
+    "workshopTitle": "コンポーネントライブラリ",
+    "workshopText": "コロッセオで使われているボタン、アイコン、パネルのすべて。どれも手作りです。",
+    "footprint": "ほかの場所",
+    "github": "GitHub",
+    "githubText": "ソースコードとほかのプロジェクト"
+  },
+  "gallery": {
+    "title": "コンポーネントライブラリ",
+    "intro": "共通コンポーネントをすべて実際に動く形で紹介します。クイックアクセスでテーマや色覚を変えると、見た目の変化を確かめられます。",
+    "components": "コンポーネント",
+    "icons": "アイコン",
+    "sampleAction": "主な操作",
+    "sampleQuiet": "控えめな操作",
+    "sampleDisabled": "利用不可",
+    "sampleField": "名前",
+    "sampleFieldHint": "入力欄の下に表示されます",
+    "sampleSlider": "明るさ",
+    "sampleChoice": "神を選ぶ",
+    "artemis": "アルテミス",
+    "apollo": "アポロン",
+    "athena": "アテナ",
+    "info": "知っておくと役立つ情報です。",
+    "success": "成功しました。",
+    "danger": "問題が発生しました。",
+    "sampleRowText": "アプリやリンクの一覧に使う行",
+    "samplePanel": "パネル",
+    "samplePanelText": "クイックアクセスから開く設定を収めます。",
+    "sampleCheckbox": "夜の星",
+    "sampleColor": "色を選ぶ",
+    "sampleNumber": "柱の数",
+    "sampleToggles": "神々を選ぶ",
+    "sampleConfirm": "選択を消す",
+    "sampleConfirmSure": "本当に消しますか？",
+    "sampleConfirmCancel": "残しておく",
+    "sampleCardText": "ページの一部分。何でも入れられます。",
+    "sampleDisclosure": "必要になるまで折りたたまれています",
+    "sampleTime": "時刻",
+    "sampleUnfold": "もっと見る",
+    "sampleGrand": "始める"
+  },
+  "apps": {
+    "erebus": {
+      "name": "エレボス",
+      "tag": "ゲーム",
+      "tagline": "何かが潜む暗闇を、手探りで進め。"
+    },
+    "prometheus": {
+      "name": "プロメテウス",
+      "tag": "壁紙",
+      "tagline": "色と光から、壁紙を削り出そう。"
+    },
+    "mnemosyne": {
+      "name": "ムネモシュネ",
+      "tag": "類語辞典",
+      "tagline": "ことばを集めて、記憶に刻もう。"
+    },
+    "sophrosyne": {
+      "name": "ソフロシュネ",
+      "tag": "日記",
+      "tagline": "一日ずつ、心の均衡を保つ。"
+    },
+    "pallas": {
+      "name": "パラス",
+      "tag": "戦略",
+      "tagline": "平和のうちに土地を拓き、やがてそれをめぐって戦う。"
+    }
+  },
+  "erebus": {
+    "begin": "闇に入る",
+    "calibrate": "明るさを調整",
+    "calibrateTitle": "入る前に",
+    "calibrateText": "できれば部屋を暗くしてください。手形がかろうじて見えるくらいに明るさを調整します。",
+    "brightness": "明るさ",
+    "ready": "かろうじて見える",
+    "paused": "一時停止中",
+    "resume": "再開",
+    "leave": "タイトルに戻る",
+    "controls": "操作方法",
+    "move": "移動",
+    "moveKeys": "W A S D",
+    "look": "見回す",
+    "lookKeys": "マウスまたは矢印キー",
+    "hands": "手で探る",
+    "handsKeys": "1",
+    "lidar": "スキャナーを持つ",
+    "lidarKeys": "2",
+    "scan": "スキャン",
+    "scanKeys": "クリック、長押し、またはスペース",
+    "dim": "明るさ",
+    "dimKeys": "− と +",
+    "pause": "一時停止",
+    "pauseKeys": "Esc",
+    "equipped": "装備中",
+    "handsName": "手",
+    "lidarName": "スキャナー",
+    "warning": "ほぼ完全な暗闇、突然の閃光、大きく揺れる視点、目に見えない存在の表現が含まれます。",
+    "needsKeyboard": "エレボスにはキーボードが必要なため、この端末ではまだ遊べません。",
+    "unsupported": "エレボスに必要な3Dグラフィックス(WebGL 2)を、このブラウザでは開始できませんでした。",
+    "lockFailed": "ブラウザがマウス操作を引き渡しませんでした。少し待ってから、もう一度お試しください。",
+    "view": "触覚、スキャン、音だけで見える真っ暗な洞窟",
+    "clear": "感じ取ったものをすべて消す",
+    "clearKeys": "R",
+    "pickUp": "拾う",
+    "pickUpKeys": "E または F",
+    "take": "E：拾う · {item}",
+    "moreToFind": "闇の中には、まだ見つかるものがあります。スキャナーでは岩より大きく、そのもの独自の色で見えます。",
+    "mapName": "触る地図",
+    "mapHint": "クリックすると、今いる場所に印を押します。破線の通路はまだ変わることがあります。",
+    "items": {
+      "glasses": {
+        "name": "メガネ",
+        "use": "音が見えるメガネをかける・外す",
+        "keys": "3"
+      },
+      "map": {
+        "name": "地図",
+        "use": "触る地図とペン",
+        "keys": "4 または M"
+      },
+      "boxes": {
+        "name": "オルゴール",
+        "use": "オルゴールを巻いて置く",
+        "keys": "5"
+      },
+      "knife": {
+        "name": "ナイフ",
+        "use": "ナイフを使う",
+        "keys": "6 または K"
+      },
+      "tube": {
+        "name": "うなり笛",
+        "use": "うなり笛",
+        "keys": "7 または ?"
+      }
+    },
+    "notices": {
+      "glasses": "メガネだ。岩の向こうの音まで見えるようになった。3で外せる。",
+      "map": "指で読むための地図と、ペン。4で開く。",
+      "boxes": "オルゴールが三つ。5で一つ巻いて置く。何かが聴きに来るかもしれない。",
+      "knife": "包丁だ。6で、手の届くものに使う。岩にも使える。",
+      "tube": "うなり笛。7。こんなものを持ってくる理由はなかった。",
+      "knifeMissed": "そこには空気しかない。",
+      "boxesBusy": "ばねがまだ巻き戻っている。",
+      "start": "二十尋の深さ。上にはアスポデロス、下にはタルタロス。傾きをたどろう。",
+      "wounded": "血を流して逃げていく。もう、こちらのことを知っている。",
+      "enraged": "また血を流した。今度は、あなたを狙って戻ってくる。",
+      "ended": "それは崩れ、一本の糸を残した。地図があれば留めておける。",
+      "shoved": "何かに突き飛ばされた。",
+      "scratched": "岩に四本の傷。ほかのすべてが消えても、これは残る。",
+      "tremor": "岩が動いた。来た道は、もうないかもしれない。",
+      "water": "足元を水が流れていく。{bearing, select, ahead {まっすぐ前へ} behind {後ろへ} left {左へ} other {右へ}}。水は下への道を知っている。",
+      "draft": "{bearing, select, ahead {正面} behind {後ろ} left {左} other {右}}から風が届く。上のどこかが開いている。",
+      "hush": "見えていたものを、闇がすべて飲み込んだ。",
+      "passing": "何かが通り過ぎる。立ち止まらずに。",
+      "called": "誰かがあなたの名を呼んだ。聞いたのは、あなただけではない。",
+      "wail": "遠くで、何かが苦痛に泣き叫ぶ。その声はトンネルを駆け抜け、あなたの体を通り過ぎる。"
+    },
+    "goal": "始まりは二十尋の深さ。登れば、アスポデロスの野に出られるかもしれません。沈めば、タルタロスに着くかもしれません。地面はどこも少し傾いています。どちらかへたどってください。",
+    "seen": "これまでに見つけた場所：{endings}",
+    "sensitivity": "視点の感度",
+    "tint": "スキャナーの色を変える",
+    "tintKeys": "スクロール、または C",
+    "depth": "深さ",
+    "fathoms": "{count, plural, other {#尋}}",
+    "mapThread": "糸は、これまで進んできた方へと続いています。",
+    "again": "もう一度降りる",
+    "timeBelow": "地下にいた時間",
+    "walked": "歩いた距離",
+    "climbed": "上った深さ",
+    "sank": "下った深さ",
+    "carriedOut": "持ち出したもの",
+    "endedCount": "終わらせた存在",
+    "strata": {
+      "asphodel": "アスポデロスの縁",
+      "lethe": "レテの岸",
+      "erebus": "エレボス",
+      "cocytus": "コキュートスの嘆き",
+      "bronze": "青銅の敷居"
+    },
+    "endings": {
+      "asphodel": {
+        "name": "アスポデロス",
+        "title": "アスポデロスへ登りきった",
+        "text": "遠くというものがある限り、淡い花が続いている。どうやって来たのか、ここでは誰も覚えていない。あなたは、今のところ覚えている。"
+      },
+      "tartarus": {
+        "name": "タルタロス",
+        "title": "タルタロスへ落ちた",
+        "text": "地上から落とした鉄床は、九日かけてここに届くという。あなたはまだ、落ち始めたばかりだ。"
+      }
+    }
+  },
+  "prometheus": {
+    "preview": "プレビュー",
+    "save": "画像を保存",
+    "shuffle": "シャッフル",
+    "count": "面の数：{count}",
+    "saved": "{file}（{size}）を保存しました。",
+    "saveFailed": "画像を作成できませんでした。小さいサイズでお試しください。",
+    "flag": "旗",
+    "left": "左の旗",
+    "right": "右の旗",
+    "top": "上の旗",
+    "bottom": "下の旗",
+    "axis": "分割の向き",
+    "axisX": "左右",
+    "axisY": "上下",
+    "blend": "境目",
+    "tri": "三角形",
+    "pent": "五角形",
+    "hept": "七角形",
+    "shapesHint": "少なくとも1つの形は常に使われます。三角形を外すと、大きな形が重なって隙間を埋めます。",
+    "share": "割合",
+    "detail": "細かさ",
+    "variety": "大きさのばらつき",
+    "irregularity": "不規則さ",
+    "contrast": "光と影",
+    "colorVariation": "色のばらつき",
+    "edgeMixing": "縞の境目の混ざり具合",
+    "gradient": "縞の間のグラデーション",
+    "waviness": "縞のうねり",
+    "output": "画像",
+    "size": "サイズ",
+    "width": "幅（ピクセル）",
+    "height": "高さ（ピクセル）",
+    "seed": "シード値",
+    "seedHint": "シード値と設定が同じなら、いつも同じ画像になります。",
+    "name": "名前",
+    "direction": "向き",
+    "stripe": "色{number}",
+    "removeStripe": "色{number}を削除",
+    "addStripe": "色を追加",
+    "directions": {
+      "horizontal": "横縞",
+      "vertical": "縦縞",
+      "diag-down": "斜め（左上から）",
+      "diag-up": "斜め（左下から）"
+    },
+    "flagNames": {
+      "placiosexual": "プラシオセクシュアル",
+      "graysexual": "グレーセクシュアル",
+      "asexual": "アセクシュアル",
+      "aromantic": "アロマンティック",
+      "rainbow": "レインボープライド",
+      "transgender": "トランスジェンダー",
+      "bisexual": "バイセクシュアル",
+      "pansexual": "パンセクシュアル",
+      "polysexual": "ポリセクシュアル",
+      "omnisexual": "オムニセクシュアル",
+      "lesbian": "レズビアン",
+      "gayMen": "ゲイ男性（MLM）",
+      "nonbinary": "ノンバイナリー",
+      "genderqueer": "ジェンダークィア",
+      "genderfluid": "ジェンダーフルイド",
+      "agender": "アジェンダー"
+    },
+    "style": "スタイル",
+    "styleLegend": "作り方",
+    "styles": {
+      "facets": "ファセット",
+      "fractal": "フラクタル",
+      "flow": "流れ",
+      "formula": "数式",
+      "dunes": "砂丘",
+      "cells": "細胞"
+    },
+    "styleHints": {
+      "facets": "宝石のように切り出した色",
+      "fractal": "近づくほど続く細部",
+      "flow": "大理石のように折り重なる色",
+      "formula": "書ける数式なら何でも",
+      "dunes": "風が刻んだ稜線",
+      "cells": "ぎっしり並ぶ粒"
+    },
+    "images": {
+      "facets": "ファセットの壁紙：{colors}",
+      "fractal": "フラクタルの壁紙：{colors}",
+      "flow": "流れる壁紙：{colors}",
+      "formula": "数式の壁紙：{colors}",
+      "dunes": "砂丘の壁紙：{colors}",
+      "cells": "細胞の壁紙：{colors}"
+    },
+    "firstFlag": "一つ目の旗",
+    "secondFlag": "二つ目の旗",
+    "flagFailed": "この旗を読み込めませんでした。もう一度選ぶと再試行します。",
+    "fit": "合わせ方",
+    "fits": {
+      "stretch": "端まで引き伸ばす",
+      "fill": "全体を満たし、はみ出しは切る",
+      "turn": "横向きに回す"
+    },
+    "customize": "この色を編集",
+    "cancel": "キャンセル",
+    "fractal": "フラクタル",
+    "fractals": {
+      "mandelbrot": "マンデルブロ集合",
+      "julia": "ジュリア集合",
+      "burningShip": "バーニングシップ",
+      "newton": "ニュートン法"
+    },
+    "juliaX": "実部",
+    "juliaY": "虚部",
+    "depth": "縁の細かさ",
+    "warp": "ゆがみ",
+    "formula": "数式",
+    "formulaHint": "x と y は位置、r は中心からの距離、a は角度、k は下のスライダーです。ほかに pi、tau、e、phi と次の関数が使えます：{functions}。",
+    "example": "もとにする式",
+    "free": "k",
+    "examples": {
+      "own": "自分の式",
+      "weave": "織物",
+      "ripples": "波紋",
+      "spiral": "らせん",
+      "moire": "モアレ",
+      "plasma": "プラズマ",
+      "petals": "花びら",
+      "tiles": "タイル",
+      "marble": "大理石"
+    },
+    "problems": {
+      "empty": "数式を書くと表示されます。",
+      "unknown": "「{near}」は数式では使えません。",
+      "unexpected": "「{near}」はそこに置けません。",
+      "unfinished": "数式が途中で終わっています。括弧は閉じていますか？",
+      "arguments": "「{near}」の括弧の中の値の数が違います。"
+    },
+    "view": "表示",
+    "zoom": "ズーム",
+    "times": "{number}×",
+    "turn": "回転",
+    "centerX": "中心（横）",
+    "centerY": "中心（縦）",
+    "viewHint": "画像をクリックすると、そこが中心になります。",
+    "cycles": "色の繰り返し",
+    "shift": "色のずれ",
+    "smoothness": "色のなじみ",
+    "cut": "ファセットにカットする",
+    "saving": "保存中…",
+    "nations": {
+      "gb-eng": "イングランド",
+      "gb-nir": "北アイルランド",
+      "gb-sct": "スコットランド",
+      "gb-wls": "ウェールズ"
+    },
+    "colors": "色",
+    "source": "色の元",
+    "sources": {
+      "palette": "配色",
+      "own": "自分の色",
+      "one": "旗を1つ",
+      "two": "旗を2つ"
+    },
+    "palette": "配色",
+    "palettes": {
+      "dusk": "夕暮れ",
+      "ember": "残り火",
+      "tide": "潮",
+      "forest": "森",
+      "rosewater": "ローズウォーター",
+      "aurora": "オーロラ",
+      "citrus": "柑橘",
+      "storm": "嵐",
+      "orchid": "蘭",
+      "desert": "砂漠",
+      "glacier": "氷河",
+      "ink": "墨と金"
+    },
+    "chooseFlag": "旗を選んでください",
+    "waiting": {
+      "one": "旗を選ぶとここに表示されます。",
+      "two": "旗を2つ選ぶとここに表示されます。"
+    },
+    "custom": "カスタム",
+    "savedColors": "保存した色",
+    "chooseSaved": "保存したものを開く",
+    "nameHint": "色を保存するときだけ必要です。保存した色はこのブラウザーに残ります。",
+    "equalShares": "均等にする",
+    "saveColors": "この色を保存",
+    "deleteColors": "この色を削除",
+    "deleteColorsSure": "本当に削除しますか？",
+    "colorsSaved": "{name}を保存しました。旗の一覧の先頭に表示されます。",
+    "colorsInvalid": "名前を付け、少なくとも1色の割合を0より大きくしてください。",
+    "colorsFull": "これ以上保存できません。先に何かを削除してください。",
+    "blendAmount": "混ざり具合",
+    "blends": {
+      "sharp": "くっきり",
+      "soft": "やわらか",
+      "melted": "とろける"
+    },
+    "cutStyle": "カット",
+    "cuts": {
+      "gem": "宝石",
+      "shards": "破片",
+      "mosaic": "モザイク",
+      "boulders": "巨石",
+      "dust": "塵"
+    },
+    "finish": "仕上げ",
+    "finishes": {
+      "gem": "つややか",
+      "silk": "絹",
+      "crisp": "すっきり",
+      "storm": "嵐"
+    },
+    "largeShare": "五角形と七角形",
+    "shape": "形",
+    "juliaSets": {
+      "lace": "レース",
+      "dragon": "竜",
+      "whirlpools": "渦",
+      "coral": "珊瑚",
+      "fronds": "羽状の葉",
+      "lightning": "稲妻",
+      "pearls": "真珠",
+      "rabbit": "うさぎ"
+    },
+    "movement": "動き",
+    "movements": {
+      "calm": "穏やか",
+      "lively": "にぎやか",
+      "wild": "荒々しい"
+    },
+    "bands": "色の帯",
+    "bandNames": {
+      "smooth": "なめらか",
+      "soft": "やわらか",
+      "echoes": "こだま",
+      "flat": "平ら",
+      "contours": "等高線"
+    },
+    "scene": "眺める場所",
+    "scenes": {
+      "whole": "全体",
+      "near": "近く",
+      "middle": "中ほど",
+      "far": "遠く",
+      "seahorses": "タツノオトシゴ",
+      "elephants": "象",
+      "spirals": "渦巻き",
+      "needle": "針",
+      "galaxy": "銀河",
+      "lightning": "稲妻",
+      "armada": "艦隊",
+      "mast": "帆柱",
+      "branch": "枝",
+      "knot": "結び目"
+    },
+    "device": "用途",
+    "devices": {
+      "phone": "スマートフォン",
+      "tablet": "タブレット",
+      "desktop": "デスクトップ",
+      "profile": "プロフィール画像"
+    },
+    "format": "ファイル形式",
+    "formatHints": {
+      "png": "正確だが大きい",
+      "jpeg": "小さく、ほぼ同じ"
+    },
+    "limit": "ファイルの上限",
+    "noLimit": "制限なし",
+    "limitKilobytes": "上限（キロバイト）",
+    "tooLarge": {
+      "png": "PNGでは上限を超えます。JPEGか、より小さいサイズをお試しください。",
+      "jpeg": "画質を下げても上限を超えます。より小さいサイズをお試しください。"
+    }
+  },
+  "mnemosyne": {
+    "mode": "試練を選ぶ",
+    "question": "問題",
+    "intro": "出題される単語はすべて英語で、1語につき3回まで答えられます。2問続けて正解すると、より珍しい単語になります。覚えた単語は二度と出ませんが、逃した単語は戻ってきます。",
+    "fetching": "泉から新しいことばを汲んでいます…",
+    "empty": "今は新しい単語が見つかりませんでした。別の試練を選ぶか、後でもう一度お試しください。",
+    "allWon": "ここにある単語をすべて記憶しました。ご自身のキーを使えば、AIがさらに見つけてくれます。",
+    "tryAgain": "もう一度試す",
+    "notKept": "このブラウザでは進み具合を保存できないため、ページを閉じると失われます。",
+    "addKey": "AIに答えを判定してもらい、新しい単語を探す",
+    "addKeyText": "ご自身のキーを使うと、AIが言い回しではなく意味で判定し、単語が残り少なくなると新しいものを探します。判定のたびに利用枠を少し消費します。キーがない場合は、ご自身で見比べて判断します。Geminiのキーがあれば、その声での発音も聞けます（1語につき1回分の料金）。それ以外の場合は、端末の音声が無料で読み上げます。",
+    "judging": "ことばを量っています…",
+    "miss": "惜しい。あと{left}回答えられます。",
+    "opening": "「{letters}」で始まり、{count}文字です。",
+    "won": "正解です。",
+    "rose": "2問連続正解。より珍しい単語になります。",
+    "lost": "答えはこちらです。この単語はまた出題されます。",
+    "returning": "逃した単語が戻ってきました。",
+    "askMeaning": "この言葉の意味は？どれか1つ合っていれば正解です。",
+    "askWord": "この意味の言葉は？本当に当てはまる言葉ならどれでも正解です。",
+    "answer": "あなたの答え",
+    "answerMeaningHint": "英語か日本語で、自分のことばで説明してください。Enterで送信、Shift+Enterで改行します。",
+    "answerWordHint": "英単語を入力してEnterを押してください。",
+    "submit": "答える",
+    "giveUp": "答えを見る",
+    "yourAnswer": "あなたの答え：{answer}",
+    "matched": "合っていた",
+    "missed": "違っていた",
+    "next": "次の単語",
+    "rank": "レベル{level}：{name}",
+    "tally": "記憶 {won} · 戻る予定 {missed} · 連続正解 {streak}",
+    "ledger": "あなたのことば",
+    "waiting": "レテを漂うことば",
+    "nothingWaiting": "戻ってくる単語はありません。",
+    "dueNow": "逃した単語、まもなく再登場",
+    "dueIn": "逃した単語、あと{count}問で再登場",
+    "remembered": "記憶したことば",
+    "nothingWon": "最初の単語が上で待っています。",
+    "erase": "進み具合を消去",
+    "eraseSure": "すべて消去しますか？",
+    "keep": "残しておく",
+    "modes": {
+      "define": "意味を答える",
+      "name": "単語を答える",
+      "open": "大海原",
+      "find": "言葉を探す"
+    },
+    "modeHints": {
+      "define": "単語から意味へ",
+      "name": "意味から単語へ",
+      "open": "両方向、古語や成句も登場",
+      "find": "意味を説明すると言葉が見つかる"
+    },
+    "compare": {
+      "rejected": "キーが拒否されたため、AIは判定できませんでした。見比べて、ご自身で判断してください。",
+      "limited": "キーが利用上限に達したため、AIは判定できませんでした。見比べて、ご自身で判断してください。",
+      "unavailable": "AIに接続できませんでした。見比べて、ご自身で判断してください。",
+      "noKey": "見比べて、ご自身で判断してください。"
+    },
+    "ranks": {
+      "1": "旅人",
+      "2": "聴く者",
+      "3": "語る者",
+      "4": "吟遊詩人",
+      "5": "名の守り手"
+    },
+    "hear": "聞く",
+    "noVoice": "この端末には読み上げる声がありません。",
+    "wonOther": "正解。「{given}」も当てはまります。考えていた言葉は「{word}」でした。",
+    "findIntro": "言いたいことを説明すると、合う言葉が見つかります。",
+    "describe": "思い浮かべている意味",
+    "describeExample": "例：雨上がりの匂い",
+    "find": "言葉を探す",
+    "searching": "泉の中を探しています…",
+    "findLocal": "キーがない場合は、ここにある言葉だけを、英語の意味に含まれる単語で探します。",
+    "findFailed": "今はAIを使えなかったため、ここにある言葉だけを探しました。",
+    "nothingFound": "見つかりませんでした。別の言い方で説明してみてください。"
+  },
+  "calendar": {
+    "previous": "前の月",
+    "next": "次の月",
+    "today": "今日"
+  },
+  "sophrosyne": {
+    "intro": "まずは目標を一つ。いつでも追加できます。毎日、どうだったかを記し、書きたいだけ書いてください。すべてこのブラウザに保存され、どこにも送信されません。",
+    "show": "表示",
+    "allGoals": "すべての目標",
+    "newGoal": "新しい目標",
+    "kind": "どんな目標ですか？",
+    "goalName": "目標",
+    "goalNameHint": "自分だけがわかる短いことばで",
+    "why": "私の理由",
+    "whyHint": "つらいときに読み返すための理由",
+    "days": "曜日",
+    "incomplete": "名前と、少なくとも一つの曜日を入れてください。",
+    "save": "保存",
+    "addGoal": "目標を追加",
+    "cancel": "キャンセル",
+    "edit": "編集",
+    "editGoal": "{name}を編集",
+    "endGoal": "この目標を終える",
+    "resumeGoal": "再開する",
+    "pastGoals": "過去の目標",
+    "deleteGoal": "目標と記録を削除",
+    "deleteGoalSure": "完全に削除しますか？",
+    "keep": "残しておく",
+    "current": "現在の連続日数",
+    "best": "最長の連続日数",
+    "recent": "直近30日で守れた日",
+    "recentCount": "{held}/{recent}",
+    "calendar": "カレンダー",
+    "dayMark": "{goal}：{outcome}",
+    "written": "メモか予定あり",
+    "future": "その日が来たら、どうだったかを記録できます。予定や思ったことは今から書けます。",
+    "urge": "衝動",
+    "urgeHint": "1は弱い、5は強い",
+    "mood": "気分",
+    "moodHint": "1は低い、5は良い",
+    "triggersTitle": "きっかけや状況",
+    "ownTrigger": "その他",
+    "add": "追加",
+    "notes": "思ったこと",
+    "notesHint": "何が助けになりましたか？何がつらかったですか？覚えておきたいことは？",
+    "events": "予定",
+    "eventName": "新しい予定",
+    "time": "時刻",
+    "remove": "{name}を削除",
+    "atTime": "{name}、{time}",
+    "checkIns": "チェックイン",
+    "checkInThoughts": "このチェックインで思ったこと",
+    "recurring": "定期チェックイン",
+    "recurringText": "選んだ曜日ごとにチェックリストとして表示され、思ったことも書けます。",
+    "everyDay": "毎日",
+    "suggest": "「{name}」を追加",
+    "checkInName": "新しいチェックイン",
+    "addCheckIn": "チェックインを追加",
+    "noReminders": "このページから通知は送れません。チェックインに合わせて、スマートフォンのリマインダーを設定してください。",
+    "backup": "バックアップとプライバシー",
+    "backupText": "日記はこのブラウザだけにあり、同じブラウザを使う人なら読むことができます。ブラウザのデータを消去すると失われ、Safariでは1週間開かないと消えることがあるため、ときどきバックアップを保存してください。ファイルは暗号化されません。",
+    "export": "バックアップを保存",
+    "import": "バックアップを復元",
+    "importedGoal": "読み込んだ目標",
+    "imported": "復元しました。すでに書いた内容は置き換えていません。",
+    "unreadable": "このアプリで読めるバックアップではありません。何も変更していません。",
+    "erase": "すべて消去",
+    "eraseSure": "日記をすべて消去しますか？",
+    "notKept": "このブラウザでは日記を保存できないため、ページを閉じると変更が失われます。今すぐバックアップを保存してください。",
+    "support": "これは支えとなる道具であり、専門家や自助グループの代わりではありません。つらいときに誰かを頼るのは、強さの表れです。",
+    "kinds": {
+      "resist": "控える",
+      "build": "育てる"
+    },
+    "kindHints": {
+      "resist": "我慢したいこと、減らしたいこと",
+      "build": "やりたいこと、増やしたいこと"
+    },
+    "outcomes": {
+      "resist": {
+        "held": "しっかり守れた",
+        "struggled": "苦しかったが守れた",
+        "slipped": "つまずいた"
+      },
+      "build": {
+        "held": "できた",
+        "struggled": "少しできた",
+        "slipped": "できなかった"
+      }
+    },
+    "legend": {
+      "held": "守れた・できた",
+      "struggled": "苦しかった・少しできた",
+      "slipped": "つまずいた・できなかった"
+    },
+    "afterSlip": {
+      "resist": "つまずきは手がかりであって、判決ではありません。きっかけを書き留めて、ここからまた続けましょう。",
+      "build": "一日できなくても、これまでの日々は消えません。妨げになったことを書き留めて、ここからまた続けましょう。"
+    },
+    "triggers": {
+      "stress": "ストレス",
+      "boredom": "退屈",
+      "loneliness": "孤独",
+      "lateNight": "夜更かし",
+      "tired": "疲れ",
+      "anxious": "不安",
+      "scrolling": "だらだら閲覧",
+      "alone": "家で一人"
+    },
+    "suggestions": {
+      "morning": "朝の心構え",
+      "evening": "夜の振り返り"
+    }
+  },
+  "color": {
+    "pick": "色を選ぶ：{label}",
+    "plane": "彩度と明るさ",
+    "planeValue": "彩度{saturation}%、明るさ{brightness}%",
+    "hue": "色相",
+    "dropper": "画面から色を取る",
+    "hint": "hex、rgb(…)、hsl(…)での入力もできます。"
+  },
+  "time": {
+    "example": "例：{time}"
+  },
+  "pallas": {
+    "intro": "土地を並べ、領有を宣言し、平和のうちに築きましょう。すべて並べ終えたら、そこで終えるか、土地をめぐる戦争に進みます。",
+    "nameOf": "プレイヤー{number}",
+    "playedBy": "操作",
+    "person": "人",
+    "computer": "コンピューター",
+    "remove": "{name}を外す",
+    "add": "追加",
+    "length": "長さ",
+    "lengths": {
+      "short": "短い",
+      "standard": "標準",
+      "long": "長い"
+    },
+    "tilesToLay": "並べるタイルは約{count}枚",
+    "begin": "始める",
+    "map": "土地の地図",
+    "turnLeft": "地図を左に回す",
+    "turnRight": "地図を右に回す",
+    "noPicture": "WebGL 2がないため、このブラウザーでは土地を描けません。印からの選択はすべてできます。",
+    "someGoods": "{good}{count}",
+    "goods": {
+      "wood": "木材",
+      "stone": "石材",
+      "wool": "羊毛",
+      "food": "食料",
+      "gold": "金貨"
+    },
+    "lands": {
+      "forest": "森",
+      "quarry": "採石場",
+      "pasture": "牧草地",
+      "farm": "農地"
+    },
+    "pieces": {
+      "road": "道",
+      "town": "町",
+      "city": "都市",
+      "arms": "兵士",
+      "hoplite": "重装歩兵"
+    },
+    "gives": "{land}から{good}",
+    "gameOver": "ゲーム終了",
+    "round": "第{round}ラウンド",
+    "tilesLeft": "残り{count}枚",
+    "rolled": "出目は{number}",
+    "notKept": "ブラウザーがゲームを保存できませんでした。このページを閉じると失われます。",
+    "pass": "{name}に端末を渡してください。",
+    "ready": "{name}です",
+    "playing": "{name}の手番です…",
+    "actions": "あなたの手番",
+    "score": "得点",
+    "scorePeace": "現在の得点",
+    "scoreWar": "支配する土地の価値（全体で{all}）。すべてを支配した人の勝ちです。",
+    "chronicle": "年代記",
+    "fast": "コンピューターを速くする",
+    "newGame": "新しいゲーム",
+    "newGameSure": "このゲームをやめますか？",
+    "keepPlaying": "続ける",
+    "zonesHeld": "{count}地域",
+    "soldiers": "兵士{count}",
+    "reserves": "予備{count}",
+    "points": "{count}点",
+    "cards": "手札{count}枚",
+    "hoplitesLeft": "残り重装歩兵{count}",
+    "roadsBuilt": "道{count}",
+    "armedCount": "武装兵{count}",
+    "favorsHeld": "加護：{gods}",
+    "news": {
+      "rolled": "{name}の出目は{number}。",
+      "gained": "{name}は{goods}を得た。",
+      "laid": "{name}がタイルを置いた。",
+      "built": {
+        "road": "{name}が道を築いた。",
+        "town": "{name}が町を築いた。",
+        "city": "{name}が町を都市にした。",
+        "arms": "{name}が兵士を武装させた。",
+        "hoplite": "{name}が重装歩兵を1人増やした。"
+      },
+      "closed": "{land}：{names}に{points}点。",
+      "field": "{land}：隣の城壁により{names}に{points}点。",
+      "shared": "{land}：{names}が互角のため得点なし。ただし全員の権利は残る。",
+      "temple": "{god}の神殿：{name}に{points}点。",
+      "exchanged": "{name}は市場で{give}を{get}に替えた。",
+      "traded": "{name}は{other}に{give}を渡し、{get}を得た。",
+      "prayed": "{name}が{god}に祈った。",
+      "levied": "{name}が兵士{count}人を集めた。",
+      "struck": "{name}が{victim}を攻撃。{attack}対{defence}。",
+      "conquered": "{land}：{name}が占領。以前の支配者：{victim}。",
+      "fallen": "{name}はすべての土地を失った。",
+      "conceded": "{name}は武器を置いた。土地は{heirs}のものになった。",
+      "held": "{land}：{names}が囲んだ。これからは{number}の目で{good}が出る。",
+      "drilled": "{name}の兵士{count}人が経験を積んだ。",
+      "flooded": "もう合うタイルがないため、すき間が湖になった。",
+      "truce": "{name}と{other}が休戦した。",
+      "truceOver": "{name}と{other}の休戦が終わった。",
+      "coin": "7は金だけの数字なので、コインで{number}になった。",
+      "returned": "灰色の軍が海岸の森と採石場に戻ってきた。"
+    },
+    "ask": {
+      "settle": "最初の町を置く角を選んでください。",
+      "stake": "すでに囲まれた土地があります。どれを領有しますか？",
+      "firstRoad": "次に、最初の道の場所を選んでください。",
+      "explore": "このタイルを置く場所を選んでください。",
+      "turn": "好きな向きになるまで回してください。",
+      "onlyWay": "ここには一通りの向きでしか置けません。",
+      "claim": "重装歩兵を送って領有を宣言しますか？",
+      "build": "築く場所を選んでください。",
+      "levy": "配置する兵士は{count}人。自分の地域を選んでください。",
+      "attack": "軍を行き先へドラッグするか、軍のいる地域を選んでください。",
+      "spent": "この手番で動ける軍はもうありません。",
+      "target": "攻撃する地域を選ぶか、軍をそこへドラッグしてください。",
+      "occupy": "占領しました。何人移しますか？",
+      "draw": "山からタイルを1枚引いてください。",
+      "last": "最後のタイルが置かれ、もうサイコロは振りません。残りの物資を使い切りましょう。戦争では価値がなくなります。兵士はどの物資でも雇えます。",
+      "forced": "合う場所がないので、どこに置いてもかまいません。",
+      "raid": "灰色の軍は誰も領有しなかった土地を守っています。今は彼らの番です。",
+      "noTarget": "ここから攻撃できる地域はありません。",
+      "march": "どの自分の地域へ行軍するか選んでください。"
+    },
+    "zone": "{land}、{name}、{count}",
+    "templeOf": "{god}の神殿があります。",
+    "back": "戻る",
+    "roll": "振る",
+    "lay": "ここに置く",
+    "claimLand": "{land} ×{count}",
+    "claimTemple": "神殿",
+    "claimNothing": "何も領有しない",
+    "trade": "取引",
+    "endTurn": "手番を終える",
+    "concede": "降伏する",
+    "concedeSure": "土地を最も近い相手に渡しますか？",
+    "fightOn": "戦い続ける",
+    "hand": "手持ちの資源",
+    "tradeWith": "取引相手",
+    "market": "市場",
+    "give": "渡す",
+    "get": "受け取る",
+    "rate": "{good} {rate}",
+    "exchange": "交換する",
+    "offer": "持ちかける",
+    "asking": "{name}さん、{give}を{get}と交換しますか？",
+    "accept": "受ける",
+    "refuse": "断る",
+    "refused": "{name}は断りました。",
+    "fewer": "{good}を減らす",
+    "more": "{good}を増やす",
+    "verdict": "土地はすべて並びました。首位は{name}。潔く負けを認めるか、真の勝利をかけて戦争に進むか！{name}は少し有利になりますが、覆せないほどではありません。",
+    "toWar": "戦争へ",
+    "stopHere": "ここで終える",
+    "contests": "共有地をめぐる戦い",
+    "fought": "{name}：{before} → {after}",
+    "howMany": "人数",
+    "placeSoldiers": "{count}人を配置",
+    "occupy": "{count}人を移す",
+    "march": "{count}人で行軍",
+    "strike": "攻撃",
+    "attackDice": "攻撃：合計{total}（{dice}）",
+    "defenceDice": "防御：合計{total}（{dice}）",
+    "wins": "{name}の勝利。",
+    "endings": {
+      "peace": "平和は守られ、最も多くを得ました。",
+      "conquest": "どの相手にも土地は残っていません。{others}もよく戦いました。",
+      "surrender": "最後の相手が降伏しました。{others}もよく戦いました。",
+      "grey": "灰色の軍がすべての土地を奪い、勝者はいません。"
+    },
+    "rules": "かんたんルール",
+    "rulesPeace": "平和",
+    "rulesWar": "戦争",
+    "peace": {
+      "lay": {
+        "title": "タイルを置く",
+        "text": "森は森に、採石場は採石場に接していなければなりません。牧草地と農地は接してかまいません。どこにも合わないタイルは、どこに置いてもかまいません。"
+      },
+      "claim": {
+        "title": "森と採石場",
+        "text": "完全に囲まれると、重装歩兵が最も多い人にタイル1枚につき{walledTile}点。同数なら得点なし。"
+      },
+      "fields": {
+        "title": "牧草地と農地",
+        "text": "平和の終わりに、隣にある囲まれた森や採石場1つにつき{openField}点入ります。"
+      },
+      "temples": {
+        "title": "神殿",
+        "text": "十二神それぞれに1つあります。6枚のタイルに囲まれると、神官は{temple}点と神の加護を得ます。加護は戦争で神の力になります。"
+      },
+      "roads": {
+        "title": "道・町・都市",
+        "text": "道は隣のタイルが資源を産むたびに金貨1枚を得ます。町は{town}点で、道につながり、他の町から2辺以上離す必要があります。都市にするとさらに{city}点。どれも戦争で役立ちます。"
+      },
+      "limits": {
+        "title": "建てられる数",
+        "text": "道は{roads}本、町は{towns}つ、都市は{cities}つ、兵士は{armed}人まで通常価格です。それを超えると次は2倍、その次は3倍と高くなります。町を都市にすると、町の枠が1つ空きます。"
+      },
+      "trade": {
+        "title": "取引",
+        "text": "2回目の手番から、市場では同じ物資3つでほかの1つと交換。それを産む囲まれた土地で最多だった人は2つで済みます。プレイヤー同士は自由に交換できます。"
+      },
+      "numbers": {
+        "title": "数字",
+        "text": "タイルの数字が出ると、隣の町は接する土地ごとに1つ、都市は2つ得ます。7なら全員に金貨1枚。"
+      },
+      "estates": {
+        "title": "囲まれた土地",
+        "text": "完全に囲まれた土地には、ずっと住み続けます。重装歩兵は戻り、サイコロ2個の合計に{more}を足した数が専用の数字になります（最大を超えたら最小から数え直し）。その目が出るたび、最も多かった人が物資を1つ得ます。同数なら全員が得ます。7は金の数字なので、コインで8か6に変わります。開始時に囲まれた土地が全員分あれば、最初の町を置いたあと、最後の人から逆順に1つずつ領有します。"
+      },
+      "lakes": {
+        "title": "湖",
+        "text": "山に残るどのタイルも合わないすき間は水で満たされます。周りの土地はそこで囲まれ、戦争でも渡れません。"
+      },
+      "soldiers": {
+        "title": "兵士と重装歩兵",
+        "text": "兵士は戦争に備えます。自分がサイコロを振るたびに経験を積むことがあり、{drill}回積むと2人分になります。重装歩兵もあと{extra}人まで増やせます。順番が後の人は少し安くなります。"
+      },
+      "last": {
+        "title": "最後の一巡",
+        "text": "土地がすべて並んだら、全員がサイコロなしの手番をもう1回ずつ行い、残りを使い切ります。このとき兵士は、市場のレートでどの物資でも雇えます。"
+      }
+    },
+    "war": {
+      "muster": {
+        "title": "平和は忘れ去られた",
+        "text": "森・採石場・野原はそれぞれ1つの地域になります。重装歩兵と町に応じて兵士が割り当てられ、共有地では一人が残るまで直ちに戦います。森と採石場は野原よりずっと多くの兵を出します。"
+      },
+      "lead": {
+        "title": "優位",
+        "text": "平和の勝者の軍は、ほかのどの軍よりも{least}%以上大きく始まります。どの軍もほかの軍より{most}%を超えて大きくは始まらず、全員が少なくとも{zones}つの地域を持ちます。"
+      },
+      "levy": {
+        "title": "新兵",
+        "text": "毎手番、最低3人。森と採石場のタイル3枚で1人、野原9枚で1人、町2つで1人（都市は2つ分）、4種の土地すべてで1人。最初の手番には、武装させた兵士と{perReserve}点ごとに1人が加わります。"
+      },
+      "strike": {
+        "title": "攻撃",
+        "text": "自分の地域で立っている兵士全員が1個ずつサイコロを振り、攻められた地域の全員も振ります。合計の大きい方が地域を取り、同じなら防御側の勝ちです。自分の地域に接する自分の町は合計に{edgeTown}、都市は{edgeCity}を、攻撃でも防御でも加えます。採石場の防御には{edgeQuarry}加わります。"
+      },
+      "wounds": {
+        "title": "負傷と体力",
+        "text": "取られた地域の防御側は全滅します。守り切られたときは、防御側の目の合計{usual}ごとに攻撃側が兵士を1人失います。勝った側は負傷だけで済み、攻撃側は相手の目{usual}ごとに1人、防御側は{held}ごとに1人です。負傷者は防御できますが攻撃できません。攻撃のたびに地域の体力（最大{stamina}）が1減り、0では半分しか防御できません。毎手番1ずつ、自分の町に接する地域ではすべて回復します。"
+      },
+      "march": {
+        "title": "行軍",
+        "text": "手番に一度、隣の自分の地域か、自分の道がつながる自分の地域へ兵士を移せます。"
+      },
+      "sea": {
+        "title": "海",
+        "text": "タイルの列の両端で向かい合う、海岸の牧草地と農地は水路で結ばれます。そこには上陸できますが、自分の町の助けはありません。森と採石場には上陸できません。"
+      },
+      "win": {
+        "title": "価値",
+        "text": "森と採石場はタイル1枚につき2、野原は2枚につき1。神殿があれば1加わります。"
+      },
+      "concede": {
+        "title": "降伏",
+        "text": "自分の手番に降伏できます。各地域は守りの兵士1人とともに最も近い相手に渡り、残りの兵士は故郷へ帰ります。"
+      },
+      "grey": {
+        "title": "灰色の軍",
+        "text": "誰も領有しなかった土地を守り、決して和解しません。一巡するごとに増え、最大{captures}つの地域を奪うことがあります。勝つには彼らも倒さなければなりません。ほかに相手が残っている間は、倒された手番の終わりに、海岸にできる新しい森と採石場へ、それぞれ{returning}人以上の兵士で戻ってきます。その後の一巡は休みます。"
+      },
+      "ramp": {
+        "title": "加速する戦争",
+        "text": "1巡目に取れる地域は1人1つ、2巡目は2つと、1つずつ増えていきます。"
+      },
+      "truce": {
+        "title": "休戦",
+        "text": "自分の手番に、ほかのプレイヤーへ休戦を申し出られます。申し出た人がさらに{truce}回手番を終えるまで、互いに攻撃できません。休戦は一人につき一度に一つだけで、残り二人になると結べません。"
+      }
+    },
+    "godsTitle": "加護",
+    "gods": {
+      "zeus": {
+        "name": "ゼウス",
+        "power": "隣の敵地域の兵士を最大3人倒します。最後の1人は残ります。"
+      },
+      "hera": {
+        "name": "ヘラ",
+        "power": "次の手番まで、自分の地域1つが攻撃されなくなります。"
+      },
+      "poseidon": {
+        "name": "ポセイドン",
+        "power": "次の手番まで、誰も海を越えて攻撃できません。"
+      },
+      "demeter": {
+        "name": "デメテル",
+        "power": "自分の農地の地域すべてに兵士が1人ずつ加わります。"
+      },
+      "athena": {
+        "name": "アテナ",
+        "power": "次の手番まで、防御時の合計に4加わります。"
+      },
+      "apollo": {
+        "name": "アポロン",
+        "power": "自分の負傷者と体力がすべて回復します。"
+      },
+      "artemis": {
+        "name": "アルテミス",
+        "power": "この手番、森から攻撃するとき合計に6加わります。"
+      },
+      "ares": {
+        "name": "アレス",
+        "power": "この手番、すべての攻撃で合計に4加わります。"
+      },
+      "aphrodite": {
+        "name": "アフロディテ",
+        "power": "兵士が2人以下の隣の敵地域が味方になります。"
+      },
+      "hephaestus": {
+        "name": "ヘパイストス",
+        "power": "自分の採石場1つに兵士が4人加わります。"
+      },
+      "hermes": {
+        "name": "ヘルメス",
+        "power": "この手番、自分のどの地域の間でも何度でも行軍できます。"
+      },
+      "dionysus": {
+        "name": "ディオニュソス",
+        "power": "隣の敵地域の体力が0になります。"
+      }
+    },
+    "patrons": {
+      "hestia": "ヘスティア",
+      "selene": "セレネ",
+      "helios": "ヘリオス",
+      "hades": "ハデス",
+      "nike": "ニケ",
+      "pan": "パン",
+      "persephone": "ペルセポネ",
+      "hecate": "ヘカテ",
+      "tyche": "テュケ",
+      "iris": "イリス"
+    },
+    "draw": "タイルを引く",
+    "rotate": "回転",
+    "ahead": "首位",
+    "hoplitesOf": "配置できる重装歩兵：{all}人中{count}人",
+    "help": {
+      "draw": "いちばん上のタイルをめくります。置く場所はそのあと選びます。",
+      "walled": "完全に囲まれると、重装歩兵が最も多い人にタイル1枚につき{walledTile}点入ります（今の大きさなら{points}点）。その後は専用の数字が付き、その目が出るたびに{good}がもらえます。",
+      "field": "最後に、隣にある囲まれた森や採石場1つにつき{openField}点入ります。それまでに完全に囲まれれば重装歩兵は戻り、専用の数字が付いて{good}がもらえます。",
+      "temple": "神殿が6枚のタイルに囲まれると、ここの神官が{temple}点と神の加護を得ます。",
+      "nobody": "重装歩兵は{all}人で、領有した土地が囲まれるまで戻りません。いなくなると何も領有できません。",
+      "road": "新しい町の場所へつながり、隣のタイルの目が出ると金貨1枚。戦争では軍が通れます。",
+      "town": "{town}点。接する土地それぞれから物資を1つ得ます。戦争では兵士を集め、回復します。",
+      "city": "さらに{city}点。物資も戦争での兵士も町の2倍。自分の町1つと置き換えます。",
+      "arms": "戦争まで控え、最初の手番で軍に加わります。自分がサイコロを振るたびに経験を積むことがあり、目が大きいほど有望です。すべてを学んだ兵士は2人分になります。",
+      "trade": "同じ物資3つでほかの1つと交換。それを産む土地を囲んでいれば2つで済みます。ほかのプレイヤーとも交渉できます。",
+      "theirs": "相手の助けになり、自分の土地には役立ちません。",
+      "hoplite": "土地を領有できる重装歩兵がずっと1人増えます。全部で3人まで、だんだん高くなります。順番が後の人は少し安くなります。",
+      "tradeLocked": "取引は2回目の手番からできます。"
+    },
+    "closing": "{land}が囲まれた。専用の数字は…",
+    "chapters": {
+      "land": "土地",
+      "yields": "収入",
+      "growth": "建設",
+      "before": "開始",
+      "turn": "手番",
+      "end": "勝利"
+    },
+    "steps": {
+      "roll": "振る",
+      "claim": "領有",
+      "build": "築く",
+      "play": "置く"
+    },
+    "size": "広さ",
+    "itsNumber": "専用の数字",
+    "tilesFrom": "{count}枚以上",
+    "pair": "{pair}は同じ数字。どちらの目でも両方が産出します。",
+    "standings": "全員の状況",
+    "goodsHelp": {
+      "wood": "森から採れます。道と町に使います。",
+      "stone": "採石場から採れます。道、町、都市に使います。",
+      "wool": "牧草地から採れます。町と兵士に使います。",
+      "food": "畑から採れます。町、都市、兵士に使います。",
+      "gold": "目が出たタイルの隣の道と、7の目で手に入ります。都市と兵士に使います。"
+    },
+    "upcoming": "次からの順番",
+    "mode": "タイル",
+    "modes": {
+      "standard": "標準",
+      "chaos": "カオス"
+    },
+    "modeHints": {
+      "standard": "土地は3分の1か半分ずつ。組み合わせやすい",
+      "chaos": "土地は6分の1まで細かい。置ける場所がないことも多い"
+    },
+    "grey": "灰色の軍",
+    "opening": "誰から始める？",
+    "openingTie": "同点！もう一度振ります。",
+    "openingPlace": "{place}番",
+    "openingRolls": "{name}の出目は{rolls}",
+    "continue": "続ける",
+    "goodNames": {
+      "wood": "木材",
+      "stone": "石材",
+      "wool": "羊毛",
+      "food": "食料",
+      "gold": "金貨"
+    },
+    "goodAt": "{count, plural, =1 {{good} {number}} other {{good} {number} ×#}}",
+    "noYield": "何も得られない",
+    "idleRoad": "金貨にならず、町を築ける場所にもつながりません。",
+    "spots": {
+      "mine": "自分の{land}が広がる",
+      "theirs": "{names}の{land}が広がる",
+      "nobody": "隣接タイル{count}枚"
+    },
+    "tradeOpen": "これから取引ができます。",
+    "missing": "不足：{goods}",
+    "recruit": "重装歩兵を増やす",
+    "armedWorth": "武装兵{count}人（戦争では{worth}人分）",
+    "withinLimit": "通常価格で{limit}まで（現在{count}）。",
+    "beyondLimit": "{limit}のうち{count}。次は通常の{times}倍かかります。",
+    "offerFrom": "{other}、{name}が{give}と{get}の交換を申し出ています。",
+    "conquests": "{count, plural, =0 {この手番ではもう地域を取れません。} other {この手番であと#つの地域を取れます。}}",
+    "warSteps": {
+      "raise": "集める",
+      "strike": "攻める",
+      "march": "進む",
+      "outlast": "生き残る"
+    },
+    "coin": {
+      "question": "7は金だけの数字です。表なら8、裏なら6になります。",
+      "heads": "表",
+      "tails": "裏"
+    },
+    "truce": {
+      "name": "休戦",
+      "help": "あなたがさらに{turns}回手番を終えるまで、互いに攻撃できません。",
+      "choose": "誰に休戦を申し出ますか？",
+      "refused": "{name}は休戦の必要を感じていません。",
+      "ask": "{name}、{other}が{turns}手番の休戦を申し出ています。受けますか？",
+      "until": "{other}と休戦中。{round}巡目の{by}の手番が終わるまで"
+    },
+    "channel": "水路{letter}：{from}から{to}へ",
+    "chance": "勝率{chance, number, percent}",
+    "dice": "サイコロ{count}個 +{bonus}"
+  }
+}

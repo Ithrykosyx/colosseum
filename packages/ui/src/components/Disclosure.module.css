@@ -1,0 +1,57 @@
+.disclosure {
+  padding: 0;
+}
+
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  padding: 0.5rem 1.25rem;
+  border-radius: inherit;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary svg {
+  flex: none;
+  color: var(--accent);
+  transition: rotate var(--motion);
+}
+
+.disclosure[open] > summary svg {
+  rotate: 90deg;
+}
+
+/* Browsers that cannot do this yet open it at once. */
+@supports (interpolate-size: allow-keywords) {
+  .disclosure {
+    interpolate-size: allow-keywords;
+  }
+
+  .disclosure::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height var(--motion),
+      opacity var(--motion),
+      content-visibility 200ms allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    height: auto;
+    overflow: visible;
+    opacity: 1;
+  }
+}
+
+.content {
+  padding: 0.35rem 1.25rem 1.25rem;
+}

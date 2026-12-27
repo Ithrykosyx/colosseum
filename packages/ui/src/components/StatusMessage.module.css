@@ -1,0 +1,22 @@
+.status {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.925rem;
+}
+
+.status svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.info {
+  color: var(--muted);
+}
+
+.success {
+  color: var(--success);
+}
+
+.danger {
+  color: var(--danger);
+}

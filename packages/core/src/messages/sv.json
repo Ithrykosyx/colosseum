@@ -1,0 +1,1170 @@
+{
+  "quickAccess": {
+    "label": "Snabbåtkomst",
+    "open": "Öppna snabbåtkomst",
+    "close": "Stäng snabbåtkomst",
+    "home": "Tillbaka till Colosseum",
+    "restart": "Starta om appen",
+    "useLight": "Byt till ljust läge",
+    "useDark": "Byt till mörkt läge",
+    "vision": "Färgseende",
+    "language": "Språk",
+    "ai": "AI-nyckel",
+    "closePanel": "Stäng panelen"
+  },
+  "select": {
+    "search": "Sök",
+    "none": "Inget matchar."
+  },
+  "console": {
+    "title": "Konsol",
+    "command": "Kommando",
+    "close": "Stäng konsolen",
+    "done": "Klart.",
+    "notNow": "Det går inte just nu.",
+    "unknown": "Okänt kommando."
+  },
+  "vision": {
+    "hint": "Ändrar färgerna överallt, så att inget hänger på att kunna skilja två av dem åt.",
+    "default": "Alla färger",
+    "protanopia": "Protanopi (rödblindhet)",
+    "deuteranopia": "Deuteranopi (grönblindhet)",
+    "tritanopia": "Tritanopi (blåblindhet)",
+    "achromatopsia": "Akromatopsi (inga färger)"
+  },
+  "ai": {
+    "hint": "Använd din egen nyckel. Den sparas bara i den här webbläsaren, och alla appar här kan använda den.",
+    "warning": "Använd en nyckel med låg kostnadsgräns och ta bort den på delade datorer.",
+    "provider": "Leverantör",
+    "anthropic": "Claude",
+    "openai": "ChatGPT",
+    "google": "Gemini",
+    "key": "API-nyckel",
+    "save": "Kontrollera och spara",
+    "remove": "Ta bort nyckeln",
+    "saved": "Sparad nyckel för {provider}: {masked}",
+    "checking": "Kontrollerar nyckeln…",
+    "malformed": "Det där ser inte ut som en API-nyckel.",
+    "valid": "Nyckeln fungerar och är sparad.",
+    "rejected": "{provider} avvisade nyckeln, eller så får den inte lista modeller. Den sparades inte.",
+    "unreachable": "{provider} gick inte att nå, så nyckeln sparades inte. Försök igen.",
+    "blocked": "Webbläsaren tillät inte att den sparade nyckeln ändrades. Tillåt webbplatsdata för den här webbplatsen och försök igen."
+  },
+  "hub": {
+    "title": "Colosseum",
+    "eyebrow": "Välkommen till",
+    "tagline": "Spel, verktyg och experiment, samlade under ett tak.",
+    "apps": "Appar",
+    "planned": "Planerad",
+    "workshop": "Verkstaden",
+    "workshopTitle": "Komponentbibliotek",
+    "workshopText": "Varje knapp, ikon och panel som används i Colosseum, byggd för hand.",
+    "footprint": "På andra håll",
+    "github": "GitHub",
+    "githubText": "Källkod och andra projekt"
+  },
+  "gallery": {
+    "title": "Komponentbibliotek",
+    "intro": "Levande förhandsvisningar av alla delade komponenter. Byt tema eller färgseende i snabbåtkomsten för att se dem anpassa sig.",
+    "components": "Komponenter",
+    "icons": "Ikoner",
+    "sampleAction": "Primär åtgärd",
+    "sampleQuiet": "Diskret åtgärd",
+    "sampleDisabled": "Ej tillgänglig",
+    "sampleField": "Namn",
+    "sampleFieldHint": "Visas under fältet",
+    "sampleSlider": "Ljusstyrka",
+    "sampleChoice": "Välj en gud",
+    "artemis": "Artemis",
+    "apollo": "Apollon",
+    "athena": "Athena",
+    "info": "Något som är bra att veta.",
+    "success": "Det fungerade.",
+    "danger": "Något gick fel.",
+    "sampleRowText": "En rad för listor med appar och länkar",
+    "samplePanel": "Panel",
+    "samplePanelText": "Innehåller alternativen som öppnas från snabbåtkomsten.",
+    "sampleCheckbox": "Stjärnor på natten",
+    "sampleColor": "Välj en färg",
+    "sampleNumber": "Antal kolonner",
+    "sampleToggles": "Välj flera gudar",
+    "sampleConfirm": "Ta bort gudarna",
+    "sampleConfirmSure": "Verkligen ta bort dem?",
+    "sampleConfirmCancel": "Behåll dem",
+    "sampleCardText": "En del av sidan, med plats för vad som helst.",
+    "sampleDisclosure": "Hopvikt tills det behövs",
+    "sampleTime": "Tid på dagen",
+    "sampleUnfold": "Visa mer",
+    "sampleGrand": "Börja"
+  },
+  "apps": {
+    "erebus": {
+      "name": "Erebos",
+      "tag": "Spel",
+      "tagline": "Hitta vägen genom ett mörker som inte är tomt."
+    },
+    "prometheus": {
+      "name": "Prometheus",
+      "tag": "Bakgrund",
+      "tagline": "Slipa bakgrundsbilder ur färg och ljus."
+    },
+    "mnemosyne": {
+      "name": "Mnemosyne",
+      "tag": "Tesaurus",
+      "tagline": "Samla ord, och behåll dem."
+    },
+    "sophrosyne": {
+      "name": "Sofrosyne",
+      "tag": "Dagbok",
+      "tagline": "Håll en jämn hand, en dag i taget."
+    },
+    "pallas": {
+      "name": "Pallas",
+      "tag": "Strategi",
+      "tagline": "Bosätt landet i fred och strid sedan om det."
+    }
+  },
+  "erebus": {
+    "begin": "Gå in i mörkret",
+    "calibrate": "Justera ljusstyrkan",
+    "calibrateTitle": "Innan du går in",
+    "calibrateText": "Dämpa belysningen i rummet om du kan. Justera ljusstyrkan tills handavtrycket bara nätt och jämnt syns.",
+    "brightness": "Ljusstyrka",
+    "ready": "Jag ser det knappt",
+    "paused": "Pausat",
+    "resume": "Fortsätt",
+    "leave": "Tillbaka till startskärmen",
+    "controls": "Kontroller",
+    "move": "Gå",
+    "moveKeys": "W A S D",
+    "look": "Se dig omkring",
+    "lookKeys": "Mus eller piltangenter",
+    "hands": "Känn med händerna",
+    "handsKeys": "1",
+    "lidar": "Ta fram skannern",
+    "lidarKeys": "2",
+    "scan": "Skanna",
+    "scanKeys": "Klicka, håll in eller mellanslag",
+    "dim": "Ljusstyrka",
+    "dimKeys": "− och +",
+    "pause": "Pausa",
+    "pauseKeys": "Esc",
+    "equipped": "I handen",
+    "handsName": "Händer",
+    "lidarName": "Skanner",
+    "warning": "Innehåller nästan totalt mörker, plötsliga blixtar, en vy som kränger och en osynlig närvaro.",
+    "needsKeyboard": "Erebos kräver ett tangentbord och går därför inte att spela på den här enheten än.",
+    "unsupported": "Webbläsaren kunde inte starta 3D-grafiken (WebGL 2) som Erebos behöver.",
+    "lockFailed": "Webbläsaren lämnade inte över musen. Vänta en stund och försök igen.",
+    "view": "En kolsvart grotta som bara syns genom känsel, skanning och ljud",
+    "clear": "Rensa allt du har känt av",
+    "clearKeys": "R",
+    "pickUp": "Plocka upp",
+    "pickUpKeys": "E eller F",
+    "take": "E: plocka upp · {item}",
+    "moreToFind": "Det finns mer att hitta i mörkret. I skannern syns det större än berget, i en egen färg.",
+    "mapName": "Taktil karta",
+    "mapHint": "Klicka för att göra ett märke där du står. Streckade gångar kan fortfarande flytta sig.",
+    "items": {
+      "glasses": {
+        "name": "Glasögon",
+        "use": "Glasögon som visar ljud, av eller på",
+        "keys": "3"
+      },
+      "map": {
+        "name": "Karta",
+        "use": "Taktil karta och penna",
+        "keys": "4 eller M"
+      },
+      "boxes": {
+        "name": "Speldosa",
+        "use": "Dra upp en speldosa och lämna den",
+        "keys": "5"
+      },
+      "knife": {
+        "name": "Kniv",
+        "use": "Använd kniven",
+        "keys": "6 eller K"
+      },
+      "tube": {
+        "name": "Stönrör",
+        "use": "Stönrör",
+        "keys": "7 eller ?"
+      }
+    },
+    "notices": {
+      "glasses": "Ett par glasögon. Nu går det att se ljud, till och med genom berg. 3 tar av dem.",
+      "map": "En karta gjord för att läsas med fingrarna, och en penna. 4 öppnar den.",
+      "boxes": "Tre speldosor. 5 drar upp en och ställer ner den. Något kanske kommer för att lyssna.",
+      "knife": "En kökskniv. 6 använder den på det som finns inom räckhåll, även berget.",
+      "tube": "Ett stönrör. 7. Det fanns ingen anledning att ta med det här.",
+      "knifeMissed": "Inget där utom luft.",
+      "boxesBusy": "Fjädern håller fortfarande på att spännas.",
+      "start": "Tjugo famnar ner. Ovanför ligger Asfodelosängarna, nedanför Tartaros. Följ lutningen.",
+      "wounded": "Den blöder, och den springer. Nu vet den att du finns.",
+      "enraged": "Den blöder igen. Den här gången kommer den tillbaka för din skull.",
+      "ended": "Den faller sönder och lämnar en tråd efter sig. En karta skulle kunna hålla den.",
+      "shoved": "Något slog till dig.",
+      "scratched": "Fyra skåror i berget. De finns kvar när allt annat har bleknat.",
+      "tremor": "Berget rör sig. Vägen du kom kanske inte finns längre.",
+      "water": "Vatten rinner förbi dina fötter, {bearing, select, ahead {rakt fram} behind {bakåt} left {åt vänster} other {åt höger}}. Det vet vägen ner.",
+      "draft": "En vindpust når dig {bearing, select, ahead {framifrån} behind {bakifrån} left {från vänster} other {från höger}}. Någonstans där uppe är det öppet.",
+      "hush": "Mörkret dricker upp allt du hade sett.",
+      "passing": "Något går förbi, utan att stanna.",
+      "called": "Någon säger ditt namn. Du var inte ensam om att höra det.",
+      "wail": "Långt borta jämrar sig något av smärta. Skriket far genom tunneln, och genom dig."
+    },
+    "goal": "Du börjar tjugo famnar ner. Går du uppåt kan du komma ut på Asfodelosängarna. Går du neråt kan du nå Tartaros. Marken lutar lite överallt: följ den åt det ena eller andra hållet.",
+    "seen": "Hittat hittills: {endings}",
+    "sensitivity": "Blickens känslighet",
+    "tint": "Byt färg på skannern",
+    "tintKeys": "Skrolla, eller C",
+    "depth": "Djup",
+    "fathoms": "{count, plural, one {# famn} other {# famnar}}",
+    "mapThread": "Tråden leder vidare, åt det håll du har varit på väg.",
+    "again": "Gå ner igen",
+    "timeBelow": "Tid där nere",
+    "walked": "Gått",
+    "climbed": "Stigit",
+    "sank": "Sjunkit",
+    "carriedOut": "Saker du bar ut",
+    "endedCount": "Närvaror du gjorde slut på",
+    "strata": {
+      "asphodel": "Asfodelosängarnas rand",
+      "lethe": "Lethes stränder",
+      "erebus": "Erebos",
+      "cocytus": "Kokytos klagan",
+      "bronze": "Bronströskeln"
+    },
+    "endings": {
+      "asphodel": {
+        "name": "Asfodelosängarna",
+        "title": "Du kom upp till Asfodelosängarna",
+        "text": "Bleka blommor, så långt det finns något långt borta. Ingen här minns hur de kom hit. Det gör du, än så länge."
+      },
+      "tartarus": {
+        "name": "Tartaros",
+        "title": "Du föll till Tartaros",
+        "text": "Ett städ som släpps från jorden faller i nio dagar innan det når hit. Du har bara börjat."
+      }
+    }
+  },
+  "prometheus": {
+    "preview": "Förhandsvisning",
+    "save": "Spara bilden",
+    "shuffle": "Blanda om",
+    "count": "{count} fasetter",
+    "saved": "{file} sparades ({size}).",
+    "saveFailed": "Bilden kunde inte skapas. Prova en mindre storlek.",
+    "flag": "Flagga",
+    "left": "Vänster flagga",
+    "right": "Höger flagga",
+    "top": "Övre flagga",
+    "bottom": "Nedre flagga",
+    "axis": "Delningens riktning",
+    "axisX": "Vänster och höger",
+    "axisY": "Uppe och nere",
+    "blend": "Där de möts",
+    "tri": "Trianglar",
+    "pent": "Femhörningar",
+    "hept": "Sjuhörningar",
+    "shapesHint": "Minst en form är alltid på. Utan trianglar överlappar de större formerna för att fylla luckorna.",
+    "share": "Andel",
+    "detail": "Detaljnivå",
+    "variety": "Storleksvariation",
+    "irregularity": "Oregelbundenhet",
+    "contrast": "Ljus och skugga",
+    "colorVariation": "Färgvariation",
+    "edgeMixing": "Blandning i randkanterna",
+    "gradient": "Toning mellan ränder",
+    "waviness": "Vågiga ränder",
+    "output": "Bild",
+    "size": "Storlek",
+    "width": "Bredd i pixlar",
+    "height": "Höjd i pixlar",
+    "seed": "Frö",
+    "seedHint": "Samma frö och inställningar ger alltid samma bild.",
+    "name": "Namn",
+    "direction": "Riktning",
+    "stripe": "Färg {number}",
+    "removeStripe": "Ta bort färg {number}",
+    "addStripe": "Lägg till en färg",
+    "directions": {
+      "horizontal": "Vågräta ränder",
+      "vertical": "Lodräta ränder",
+      "diag-down": "Diagonalt, från övre vänstra hörnet",
+      "diag-up": "Diagonalt, från nedre vänstra hörnet"
+    },
+    "flagNames": {
+      "placiosexual": "Placiosexuell",
+      "graysexual": "Gråsexuell",
+      "asexual": "Asexuell",
+      "aromantic": "Aromantisk",
+      "rainbow": "Regnbåge",
+      "transgender": "Transperson",
+      "bisexual": "Bisexuell",
+      "pansexual": "Pansexuell",
+      "polysexual": "Polysexuell",
+      "omnisexual": "Omnisexuell",
+      "lesbian": "Lesbisk",
+      "gayMen": "Homosexuella män (MLM)",
+      "nonbinary": "Ickebinär",
+      "genderqueer": "Genderqueer",
+      "genderfluid": "Genderfluid",
+      "agender": "Agender"
+    },
+    "style": "Stil",
+    "styleLegend": "Gjord av",
+    "styles": {
+      "facets": "Facetter",
+      "fractal": "Fraktal",
+      "flow": "Flöde",
+      "formula": "Formel",
+      "dunes": "Dyner",
+      "cells": "Celler"
+    },
+    "styleHints": {
+      "facets": "Färger, slipade som en ädelsten",
+      "fractal": "Oändliga detaljer på nära håll",
+      "flow": "Färger vikta som marmor",
+      "formula": "All matematik du kan skriva",
+      "dunes": "Åsar formade av vinden",
+      "cells": "Tätt packade grannar"
+    },
+    "images": {
+      "facets": "Facetterad bakgrund: {colors}",
+      "fractal": "Fraktal bakgrund: {colors}",
+      "flow": "Flytande bakgrund: {colors}",
+      "formula": "Formelbakgrund: {colors}",
+      "dunes": "Bakgrund med dyner: {colors}",
+      "cells": "Bakgrund med celler: {colors}"
+    },
+    "firstFlag": "Första flaggan",
+    "secondFlag": "Andra flaggan",
+    "flagFailed": "Flaggan kunde inte laddas. Välj den igen för att försöka på nytt.",
+    "fit": "Passning",
+    "fits": {
+      "stretch": "Sträck till kanterna",
+      "fill": "Fyll och beskär resten",
+      "turn": "Vänd på sidan"
+    },
+    "customize": "Ändra färgerna",
+    "cancel": "Avbryt",
+    "fractal": "Fraktal",
+    "fractals": {
+      "mandelbrot": "Mandelbrotmängden",
+      "julia": "Juliamängd",
+      "burningShip": "Brinnande skeppet",
+      "newton": "Newtons metod"
+    },
+    "juliaX": "Realdel",
+    "juliaY": "Imaginärdel",
+    "depth": "Kantdetaljer",
+    "warp": "Förvrängning",
+    "formula": "Formel",
+    "formulaHint": "x och y är läget, r avståndet från mitten, a vinkeln och k reglaget nedan. Även pi, tau, e, phi och: {functions}.",
+    "example": "Utgå från",
+    "free": "k",
+    "examples": {
+      "own": "Din egen",
+      "weave": "Väv",
+      "ripples": "Krusningar",
+      "spiral": "Spiral",
+      "moire": "Moaré",
+      "plasma": "Plasma",
+      "petals": "Kronblad",
+      "tiles": "Kakel",
+      "marble": "Marmor"
+    },
+    "problems": {
+      "empty": "Skriv en formel för att se den.",
+      "unknown": "”{near}” går inte att använda i en formel.",
+      "unexpected": "”{near}” passar inte där.",
+      "unfinished": "Formeln tar slut för tidigt. Är en parentes fortfarande öppen?",
+      "arguments": "”{near}” har fel antal värden inom parentes."
+    },
+    "view": "Vy",
+    "zoom": "Zoom",
+    "times": "{number}×",
+    "turn": "Vridning",
+    "centerX": "Mitten, vågrätt",
+    "centerY": "Mitten, lodrätt",
+    "viewHint": "Klicka på bilden för att centrera den där.",
+    "cycles": "Färgupprepningar",
+    "shift": "Färgförskjutning",
+    "smoothness": "Färgblandning",
+    "cut": "Skär i facetter",
+    "saving": "Sparar…",
+    "nations": {
+      "gb-eng": "England",
+      "gb-nir": "Nordirland",
+      "gb-sct": "Skottland",
+      "gb-wls": "Wales"
+    },
+    "colors": "Färger",
+    "source": "Hämta dem från",
+    "sources": {
+      "palette": "En palett",
+      "own": "Dina egna",
+      "one": "En flagga",
+      "two": "Två flaggor"
+    },
+    "palette": "Palett",
+    "palettes": {
+      "dusk": "Skymning",
+      "ember": "Glöd",
+      "tide": "Tidvatten",
+      "forest": "Skog",
+      "rosewater": "Rosenvatten",
+      "aurora": "Norrsken",
+      "citrus": "Citrus",
+      "storm": "Storm",
+      "orchid": "Orkidé",
+      "desert": "Öken",
+      "glacier": "Glaciär",
+      "ink": "Bläck och guld"
+    },
+    "chooseFlag": "Välj en flagga",
+    "waiting": {
+      "one": "Välj en flagga för att se den här.",
+      "two": "Välj två flaggor för att se dem här."
+    },
+    "custom": "Anpassad",
+    "savedColors": "Sparade färger",
+    "chooseSaved": "Öppna en av dina",
+    "nameHint": "Behövs bara för att spara färgerna, som stannar i den här webbläsaren.",
+    "equalShares": "Lika delar",
+    "saveColors": "Spara färgerna",
+    "deleteColors": "Ta bort färgerna",
+    "deleteColorsSure": "Vill du verkligen ta bort dem?",
+    "colorsSaved": "{name} är sparad och ligger först i listan över flaggor.",
+    "colorsInvalid": "Ge färgerna ett namn, och minst en av dem en andel större än noll.",
+    "colorsFull": "Det finns ingen plats för fler. Ta bort några först.",
+    "blendAmount": "Blandning",
+    "blends": {
+      "sharp": "Skarp",
+      "soft": "Mjuk",
+      "melted": "Smält"
+    },
+    "cutStyle": "Slipning",
+    "cuts": {
+      "gem": "Ädelsten",
+      "shards": "Skärvor",
+      "mosaic": "Mosaik",
+      "boulders": "Stenblock",
+      "dust": "Stoft"
+    },
+    "finish": "Yta",
+    "finishes": {
+      "gem": "Polerad",
+      "silk": "Siden",
+      "crisp": "Ren",
+      "storm": "Storm"
+    },
+    "largeShare": "Femhörningar och sjuhörningar",
+    "shape": "Form",
+    "juliaSets": {
+      "lace": "Spets",
+      "dragon": "Drake",
+      "whirlpools": "Virvlar",
+      "coral": "Korall",
+      "fronds": "Ormbunksblad",
+      "lightning": "Blixt",
+      "pearls": "Pärlor",
+      "rabbit": "Kanin"
+    },
+    "movement": "Rörelse",
+    "movements": {
+      "calm": "Lugn",
+      "lively": "Livlig",
+      "wild": "Vild"
+    },
+    "bands": "Färgband",
+    "bandNames": {
+      "smooth": "Sömlösa",
+      "soft": "Mjuka",
+      "echoes": "Ekon",
+      "flat": "Platta",
+      "contours": "Höjdkurvor"
+    },
+    "scene": "Titta på",
+    "scenes": {
+      "whole": "Helheten",
+      "near": "Nära",
+      "middle": "Halvnära",
+      "far": "Långt bort",
+      "seahorses": "Sjöhästar",
+      "elephants": "Elefanter",
+      "spirals": "Spiraler",
+      "needle": "Nål",
+      "galaxy": "Galax",
+      "lightning": "Blixt",
+      "armada": "Armada",
+      "mast": "Mast",
+      "branch": "Gren",
+      "knot": "Knut"
+    },
+    "device": "Gjord för",
+    "devices": {
+      "phone": "Telefon",
+      "tablet": "Surfplatta",
+      "desktop": "Dator",
+      "profile": "Profilbild"
+    },
+    "format": "Filtyp",
+    "formatHints": {
+      "png": "Exakt, men större",
+      "jpeg": "Mindre, nästan likadan"
+    },
+    "limit": "Största fil",
+    "noLimit": "Valfri storlek",
+    "limitKilobytes": "Gräns i kilobyte",
+    "tooLarge": {
+      "png": "Som PNG är bilden större än gränsen. Prova JPEG eller en mindre storlek.",
+      "jpeg": "Bilden är större än gränsen även med lägre kvalitet. Prova en mindre storlek."
+    }
+  },
+  "mnemosyne": {
+    "mode": "Välj en prövning",
+    "question": "Fråga",
+    "intro": "Du har tre försök på varje ord, alla på engelska. Två rätt i rad och orden blir ovanligare. Ett ord du kan kommer aldrig igen, men ett du missar återvänder.",
+    "fetching": "Hämtar nya ord ur källan…",
+    "empty": "Inga nya ord gick att hitta just nu. Prova en annan prövning eller kom tillbaka senare.",
+    "allWon": "Du minns alla ord som finns här. Med en egen nyckel kan en AI hitta fler åt dig.",
+    "tryAgain": "Försök igen",
+    "notKept": "Den här webbläsaren tillåter inte att framsteg sparas, så de försvinner när du stänger sidan.",
+    "addKey": "Låt en AI bedöma dina svar och hitta nya ord",
+    "addKeyText": "Med din egen nyckel bedömer en AI vad du menar snarare än hur du säger det, och hittar nya ord när det börjar ta slut. Varje svar den bedömer drar lite av ditt saldo. Utan nyckel jämför du dina förklaringar själv. Med en Gemini-nyckel läses orden även upp med dess röst, vilket betalas en gång per ord; annars läser din enhet upp dem gratis.",
+    "judging": "Väger dina ord…",
+    "miss": "Inte än. {left} försök kvar.",
+    "opening": "Det börjar med ”{letters}” och har {count} tecken.",
+    "won": "Rätt.",
+    "rose": "Två i rad, så orden blir ovanligare.",
+    "lost": "Här är svaret. Ordet kommer tillbaka.",
+    "returning": "Ett ord du missade är tillbaka.",
+    "askMeaning": "Vad betyder ordet? Vilken som helst av dess betydelser räknas.",
+    "askWord": "Vilket ord betyder detta? Alla ord som verkligen passar räknas.",
+    "answer": "Ditt svar",
+    "answerMeaningHint": "Förklara med egna ord, på engelska eller svenska. Enter skickar och Skift+Enter ger en ny rad.",
+    "answerWordHint": "Skriv ordet på engelska och tryck på Enter.",
+    "submit": "Svara",
+    "giveUp": "Visa svaret",
+    "yourAnswer": "Du skrev: {answer}",
+    "matched": "Mitt stämde",
+    "missed": "Mitt stämde inte",
+    "next": "Nästa ord",
+    "rank": "Nivå {level}: {name}",
+    "tally": "{won} ihågkomna · {missed} på väg tillbaka · {streak} i rad",
+    "ledger": "Dina ord",
+    "waiting": "På drift på Lethe",
+    "nothingWaiting": "Inget väntar på att återvända.",
+    "dueNow": "Ett missat ord, redo att återvända",
+    "dueIn": "Ett missat ord, tillbaka efter {count} till",
+    "remembered": "Ihågkomna",
+    "nothingWon": "Ditt första ord väntar här ovanför.",
+    "erase": "Radera mina framsteg",
+    "eraseSure": "Radera allt?",
+    "keep": "Behåll",
+    "modes": {
+      "define": "Förklara det",
+      "name": "Nämn det",
+      "open": "Öppet vatten",
+      "find": "Hitta ett ord åt mig"
+    },
+    "modeHints": {
+      "define": "Från ord till betydelse",
+      "name": "Från betydelse till ord",
+      "open": "Åt båda hållen, med ålderdomliga ord och fraser",
+      "find": "Beskriv en betydelse och få orden"
+    },
+    "compare": {
+      "rejected": "Nyckeln avvisades, så AI:n kunde inte bedöma svaret. Jämför och avgör själv.",
+      "limited": "Nyckeln har nått en gräns, så AI:n kunde inte bedöma svaret. Jämför och avgör själv.",
+      "unavailable": "AI:n gick inte att nå. Jämför och avgör själv.",
+      "noKey": "Jämför och avgör själv."
+    },
+    "ranks": {
+      "1": "Vandrare",
+      "2": "Lyssnare",
+      "3": "Uppläsare",
+      "4": "Rapsod",
+      "5": "Namnens väktare"
+    },
+    "hear": "Lyssna",
+    "noVoice": "Enheten har ingen röst att säga det med.",
+    "wonOther": "Rätt. ”{given}” passar; ordet jag tänkte på var ”{word}”.",
+    "findIntro": "Beskriv vad du menar och se vilka ord som passar.",
+    "describe": "Betydelsen du tänker på",
+    "describeExample": "Till exempel: doften efter regn",
+    "find": "Hitta ordet",
+    "searching": "Söker i källan…",
+    "findLocal": "Utan nyckel genomsöks bara orden som finns här, efter de engelska orden i deras betydelser.",
+    "findFailed": "AI:n kunde inte hjälpa till just nu, så bara orden som finns här genomsöktes.",
+    "nothingFound": "Inget ord hittades. Prova att beskriva det på ett annat sätt."
+  },
+  "calendar": {
+    "previous": "Föregående månad",
+    "next": "Nästa månad",
+    "today": "I dag"
+  },
+  "sophrosyne": {
+    "intro": "Börja med ett mål; du kan lägga till fler när som helst. Markera varje dag hur det gick och skriv så mycket eller lite du vill. Allt sparas i den här webbläsaren och skickas aldrig någonstans.",
+    "show": "Visa",
+    "allGoals": "Alla mål",
+    "newGoal": "Nytt mål",
+    "kind": "Vad är det för slags mål?",
+    "goalName": "Mål",
+    "goalNameHint": "Några ord som bara du behöver förstå",
+    "why": "Mitt varför",
+    "whyHint": "Dina skäl, att läsa igen i en svår stund",
+    "days": "Dagar",
+    "incomplete": "Ge det ett namn och minst en dag.",
+    "save": "Spara",
+    "addGoal": "Lägg till mål",
+    "cancel": "Avbryt",
+    "edit": "Ändra",
+    "editGoal": "Ändra {name}",
+    "endGoal": "Avsluta målet",
+    "resumeGoal": "Ta upp det igen",
+    "pastGoals": "Tidigare mål",
+    "deleteGoal": "Ta bort målet och dess markeringar",
+    "deleteGoalSure": "Ta bort för gott?",
+    "keep": "Behåll",
+    "current": "Nuvarande svit",
+    "best": "Bästa svit",
+    "recent": "Höll, senaste 30 dagarna",
+    "recentCount": "{held} av {recent}",
+    "calendar": "Kalender",
+    "dayMark": "{goal}: {outcome}",
+    "written": "Har anteckningar eller händelser",
+    "future": "Du kan markera hur dagen gick när den väl kommer. Händelser och tankar kan läggas till nu.",
+    "urge": "Begär",
+    "urgeHint": "1 är svagt, 5 är starkt",
+    "mood": "Humör",
+    "moodHint": "1 är lågt, 5 är bra",
+    "triggersTitle": "Utlösare eller sammanhang",
+    "ownTrigger": "Något annat",
+    "add": "Lägg till",
+    "notes": "Tankar",
+    "notesHint": "Vad hjälpte? Vad var svårt? Vad vill du minnas?",
+    "events": "Händelser",
+    "eventName": "Ny händelse",
+    "time": "Tid",
+    "remove": "Ta bort {name}",
+    "atTime": "{name}, {time}",
+    "checkIns": "Avstämningar",
+    "checkInThoughts": "Tankar om avstämningen",
+    "recurring": "Återkommande avstämningar",
+    "recurringText": "De visas som en checklista på varje dag du väljer, med plats för dina tankar.",
+    "everyDay": "Varje dag",
+    "suggest": "Lägg till ”{name}”",
+    "checkInName": "Ny avstämning",
+    "addCheckIn": "Lägg till avstämning",
+    "noReminders": "Den här sidan kan inte skicka påminnelser. Ställ in en i telefonen för varje avstämning.",
+    "backup": "Säkerhetskopia och integritet",
+    "backupText": "Din dagbok finns bara i den här webbläsaren, där alla som använder den kan läsa den. Den försvinner om webbläsarens data rensas, och Safari kan göra det efter en vecka utan besök, så spara en kopia då och då. Filen är inte krypterad.",
+    "export": "Spara en kopia",
+    "import": "Återställ en kopia",
+    "importedGoal": "Importerat mål",
+    "imported": "Återställt. Inget du redan hade skrivit ersattes.",
+    "unreadable": "Filen är inte en kopia som appen kan läsa. Inget ändrades.",
+    "erase": "Radera allt",
+    "eraseSure": "Radera hela dagboken?",
+    "notKept": "Webbläsaren tillåter inte att dagboken sparas, så ändringarna försvinner när du stänger sidan. Spara en kopia nu.",
+    "support": "Det här är ett verktyg att luta sig mot, inte en ersättning för en terapeut eller stödgrupp. Om det känns tungt är det starkt att vända sig till någon.",
+    "kinds": {
+      "resist": "Hålla tillbaka",
+      "build": "Bygga upp"
+    },
+    "kindHints": {
+      "resist": "Något att stå emot eller göra mindre av",
+      "build": "Något att göra, eller göra mer av"
+    },
+    "outcomes": {
+      "resist": {
+        "held": "Stod stadigt",
+        "struggled": "Kämpade men höll",
+        "slipped": "Föll tillbaka"
+      },
+      "build": {
+        "held": "Gjort",
+        "struggled": "Delvis gjort",
+        "slipped": "Missat"
+      }
+    },
+    "legend": {
+      "held": "Höll, eller gjort",
+      "struggled": "Kämpade, eller delvis gjort",
+      "slipped": "Föll tillbaka, eller missat"
+    },
+    "afterSlip": {
+      "resist": "Ett återfall är information, inte en dom. Skriv ner vad som ledde dit och fortsätt härifrån.",
+      "build": "En missad dag gör inte de andra ogjorda. Skriv ner vad som kom emellan och fortsätt härifrån."
+    },
+    "triggers": {
+      "stress": "Stress",
+      "boredom": "Uttråkning",
+      "loneliness": "Ensamhet",
+      "lateNight": "Sen kväll",
+      "tired": "Trötthet",
+      "anxious": "Oro",
+      "scrolling": "Scrollande",
+      "alone": "Ensam hemma"
+    },
+    "suggestions": {
+      "morning": "Morgonens avsikt",
+      "evening": "Kvällens eftertanke"
+    }
+  },
+  "color": {
+    "pick": "Välj: {label}",
+    "plane": "Mättnad och ljusstyrka",
+    "planeValue": "{saturation} % mättnad, {brightness} % ljusstyrka",
+    "hue": "Nyans",
+    "dropper": "Hämta en färg från skärmen",
+    "hint": "Eller skriv den som hex, rgb(…) eller hsl(…)."
+  },
+  "time": {
+    "example": "till exempel {time}"
+  },
+  "pallas": {
+    "intro": "Lägg ut landet, gör anspråk på det och bygg i fred. När allt är utlagt kan ni sluta där eller gå i krig om det.",
+    "nameOf": "Spelare {number}",
+    "playedBy": "Spelas av",
+    "person": "Människa",
+    "computer": "Dator",
+    "remove": "Ta bort {name}",
+    "add": "Lägg till",
+    "length": "Längd",
+    "lengths": {
+      "short": "Kort",
+      "standard": "Normal",
+      "long": "Lång"
+    },
+    "tilesToLay": "Omkring {count} brickor att lägga",
+    "begin": "Börja",
+    "map": "Karta över landet",
+    "turnLeft": "Vrid kartan åt vänster",
+    "turnRight": "Vrid kartan åt höger",
+    "noPicture": "Din webbläsare kan inte rita landet eftersom den saknar WebGL 2. Allt går ändå att välja med markeringarna.",
+    "someGoods": "{count} {good}",
+    "goods": {
+      "wood": "trä",
+      "stone": "sten",
+      "wool": "ull",
+      "food": "mat",
+      "gold": "guld"
+    },
+    "lands": {
+      "forest": "Skog",
+      "quarry": "Stenbrott",
+      "pasture": "Betesmark",
+      "farm": "Åker"
+    },
+    "pieces": {
+      "road": "Väg",
+      "town": "By",
+      "city": "Stad",
+      "arms": "Soldat",
+      "hoplite": "Hoplit"
+    },
+    "gives": "{land} ger {good}",
+    "gameOver": "Spelet är slut",
+    "round": "Runda {round}",
+    "tilesLeft": "{count, plural, one {# bricka kvar} other {# brickor kvar}}",
+    "rolled": "Slog {number}",
+    "notKept": "Webbläsaren kunde inte spara spelet. Det försvinner när du stänger sidan.",
+    "pass": "Lämna över enheten till {name}.",
+    "ready": "Jag är {name}",
+    "playing": "{name} spelar …",
+    "actions": "Ditt drag",
+    "score": "Poäng",
+    "scorePeace": "Poäng hittills",
+    "scoreWar": "Värdet av landet var och en håller, av {all}. Den som håller allt vinner.",
+    "chronicle": "Krönika",
+    "fast": "Snabbare datorspelare",
+    "newGame": "Nytt spel",
+    "newGameSure": "Ge upp det här spelet?",
+    "keepPlaying": "Fortsätt spela",
+    "zonesHeld": "{count, plural, one {# zon} other {# zoner}}",
+    "soldiers": "{count, plural, one {# soldat} other {# soldater}}",
+    "reserves": "{count} i reserv",
+    "points": "{count} poäng",
+    "cards": "{count} kort",
+    "hoplitesLeft": "{count, plural, one {# hoplit} other {# hopliter}} att placera",
+    "roadsBuilt": "{count, plural, one {# väg} other {# vägar}}",
+    "armedCount": "{count, plural, one {# soldat} other {# soldater}} beväpnade",
+    "favorsHeld": "Gynnas av {gods}",
+    "news": {
+      "rolled": "{name} slog {number}.",
+      "gained": "{name} fick {goods}.",
+      "laid": "{name} lade en bricka.",
+      "built": {
+        "road": "{name} byggde en väg.",
+        "town": "{name} grundade en by.",
+        "city": "{name} gjorde en by till stad.",
+        "arms": "{name} beväpnade en soldat.",
+        "hoplite": "{name} värvade en hoplit till."
+      },
+      "closed": "{land}: {points} poäng till {names}.",
+      "field": "{land}: {points} poäng till {names}, för murarna intill.",
+      "shared": "{land}: delas lika av {names}. Inga poäng, men alla behåller sitt anspråk.",
+      "temple": "{god}s tempel: {points} poäng till {name}.",
+      "exchanged": "{name} gav marknaden {give} mot {get}.",
+      "traded": "{name} gav {other} {give} mot {get}.",
+      "prayed": "{name} åkallade {god}.",
+      "levied": "{name} kallade in {count, plural, one {# soldat} other {# soldater}}.",
+      "struck": "{name} anföll {victim}, {attack} mot {defence}.",
+      "conquered": "{land}: {name} tog över. Tidigare: {victim}.",
+      "fallen": "{name} har inget land kvar.",
+      "conceded": "{name} lade ner vapnen. Landet gick till {heirs}.",
+      "held": "{land}: slutet av {names}. Från och med nu ger {number} {good}.",
+      "drilled": "{count, plural, one {En soldat} other {# soldater}} hos {name} lärde sig något.",
+      "flooded": "Inget passar i luckan längre, så den blev en sjö.",
+      "truce": "{name} och {other} slöt vapenvila.",
+      "truceOver": "Vapenvilan mellan {name} och {other} är över.",
+      "coin": "En 7:a ger bara guld, så ett mynt gjorde den till {number}.",
+      "returned": "De Grå har kommit tillbaka, till en skog och ett stenbrott vid kusten."
+    },
+    "ask": {
+      "settle": "Välj ett hörn för din första by.",
+      "stake": "En del land är redan slutet. Vilket gör du anspråk på?",
+      "firstRoad": "Välj nu vart din första väg ska gå.",
+      "explore": "Välj var brickan ska läggas.",
+      "turn": "Rotera den tills den ligger som du vill.",
+      "onlyWay": "Den passar bara på ett sätt här.",
+      "claim": "Vill du skicka en hoplit för att göra anspråk här?",
+      "build": "Välj var du vill bygga.",
+      "levy": "{count, plural, one {# soldat} other {# soldater}} att placera. Välj en av dina zoner.",
+      "attack": "Dra en av dina arméer dit den ska, eller välj dess zon.",
+      "spent": "Dina arméer kan inte göra mer det här draget.",
+      "target": "Välj en zon att anfalla, eller dra armén dit.",
+      "occupy": "Zonen är din. Hur många flyttar in?",
+      "draw": "Ta en bricka från högen.",
+      "last": "Den sista brickan ligger, och tärningarna vilar. Gör av med det du har kvar, för varor är inget värda i krig. En soldat kan nu betalas med vad som helst.",
+      "forced": "Den passar ingenstans, så du får lägga den var du vill.",
+      "raid": "De Grå håller det som ingen gjort anspråk på, och nu är det deras tur.",
+      "noTarget": "Härifrån finns inget att anfalla.",
+      "march": "Välj vilken av dina zoner de marscherar till."
+    },
+    "zone": "{land}, {name}, {count}",
+    "templeOf": "Den har ett tempel åt {god}.",
+    "back": "Tillbaka",
+    "roll": "Slå",
+    "lay": "Lägg den här",
+    "claimLand": "{land} ×{count}",
+    "claimTemple": "Tempel",
+    "claimNothing": "Inget anspråk",
+    "trade": "Handla",
+    "endTurn": "Avsluta draget",
+    "concede": "Ge upp",
+    "concedeSure": "Ge ditt land till de närmaste rivalerna?",
+    "fightOn": "Kämpa vidare",
+    "hand": "Dina varor",
+    "tradeWith": "Handla med",
+    "market": "Marknad",
+    "give": "Ge",
+    "get": "Få",
+    "rate": "{rate} {good}",
+    "exchange": "Byt",
+    "offer": "Erbjud",
+    "asking": "{name}, ger du {give} mot {get}?",
+    "accept": "Godta",
+    "refuse": "Avböj",
+    "refused": "{name} vill inte ha det.",
+    "fewer": "Mindre {good}",
+    "more": "Mer {good}",
+    "verdict": "Allt land är lagt. {name} leder. Ta nederlaget med värdighet, eller gå i krig för den verkliga segern! {name} får ett litet försprång, men det går att ta igen.",
+    "toWar": "Till krig",
+    "stopHere": "Avsluta spelet här",
+    "contests": "Strider om delat land",
+    "fought": "{name}: {before} → {after}",
+    "howMany": "Hur många",
+    "placeSoldiers": "Placera {count}",
+    "occupy": "Flytta in {count}",
+    "march": "Marschera med {count}",
+    "strike": "Anfall",
+    "attackDice": "Anfall: {total}, med {dice}",
+    "defenceDice": "Försvar: {total}, med {dice}",
+    "wins": "{name} vinner.",
+    "endings": {
+      "peace": "Landet får behålla freden, och ingen vann mer på den.",
+      "conquest": "Ingen rival har något land kvar. Väl kämpat, {others}.",
+      "surrender": "Den sista rivalen har lagt ner vapnen. Väl kämpat, {others}.",
+      "grey": "De Grå har tagit allt land, och ingen vinner."
+    },
+    "rules": "Snabbregler",
+    "rulesPeace": "Fred",
+    "rulesWar": "Krig",
+    "peace": {
+      "lay": {
+        "title": "Lägga brickor",
+        "text": "Skog måste möta skog och stenbrott måste möta stenbrott. Betesmark och åker får mötas. Passar en bricka ingenstans får den läggas var som helst."
+      },
+      "claim": {
+        "title": "Skogar och stenbrott",
+        "text": "När en är helt sluten ger den {walledTile} poäng per bricka till den som har flest hopliter där. Lika antal ger inga poäng."
+      },
+      "fields": {
+        "title": "Betesmarker och åkrar",
+        "text": "När freden är slut ger de {openField} poäng för varje sluten skog eller stenbrott intill."
+      },
+      "temples": {
+        "title": "Tempel",
+        "text": "Det finns ett för var och en av tolv gudar. En präst får {temple} poäng och gudens gunst när sex brickor omger det. En gunst är värd en kraft i krig."
+      },
+      "roads": {
+        "title": "Vägar, byar och städer",
+        "text": "En väg ger ett guld när en bricka intill ger något. En by är värd {town} poäng och kräver en väg och två kanter emellan. Att göra den till stad ger {city} till. Allt hjälper i krig."
+      },
+      "limits": {
+        "title": "Hur mycket du kan bygga",
+        "text": "Du kan ha {roads} vägar, {towns} byar, {cities} städer och {armed} soldater till vanligt pris. Sedan kostar nästa dubbelt, den därefter tredubbelt och så vidare. En by som blir stad ger plats för en ny by."
+      },
+      "trade": {
+        "title": "Handel",
+        "text": "Från din andra tur köper tre av en vara vilken annan som helst på marknaden, eller två om du har lett slutet land som ger den. Spelare får byta som de vill."
+      },
+      "numbers": {
+        "title": "Nummer",
+        "text": "När en brickas nummer slås får en by intill en vara från varje område den rör vid, och en stad två. En 7:a ger alla ett guld."
+      },
+      "estates": {
+        "title": "Slutet land",
+        "text": "Allt land som är helt slutet är bebott för gott. Hopliterna kommer hem, och två tärningar plus {more} ger det ett eget nummer; efter det högsta börjar man om från det lägsta. Varje gång det slås får den som ledde där en av dess varor. Var de flera får alla en. 7:an är guldets, så ett mynt gör den till 8 eller 6. Om spelet börjar med tillräckligt mycket slutet land för alla gör var och en anspråk på ett efter de första byarna, med den sista spelaren först."
+      },
+      "lakes": {
+        "title": "Sjöar",
+        "text": "En lucka som ingen bricka i högen passar i fylls med vatten. Den sluter landet omkring, och ingen tar sig över den i krig."
+      },
+      "soldiers": {
+        "title": "Soldater och hopliter",
+        "text": "Soldater väntar på kriget. Vid varje slag du gör kan var och en lära sig något, och efter {drill} lärdomar räknas den som två. Du kan också värva upp till {extra} hopliter till. De som spelar senare betalar lite mindre."
+      },
+      "last": {
+        "title": "Sista rundan",
+        "text": "När allt land är lagt får alla en tur till utan tärningar för att göra av med det som är kvar. Soldater kan då betalas med vilka varor som helst, till marknadens kurs."
+      }
+    },
+    "war": {
+      "muster": {
+        "title": "Freden är glömd",
+        "text": "Varje skog, stenbrott och fält är en zon. Hopliter och byar ger andelar i dess soldater, och de som delar en zon strider genast tills en är kvar. Skogar och stenbrott ger långt fler än fält."
+      },
+      "lead": {
+        "title": "Övertag",
+        "text": "Den som vann freden börjar med en armé som är minst {least} % större än någon annan. Ingen armé börjar mer än {most} % större än en annan, och alla har minst {zones} zoner."
+      },
+      "levy": {
+        "title": "Nya soldater",
+        "text": "Varje drag ger minst 3: en för 3 brickor skog eller stenbrott, en för 9 brickor fält, en för 2 byar (en stad räknas dubbelt) och en för alla fyra landslag. Första draget lägger till dem du beväpnat och en för var {perReserve}:e poäng."
+      },
+      "strike": {
+        "title": "Anfalla",
+        "text": "Alla i din zon som kan stå slår varsin tärning, och det gör alla i den anfallna zonen också. Den högsta summan tar zonen, och vid lika vinner försvararen. En egen by intill din zon ger +{edgeTown} på din summa och en stad +{edgeCity}, både i anfall och försvar. Att försvara ett stenbrott ger +{edgeQuarry}."
+      },
+      "wounds": {
+        "title": "Sår och uthållighet",
+        "text": "En zon som tas förlorar alla som försvarade den. Annars förlorar anfallaren en soldat för varje {usual} som försvararna slog. Den som vinner får bara sårade: en anfallare en för varje {usual} som slogs mot dem, en försvarare en för varje {held}. Sårade försvarar men kan inte anfalla. Varje anfall kostar zonen en av {stamina} uthållighet, och utan uthållighet försvarar bara hälften. Varje drag återställer en av varje, eller allt intill din egen by."
+      },
+      "march": {
+        "title": "Marschera",
+        "text": "En gång per drag får du flytta soldater till en egen zon intill, eller till vilken som helst dit dina vägar leder."
+      },
+      "sea": {
+        "title": "Havet",
+        "text": "En farled förbinder beten och åkrar vid kusten som vetter mot varandra från de två ändarna av en rad brickor. Där kan arméer landstiga, men utan hjälp av sina byar. Ingen kan landstiga i en skog eller ett stenbrott."
+      },
+      "win": {
+        "title": "Värde",
+        "text": "En skog eller ett stenbrott är värt 2 per bricka och ett fält 1 för varannan. Ett tempel ger 1 till."
+      },
+      "concede": {
+        "title": "Ge upp",
+        "text": "På ditt drag får du ge upp. Var och en av dina zoner går till den närmaste rivalen med en soldat som håller den, och resten går hem."
+      },
+      "grey": {
+        "title": "De Grå",
+        "text": "De håller allt land som ingen gjort anspråk på, och sluter aldrig fred. Efter varje runda växer de, och kan ta upp till {captures} zoner. För att vinna måste du besegra dem också. Så länge du har rivaler kvar kommer de tillbaka i slutet av det drag då de besegrades: till en ny skog och ett nytt stenbrott vid kusten, med minst {returning} soldater i varje. Sedan vilar de en runda."
+      },
+      "ramp": {
+        "title": "Kriget trappas upp",
+        "text": "I första rundan kan varje spelare ta en zon, i den andra två, och så vidare."
+      },
+      "truce": {
+        "title": "Vapenvila",
+        "text": "På ditt drag kan du erbjuda en annan spelare vapenvila. Ingen av er får anfalla den andra förrän den som erbjöd den har haft {truce} drag till. Ingen kan ha två samtidigt, och de två sista spelarna ingen."
+      }
+    },
+    "godsTitle": "Gudagåvor",
+    "gods": {
+      "zeus": {
+        "name": "Zeus",
+        "power": "Slår ner upp till tre soldater i en fientlig zon intill, men aldrig den sista."
+      },
+      "hera": {
+        "name": "Hera",
+        "power": "Ingen får anfalla en av dina zoner förrän ditt nästa drag."
+      },
+      "poseidon": {
+        "name": "Poseidon",
+        "power": "Ingen får anfalla över havet förrän ditt nästa drag."
+      },
+      "demeter": {
+        "name": "Demeter",
+        "power": "Ger en soldat i varje åkerzon du håller."
+      },
+      "athena": {
+        "name": "Athena",
+        "power": "Ger +4 på din summa i försvar till ditt nästa drag."
+      },
+      "apollo": {
+        "name": "Apollon",
+        "power": "Läker alla dina sårade och återställer all uthållighet."
+      },
+      "artemis": {
+        "name": "Artemis",
+        "power": "Ger +6 på din summa när du anfaller från en skog det här draget."
+      },
+      "ares": {
+        "name": "Ares",
+        "power": "Ger +4 på din summa i varje anfall det här draget."
+      },
+      "aphrodite": {
+        "name": "Afrodite",
+        "power": "En fientlig zon intill med högst två soldater går över till dig."
+      },
+      "hephaestus": {
+        "name": "Hefaistos",
+        "power": "Ger fyra soldater i ett av dina stenbrott."
+      },
+      "hermes": {
+        "name": "Hermes",
+        "power": "Det här draget får du marschera hur ofta du vill mellan alla dina zoner."
+      },
+      "dionysus": {
+        "name": "Dionysos",
+        "power": "En fientlig zon intill förlorar all sin uthållighet."
+      }
+    },
+    "patrons": {
+      "hestia": "Hestia",
+      "selene": "Selene",
+      "helios": "Helios",
+      "hades": "Hades",
+      "nike": "Nike",
+      "pan": "Pan",
+      "persephone": "Persefone",
+      "hecate": "Hekate",
+      "tyche": "Tyche",
+      "iris": "Iris"
+    },
+    "draw": "Dra en bricka",
+    "rotate": "Rotera",
+    "ahead": "I ledningen",
+    "hoplitesOf": "{count} av {all} hopliter kvar att placera",
+    "help": {
+      "draw": "Vänder den översta brickan. Sedan väljer du var den ska ligga.",
+      "walled": "När den är helt sluten ger den {walledTile} poäng per bricka till den som har flest hopliter där: {points} med dagens storlek. Sedan får den ett eget nummer och ger dig {good} varje gång det slås.",
+      "field": "I slutet ger den {openField} poäng för varje sluten skog eller sluten stenbrott intill. Om den sluts helt innan dess kommer din hoplit hem, och den får ett eget nummer som ger dig {good}.",
+      "temple": "En präst här får {temple} poäng och gudens gunst när sex brickor omger templet.",
+      "nobody": "Du har {all}, och var och en kommer hem först när det den gjort anspråk på är slutet. Tar de slut kan du inte göra anspråk på något.",
+      "road": "Leder till platser för nya byar och ger ett guld när en bricka intill slås. I krig marscherar arméer längs den.",
+      "town": "{town} poäng och en vara från varje område den rör vid. I krig ger den soldater och läker dem.",
+      "city": "{city} poäng till, dubbelt så mycket varor som en by och dubbelt så många soldater i krig. Den ersätter en av dina byar.",
+      "arms": "Sparas till kriget, då den ansluter till din armé under din första tur. Varje gång du slår kan den lära sig något, och ju högre slag desto troligare. Den som lärt sig allt räknas som två.",
+      "trade": "Tre av en vara köper en annan, eller två om du har slutit land som ger den. Du kan också göra upp med en annan spelare.",
+      "theirs": "Det här hjälper en rival och inget av ditt eget land.",
+      "hoplite": "En hoplit till att göra anspråk med, för gott. Det finns tre, och varje kostar mer än den förra. Den som spelar senare betalar lite mindre.",
+      "tradeLocked": "Handeln öppnar på din andra tur."
+    },
+    "closing": "{land}: slutet. Det egna numret blir …",
+    "chapters": {
+      "land": "Land",
+      "yields": "Inkomst",
+      "growth": "Bygge",
+      "before": "Start",
+      "turn": "Tur",
+      "end": "Seger"
+    },
+    "steps": {
+      "roll": "Slå",
+      "claim": "Ta",
+      "build": "Bygg",
+      "play": "Lägg"
+    },
+    "size": "Storlek",
+    "itsNumber": "Eget nummer",
+    "tilesFrom": "{count}+ brickor",
+    "pair": "{pair} är ett nummer: slås det ena betalar båda.",
+    "standings": "Hur det går för alla",
+    "goodsHelp": {
+      "wood": "Från skogar. Till vägar och byar.",
+      "stone": "Från stenbrott. Till vägar, byar och städer.",
+      "wool": "Från betesmarker. Till byar och soldater.",
+      "food": "Från åkrar. Till byar, städer och soldater.",
+      "gold": "Från vägar intill brickor som slås, och från varje 7. Till städer och soldater."
+    },
+    "upcoming": "Nästa turer, i ordning",
+    "mode": "Brickor",
+    "modes": {
+      "standard": "Normal",
+      "chaos": "Kaos"
+    },
+    "modeHints": {
+      "standard": "Land i tredjedelar och halvor, som är lätta att passa ihop",
+      "chaos": "Land ner till sjättedelar, som ofta inte passar någonstans"
+    },
+    "grey": "de Grå",
+    "opening": "Vem börjar?",
+    "openingTie": "Lika! De slår igen.",
+    "openingPlace": "{place}:a",
+    "openingRolls": "{name} slog {rolls}",
+    "continue": "Fortsätt",
+    "goodNames": {
+      "wood": "Trä",
+      "stone": "Sten",
+      "wool": "Ull",
+      "food": "Mat",
+      "gold": "Guld"
+    },
+    "goodAt": "{count, plural, =1 {{good} {number}} other {# × {good} {number}}}",
+    "noYield": "Ger ingenting",
+    "idleRoad": "Ger dig inget guld och leder inte till någon plats för en by.",
+    "spots": {
+      "mine": "Utökar din {land}",
+      "theirs": "Utökar {land}, som leds av {names}",
+      "nobody": "Intill {count, plural, one {# bricka} other {# brickor}}"
+    },
+    "tradeOpen": "Nu kan du handla.",
+    "missing": "Saknas: {goods}",
+    "recruit": "En hoplit till",
+    "armedWorth": "{count} beväpnade, värda {worth} i krig",
+    "withinLimit": "{count} av {limit} till vanligt pris.",
+    "beyondLimit": "{count} av {limit}. Nästa kostar {times} gånger så mycket.",
+    "offerFrom": "{other}, {name} erbjuder dig {give} mot {get}.",
+    "conquests": "{count, plural, =0 {Du kan inte ta fler zoner det här draget.} one {Du kan ta # zon till det här draget.} other {Du kan ta # zoner till det här draget.}}",
+    "warSteps": {
+      "raise": "Samla",
+      "strike": "Anfall",
+      "march": "Marsch",
+      "outlast": "Håll ut"
+    },
+    "coin": {
+      "question": "En 7:a ger bara guld. Krona gör den till 8, klave till 6.",
+      "heads": "Krona",
+      "tails": "Klave"
+    },
+    "truce": {
+      "name": "Vapenvila",
+      "help": "Ingen av er får anfalla den andra förrän du har haft {turns} drag till.",
+      "choose": "Vem borde lägga ner vapnen?",
+      "refused": "{name} ser inget behov av vapenvila.",
+      "ask": "{name}, {other} erbjuder dig vapenvila i {turns} drag. Går du med på det?",
+      "until": "Vapenvila med {other}, tills {by} avslutar sitt drag i runda {round}"
+    },
+    "channel": "Farled {letter}, från {from} till {to}",
+    "chance": "{chance, number, percent} chans att vinna",
+    "dice": "{count, plural, one {# tärning} other {# tärningar}} +{bonus}"
+  }
+}

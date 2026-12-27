@@ -1,0 +1,131 @@
+.page {
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1.25rem 4rem;
+}
+
+/* Wide enough for the header to clear the quick access button and line up with the page. */
+@media (min-width: 56rem) {
+  .page {
+    --header-inset: 0;
+  }
+}
+
+.main,
+.tablet,
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.main {
+  gap: 1.25rem;
+}
+
+.tablet {
+  padding: 1.75rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  border-top: 3px solid var(--accent);
+}
+
+.main ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.main details h2 {
+  font-size: 1.1rem;
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+/* Not the display face: it has no lowercase, and spelling is part of what is learned. */
+.word,
+.meanings,
+.reveal {
+  font-family: Georgia, 'Times New Roman', serif;
+  overflow-wrap: anywhere;
+}
+
+.word {
+  font-size: clamp(2.1rem, 9vw, 3.4rem);
+  line-height: 1.15;
+}
+
+.tablet .meanings {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.6rem;
+}
+
+.tablet > .meanings {
+  font-size: 1.45rem;
+  line-height: 1.4;
+}
+
+.reveal {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--accent);
+  font-size: 1.15rem;
+}
+
+.reveal {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.reveal > strong {
+  font-size: 1.5rem;
+}
+
+.reveal > em {
+  color: var(--muted);
+}
+
+/* Set apart from the serif around it, which has few phonetic letters. */
+.pronunciation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  font-family: system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+
+.pronunciation span + span {
+  color: var(--muted);
+}
+
+.row,
+.rank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.rank {
+  justify-content: space-between;
+}
+
+.drops {
+  margin-right: 0.6rem;
+}
+
+.drops svg {
+  width: 12px;
+  height: 16px;
+  margin-right: 3px;
+  vertical-align: -2px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.drops [data-filled='true'] {
+  fill: var(--accent);
+}
