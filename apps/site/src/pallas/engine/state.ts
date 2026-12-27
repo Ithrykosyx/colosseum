@@ -154,6 +154,8 @@ export interface War {
   marched: boolean;
   /** Zones taken this turn, by whoever's turn it is or by the Grey. */
   taken: number;
+  /** Players who were left with one zone. They do not tire until they hold enough again. */
+  cornered: number[];
   /** What gods have done, each until the next turn of whoever asked. */
   blessings: { god: God; player: number; region: number | null }[];
   truces: Truce[];
@@ -207,8 +209,8 @@ export type News =
     }
   | { kind: 'temple'; player: number; god: God; area: number; points: number }
   | { kind: 'traded'; player: number; victim: number | null; give: Hand; get: Hand }
-  /** `region` is the zone it was aimed at, if any. */
-  | { kind: 'prayed'; player: number; god: God; region: number | null }
+  /** `regions` are the zones it was aimed at, if any. */
+  | { kind: 'prayed'; player: number; god: God; regions: number[] }
   | { kind: 'levied'; player: number; count: number }
   | {
       kind: 'struck';
@@ -225,6 +227,7 @@ export type News =
     }
   | { kind: 'conquered'; player: number | null; victim: number | null; region: number }
   | { kind: 'fallen'; player: number }
+  | { kind: 'cornered'; player: number }
   /** The Grey came back, to these zones. */
   | { kind: 'returned'; regions: number[] }
   | { kind: 'truce'; player: number; other: number }
@@ -329,7 +332,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('make-peace') }),
   z.object({ type: z.literal('march-to-war') }),
   z.object({ type: z.literal('levy'), region: area, count }),
-  z.object({ type: z.literal('invoke'), god: z.enum(GODS), region: area.nullable() }),
+  z.object({ type: z.literal('invoke'), god: z.enum(GODS), regions: z.array(area).max(9) }),
   z.object({ type: z.literal('strike'), from: area, to: area }),
   z.object({ type: z.literal('occupy'), count }),
   z.object({ type: z.literal('march'), from: area, to: area, count }),

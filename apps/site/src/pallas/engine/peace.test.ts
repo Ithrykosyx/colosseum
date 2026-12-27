@@ -33,7 +33,7 @@ import {
 } from '@/pallas/engine/state';
 import { numberFor, type Land, type Tile } from '@/pallas/engine/tiles';
 
-const [f, p, a] = ['forest', 'pasture', 'farm'] as const;
+const [f, q, p, a] = ['forest', 'quarry', 'pasture', 'farm'] as const;
 const MIDDLE = { q: 0, r: 0 };
 
 function game(players = 2): Game {
@@ -127,11 +127,11 @@ it('does not let a second hoplite into land that is already claimed', () => {
   expect(play(laid, { type: 'claim', side: 0 })).not.toBeNull();
 });
 
-/** A tile with a third of pasture, about to be laid where only farms are across from it. */
-function besideFarms(sides: readonly number[]): Game {
+/** A tile with a third of pasture, about to be laid with lakes across from some of its sides. */
+function besideLakes(lakes: readonly number[]): Game {
   return {
     ...game(),
-    tiles: sides.map((side) => tile(side, 5, a, a, a, a, a, a)),
+    tiles: [tile(2, 5, a, a, a, a, a, a), ...lakes.map((side) => tile(side, null))],
     drawn: { lands: [p, p, a, a, a, a], temple: null },
     phase: 'explore',
   };
@@ -139,7 +139,7 @@ function besideFarms(sides: readonly number[]): Game {
 const FILL: Action = { type: 'lay', place: MIDDLE, turn: 0 };
 
 it('does not let land be claimed that a single tile began and closed at once', () => {
-  const laid = must(besideFarms([0, 1, 2]), FILL);
+  const laid = must(besideLakes([0, 1]), FILL);
   expect(boardOf(laid.tiles).region(areaOf(3, 0))).toMatchObject({ open: 0, tiles: [3] });
   expect(play(laid, { type: 'claim', side: 0 })).toBeNull();
   expect(play(laid, { type: 'claim', side: 1 })).toBeNull();
@@ -148,7 +148,7 @@ it('does not let land be claimed that a single tile began and closed at once', (
 });
 
 it('lets land on a single tile be claimed while it is open, and larger land as it closes', () => {
-  expect(play(must(besideFarms([0, 2]), FILL), { type: 'claim', side: 0 })).not.toBeNull();
+  expect(play(must(besideLakes([0]), FILL), { type: 'claim', side: 0 })).not.toBeNull();
   const closed = must(must(beforeClosing([]), CLOSE), { type: 'claim', side: 3 });
   expect(closed.deeds.map(({ shares }) => shares)).toEqual([[1, 0]]);
 });
@@ -280,11 +280,13 @@ it('closes fields too: the hoplite comes home, and they still pay when the peace
   const farm = Array.from({ length: 6 }, (): Land => 'farm');
   const before: Game = {
     ...game(),
-    // A pasture in the middle, beside a forest that is closed.
+    // A pasture in the middle, beside a forest that is closed. A farm meets pasture everywhere.
     tiles: [
       tile(null, 5, f, p, p, p, p, p),
-      tile(0, 5, 'farm', 'farm', 'farm', f, 'farm', 'farm'),
-      ...SIDES.slice(1, 5).map((side) => tile(side, 5, ...farm)),
+      tile(0, 5, p, p, p, f, p, p),
+      ...SIDES.slice(1, 5).map((side) =>
+        tile(side, 5, ...SIDES.map((each) => (each === (side + 3) % 6 ? a : p))),
+      ),
     ],
     drawn: { lands: farm, temple: null },
     deck: [],
@@ -304,24 +306,52 @@ it('closes fields too: the hoplite comes home, and they still pay when the peace
 
 const all = (land: Land) => ({ lands: Array.from({ length: 6 }, () => land), temple: null });
 
-it('lets a tile that fits nowhere lie anywhere', () => {
+it('puts a tile that fits nowhere back under the pile, and draws the next', () => {
   const before: Game = {
     ...game(),
     tiles: [tile(null, 5, f, f, f, f, f, f)],
-    drawn: all(p),
-    phase: 'explore',
+    // The last of them is on top.
+    deck: [all(q), all(f), all(a), all(p)],
+    phase: 'draw',
   };
-  const { spots, isForced } = spotsOf(before);
-  expect(isForced).toBe(true);
-  expect(spots).toHaveLength(6);
-  expect(play(before, { type: 'lay', place: neighbour(MIDDLE, 0), turn: 0 })).not.toBeNull();
-  // One that does fit somewhere has to go there.
-  const half = { ...before, tiles: [tile(null, 5, f, f, f, f, f, p)] };
-  expect(spotsOf(half)).toMatchObject({
-    isForced: false,
-    spots: [{ place: neighbour(MIDDLE, 5) }],
+  const drawn = must(before, { type: 'draw' });
+  expect(drawn.drawn).toEqual(all(f));
+  expect(drawn.deck).toEqual([all(a), all(p), all(q)]);
+  expect(spotsOf(drawn)).toHaveLength(6);
+  // One that fits somewhere can go nowhere else.
+  const half: Game = { ...before, tiles: [tile(null, 5, f, f, f, f, f, p)], drawn: all(p) };
+  expect(spotsOf(half)).toMatchObject([{ place: neighbour(MIDDLE, 5) }]);
+  const wrong: Action = { type: 'lay', place: neighbour(MIDDLE, 0), turn: 0 };
+  expect(play({ ...half, phase: 'explore' }, wrong)).toBeNull();
+});
+
+it('ends the laying when nothing left in the pile fits anywhere', () => {
+  const before: Game = {
+    ...game(),
+    tiles: [tile(null, 5, f, f, f, f, f, f)],
+    deck: [all(p), all(a)],
+    phase: 'draw',
+  };
+  const after = must(before, { type: 'draw' });
+  expect(after).toMatchObject({ phase: 'build', drawn: null, deck: [] });
+  expect(must(after, { type: 'end' }).phase).toBe('last');
+});
+
+it('floods a place that no tile in the game fits, though it is still open to the sea', () => {
+  // The place in the middle then lies between a quarry and whatever the new tile has on side 3.
+  const before = (land: Land): Game => ({
+    ...game(),
+    tiles: [tile(1, 5, q, q, q, q, q, q)],
+    drawn: { lands: [p, p, q, land, p, p], temple: null },
+    phase: 'explore',
   });
-  expect(play(half, { type: 'lay', place: neighbour(MIDDLE, 0), turn: 0 })).toBeNull();
+  const place = neighbour(MIDDLE, 0);
+  expect(lakesAfter(before(p), place, 0)).toEqual([]);
+  // No tile has a forest right beside a quarry.
+  expect(lakesAfter(before(f), place, 0)).toEqual([MIDDLE]);
+  const laid = must(before(f), { type: 'lay', place, turn: 0 });
+  expect(laid.news).toContainEqual({ kind: 'flooded', place: MIDDLE });
+  expect(boardOf(laid.tiles).region(areaOf(1, 3))).toMatchObject({ land: f, open: 0 });
 });
 
 it('floods a gap once nothing left in the pile fits it', () => {

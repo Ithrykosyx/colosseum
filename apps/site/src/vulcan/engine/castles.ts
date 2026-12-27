@@ -26,7 +26,8 @@ const TOWERS = [
  * It faces south, toward the other castle.
  */
 export function castle(plan: number, stuff: Stuff): Block[] {
-  const random = seeded(plan * 977 + 13);
+  // With most other steps between the seeds, some of the ten come out alike.
+  const random = seeded(plan * 1019 + 13);
   const other: Kind = stuff === 'timber' ? 'marble' : 'timber';
   const blocks: Block[] = [...deck(0, 0, 9.6, 6.6)];
 

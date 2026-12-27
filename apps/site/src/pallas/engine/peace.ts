@@ -8,7 +8,6 @@ import {
   lastLaid,
   tileOf,
   turned,
-  waysToTurn,
   type Region,
   type Spot,
 } from '@/pallas/engine/board';
@@ -38,6 +37,7 @@ import {
   GOLDEN,
   numberFor,
   pays,
+  DECKS,
   TURN_STEP,
   YIELD,
   type Design,
@@ -290,22 +290,21 @@ function drill(game: Game, number: number): void {
   if (count > 0) report(game, { kind: 'drilled', player: game.turn, count });
 }
 
+/** Turns over the first tile that fits somewhere. Those above it go back under the pile. */
 export function draw(game: Game): boolean {
-  game.drawn = game.deck.pop() ?? null;
-  game.phase = 'explore';
-  return game.drawn !== null;
+  const { tiles, deck, mode } = game;
+  const board = boardOf(tiles);
+  const at = deck.findLastIndex((design) => board.spots(design, TURN_STEP[mode]).length > 0);
+  game.drawn = deck[at] ?? null;
+  // If nothing left fits anywhere, all the land has been laid.
+  game.deck = game.drawn ? [...deck.slice(at + 1), ...deck.slice(0, at)] : [];
+  game.phase = game.drawn ? 'explore' : 'build';
+  return deck.length > 0;
 }
 
-/** Where the drawn tile can go. If it fits nowhere it may lie anywhere, whatever is beside it. */
-export function spotsOf(game: Game): { spots: Spot[]; isForced: boolean } {
-  if (!game.drawn) return { spots: [], isForced: false };
-  const board = boardOf(game.tiles);
-  const step = TURN_STEP[game.mode];
-  const spots = board.spots(game.drawn, step);
-  return spots.length > 0
-    ? { spots, isForced: false }
-    : { spots: board.anywhere(game.drawn, step), isForced: true };
-}
+/** Where the drawn tile can go. */
+export const spotsOf = ({ drawn, tiles, mode }: Game): Spot[] =>
+  drawn ? boardOf(tiles).spots(drawn, TURN_STEP[mode]) : [];
 
 const asLaid = (drawn: Design, place: Hex, turn: number, number: number | null = null): Tile => ({
   ...place,
@@ -314,16 +313,26 @@ const asLaid = (drawn: Design, place: Hex, turn: number, number: number | null =
   number,
 });
 
-/** The gaps that nothing left in the pile would fit, if the drawn tile were laid there. */
+const LAKE = { lands: [], temple: null, number: null };
+/**
+ * The places that turn into water if the drawn tile is laid there: those that no tile in the game
+ * would fit, and those with something on every side that no tile left in the pile fits.
+ */
 export function lakesAfter(game: Game, place: Hex, turn: number): Hex[] {
   const { drawn, tiles, deck, mode } = game;
   if (!drawn) return [];
-  const board = new Board([...tiles, asLaid(drawn, place, turn)]);
-  const isLost = (gap: Hex) =>
-    !deck.some((design) =>
-      waysToTurn(design, TURN_STEP[mode]).some((way) => board.fits(design, gap, way)),
-    );
-  return board.gaps().filter(isLost);
+  const laid = [...tiles, asLaid(drawn, place, turn)];
+  const lakes: Hex[] = [];
+  for (;;) {
+    const board = new Board([...laid, ...lakes.map((lake) => ({ ...lake, ...LAKE }))]);
+    const lost = board.frontier().filter((gap) => {
+      const designs = board.crowd(gap) === 6 ? deck : DECKS[mode];
+      return !designs.some((design) => board.hasRoom(design, gap, TURN_STEP[mode]));
+    });
+    // A lake can be what closes the last side of another place.
+    if (lost.length === 0) return lakes;
+    lakes.push(...lost);
+  }
 }
 
 /** What the drawn tile would add to somewhere, for whoever's turn it is. */
@@ -353,14 +362,14 @@ export function outlookOf(game: Game, place: Hex, turn: number): Outlook {
 
 export function lay(game: Game, { place, turn }: ActionOf<'lay'>): boolean {
   const { drawn } = game;
-  const spot = spotsOf(game).spots.find((each) => hexKey(each.place) === hexKey(place));
+  const spot = spotsOf(game).find((each) => hexKey(each.place) === hexKey(place));
   if (!drawn || !spot?.turns.includes(turn)) return false;
   // Before anyone is asked to claim, so that they see which land the water has closed.
   const lakes = lakesAfter(game, place, turn);
   game.tiles = [
     ...game.tiles,
     asLaid(drawn, place, turn, game.discs.pop() ?? null),
-    ...lakes.map((lake): Tile => ({ ...lake, lands: [], temple: null, number: null })),
+    ...lakes.map((lake) => ({ ...lake, ...LAKE })),
   ];
   game.drawn = null;
   game.phase = 'claim';

@@ -16,7 +16,7 @@ const MOST_LANDS: Record<Mode, number> = { standard: 3, chaos: 4 };
 
 /**
  * The seven tiles a game begins with: another land every time, a varied one in the middle, and no
- * land that is closed on a single tile.
+ * land that is closed on a single tile. Every land meets only its own kind.
  */
 export function homeland(dice: Pick<Game, 'seed'>, mode: Mode): Tile[] {
   const plain = DECKS[mode].filter(({ temple }) => temple === null);
@@ -48,7 +48,10 @@ function lay(designs: readonly Design[], numbers: readonly number[], step: numbe
     const board = new Board(tiles);
     const turnOf = (design: Design) =>
       SIDES.find(
-        (turn) => turn % step === 0 && (tiles.length === 0 || board.fits(design, place, turn)),
+        (turn) =>
+          turn % step === 0 &&
+          (tiles.length === 0 ||
+            (board.fits(design, place, turn) && board.seams(design, place, turn) === 0)),
       );
     const index = left.findIndex((design) => turnOf(design) !== undefined);
     const [design] = index < 0 ? [] : left.splice(index, 1);

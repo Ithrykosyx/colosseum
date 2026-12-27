@@ -37,6 +37,7 @@ import {
 } from '@/pallas/engine/state';
 import { GOODS, isWalled, waysToRoll, type Good, type Tile } from '@/pallas/engine/tiles';
 import {
+  aimsOf,
   blessable,
   canTruce,
   chanceOf,
@@ -120,7 +121,7 @@ function landWorth(game: Game, board: Board, player: number): number {
 function lay(game: Game): Action | null {
   const { drawn } = game;
   if (!drawn) return null;
-  const options = spotsOf(game).spots.flatMap(({ place, turns }) =>
+  const options = spotsOf(game).flatMap(({ place, turns }) =>
     turns.map((turn) => ({ place, turn })),
   );
   const choice = best(options, ({ place, turn }) => {
@@ -319,14 +320,12 @@ function invoke(game: Game): Action | null {
   for (const god of who?.favors ?? []) {
     const choices = blessable(game, god);
     if (choices?.length === 0) continue;
-    const region =
-      choices === null
-        ? null
-        : (best(choices, (each) => {
-            const zone = zoneOf(game, each);
-            return zone ? zone.worth + soldiers(zone) * 0.5 : 0;
-          }) ?? null);
-    return { type: 'invoke', god, region };
+    const worth = (region: number) => {
+      const zone = zoneOf(game, region);
+      return zone ? zone.worth + soldiers(zone) * 0.5 : 0;
+    };
+    const regions = (choices ?? []).toSorted((a, b) => worth(b) - worth(a));
+    return { type: 'invoke', god, regions: regions.slice(0, aimsOf(god, choices)) };
   }
   return null;
 }

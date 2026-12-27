@@ -821,6 +821,7 @@
       "struck": "{name} frappe {victim} : {attack} à {defence}.",
       "conquered": "{land} : {name} s’en empare. Avant : {victim}.",
       "fallen": "{name} n’a plus de terre.",
+      "cornered": "{name} n’a plus qu’une zone, et ne se fatigue plus.",
       "held": "{land} : fermé par {names}. Désormais, un {number} donne : {good}.",
       "drilled": "{count, plural, one {Un soldat} other {# soldats}} de {name} : de l’expérience en plus.",
       "flooded": "Plus rien n’entre dans ce vide, qui devient un lac.",
@@ -845,7 +846,6 @@
       "occupy": "La zone est à vous. Combien s’y installent ?",
       "draw": "Prenez une tuile dans la pile.",
       "last": "La dernière tuile est posée, et les dés se reposent. Dépensez ce qui vous reste : en guerre, les biens ne valent rien. Un soldat se paie désormais avec n’importe quoi.",
-      "forced": "Elle ne va nulle part : posez-la où vous voulez.",
       "lakes": "{count, plural, one {Cela laisse un vide où rien n’entre, qui devient un lac.} other {Cela laisse # vides où rien n’entre, qui deviennent des lacs.}}",
       "raid": "Les Gris tiennent ce que nul n’a revendiqué, et c’est leur tour.",
       "noTarget": "Il n’y a rien à attaquer d’ici.",
@@ -870,7 +870,6 @@
     "exchange": "Échanger",
     "propose": "Proposer",
     "cancel": "Annuler",
-    "asking": "{name}, donnez-vous {give} contre {get} ?",
     "accept": "Accepter",
     "refuse": "Refuser",
     "refused": "{name} n’en veut pas.",
@@ -878,8 +877,8 @@
     "fewer": "Moins de {good}",
     "more": "Plus de {good}",
     "verdict": "Toutes les terres sont posées. {name} est en tête. Acceptez la défaite avec grâce, ou partez en guerre pour la vraie victoire ! {name} aura un léger avantage, mais rien d’insurmontable.",
-    "toWar": "À la guerre",
-    "stopHere": "Finir la partie ici",
+    "toWar": "À la Guerre",
+    "stopHere": "Finir Ici",
     "contests": "Batailles pour les terres partagées",
     "fought": "{name} : {before} → {after}",
     "howMany": "Combien",
@@ -901,7 +900,7 @@
     "peace": {
       "lay": {
         "title": "Poser les tuiles",
-        "text": "La forêt doit toucher la forêt, et la carrière la carrière. Pâturages et champs peuvent se toucher. Une tuile qui ne va nulle part se pose n’importe où."
+        "text": "Chaque terre touche sa pareille. Seule une tuile qui ne le peut nulle part peut mettre un pâturage contre un champ. Celle qui ne va nulle part retourne sous la pile, et vous recevez la suivante."
       },
       "claim": {
         "title": "Forêts et carrières",
@@ -937,7 +936,7 @@
       },
       "lakes": {
         "title": "Lacs",
-        "text": "Un vide où n’entre plus aucune tuile de la pile se remplit d’eau. Il ferme les terres autour, et nul ne le traverse en guerre."
+        "text": "Un endroit où aucune tuile du jeu ne pourrait entrer se remplit d’eau aussitôt. De même un vide entouré de toutes parts où n’entre plus aucune tuile de la pile. Un lac ferme les terres autour, et nul ne le traverse en guerre."
       },
       "soldiers": {
         "title": "Soldats et hoplites",
@@ -959,15 +958,19 @@
       },
       "levy": {
         "title": "Nouveaux soldats",
-        "text": "Chaque tour en lève au moins 3 : un pour 3 tuiles de forêt ou carrière, un pour 9 de champ, un pour 2 villages (une cité compte double) et un pour les quatre terres. Le premier tour ajoute ceux que vous avez armés et un par {perReserve} points."
+        "text": "Chaque tour en lève au moins {leastLevy} : un pour 3 tuiles de forêt ou carrière, un pour 9 de champ, un pour 2 villages (une cité compte double) et un pour les quatre terres. Le premier tour ajoute ceux que vous avez armés et un par {perReserve} points."
       },
       "strike": {
         "title": "Attaquer",
-        "text": "Tous ceux qui tiennent debout dans votre zone lancent un dé, et tous ceux de la zone attaquée aussi. Le total le plus haut la prend ; l’égalité va au défenseur. Un de vos villages à côté de votre zone ajoute {edgeTown} à votre total et une ville {edgeCity}, en attaque comme en défense. Défendre une carrière ajoute {edgeQuarry}."
+        "text": "Tous ceux qui tiennent debout dans votre zone lancent un dé, et tous ceux de la zone attaquée aussi. Le total le plus haut la prend ; l’égalité va au défenseur, mais jamais aux Gris. Un de vos villages à côté de votre zone ajoute {edgeTown} à votre total et une ville {edgeCity}, en attaque comme en défense. Défendre une carrière ajoute {edgeQuarry}."
       },
       "wounds": {
         "title": "Blessures et endurance",
-        "text": "Une zone prise perd tous ses défenseurs. Sinon, l’attaquant perd un soldat tous les {usual} points lancés par la défense. Le vainqueur n’a que des blessés : l’attaquant un tous les {usual} points lancés contre lui, le défenseur un tous les {held}. Les blessés défendent mais n’attaquent plus. Chaque attaque coûte un des {stamina} points d’endurance de la zone ; sans endurance, seule la moitié défend. Chaque tour rend un de chaque, ou tout à côté de votre village."
+        "text": "Une zone prise perd tous ses défenseurs. Sinon, l’attaquant perd un soldat tous les {usual} points lancés par la défense. Le vainqueur n’a que des blessés : l’attaquant un tous les {usual} points lancés contre lui, le défenseur un tous les {held}. Les blessés défendent mais n’attaquent plus. Chaque attaque coûte un des {stamina} points d’endurance de la zone ; sans endurance, seule la moitié défend. Chaque tour rend toute l’endurance et guérit un blessé, ou tous à côté de votre village."
+      },
+      "cornered": {
+        "title": "Aux abois",
+        "text": "Qui n’a plus qu’une seule zone se bat sans se fatiguer : ses attaques ne coûtent pas d’endurance. Cela dure jusqu’à ce qu’il commence un tour avec plus de {cornered} zones."
       },
       "march": {
         "title": "Marcher",
@@ -995,11 +998,11 @@
       },
       "ramp": {
         "title": "La guerre s’accélère",
-        "text": "À la première manche, chacun peut prendre une zone, à la deuxième deux, et ainsi de suite."
+        "text": "À la première manche, chacun peut prendre une zone, à la deuxième deux, et ainsi de suite. Toutes les {surge} manches, les terres et les villages lèvent encore une fois autant de soldats."
       },
       "truce": {
         "title": "Trêves",
-        "text": "À votre tour, vous pouvez proposer une trêve à un autre joueur. Aucun ne peut attaquer l’autre avant que celui qui l’a proposée ait joué {truce} tours de plus. Personne ne peut en avoir deux à la fois, et les deux derniers joueurs aucune."
+        "text": "À votre tour, vous pouvez proposer une trêve à un autre joueur. Aucun ne peut attaquer l’autre avant que celui qui l’a proposée ait joué {truce} tours de plus. On peut en conclure dès la manche {truceFrom}, et personne ne peut en avoir deux à la fois."
       }
     },
     "godsTitle": "Bienfaits",
@@ -1010,7 +1013,7 @@
       },
       "hera": {
         "name": "Héra",
-        "power": "Personne ne peut attaquer une de vos zones jusqu’à votre prochain tour."
+        "power": "Personne ne peut attaquer trois de vos zones jusqu’à votre prochain tour. Si vous n’en avez pas plus, toutes sont protégées."
       },
       "poseidon": {
         "name": "Poséidon",
@@ -1118,7 +1121,7 @@
       "chaos": "Chaos"
     },
     "modeHints": {
-      "standard": "Des terres en tiers et en moitiés, faciles à assembler",
+      "standard": "Des terres en tiers, faciles à assembler",
       "chaos": "Des terres jusqu’au sixième, souvent impossibles à caser"
     },
     "grey": "les Gris",
@@ -1148,8 +1151,12 @@
     "armedWorth": "{count} armés, qui en valent {worth} en guerre",
     "withinLimit": "{count} sur {limit} au prix normal.",
     "beyondLimit": "{count} sur {limit}. Le prochain coûte {times} fois le prix normal.",
-    "offerFrom": "{other}, {name} vous propose {give} contre {get}.",
+    "offerFrom": "{other}, {name} vous propose un échange.",
+    "youReceive": "Vous recevez",
+    "youProvide": "Vous donnez",
     "conquests": "{count, plural, =0 {Vous ne pouvez plus prendre de zone ce tour-ci.} one {Vous pouvez encore prendre # zone ce tour-ci.} other {Vous pouvez encore prendre # zones ce tour-ci.}}",
+    "tireless": "Vous êtes aux abois : vos soldats ne se fatiguent plus.",
+    "protect": "Protéger {count, plural, one {# zone} other {# zones}} sur {all}",
     "warSteps": {
       "raise": "Lever",
       "strike": "Frapper",

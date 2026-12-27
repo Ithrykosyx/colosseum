@@ -821,6 +821,7 @@
       "struck": "{name} anföll {victim}, {attack} mot {defence}.",
       "conquered": "{land}: {name} tog över. Tidigare: {victim}.",
       "fallen": "{name} har inget land kvar.",
+      "cornered": "{name} har en enda zon kvar, och tröttnar inte längre.",
       "held": "{land}: slutet av {names}. Från och med nu ger {number} {good}.",
       "drilled": "{count, plural, one {En soldat} other {# soldater}} hos {name} lärde sig något.",
       "flooded": "Inget passar i luckan längre, så den blev en sjö.",
@@ -845,7 +846,6 @@
       "occupy": "Zonen är din. Hur många flyttar in?",
       "draw": "Ta en bricka från högen.",
       "last": "Den sista brickan ligger, och tärningarna vilar. Gör av med det du har kvar, för varor är inget värda i krig. En soldat kan nu betalas med vad som helst.",
-      "forced": "Den passar ingenstans, så du får lägga den var du vill.",
       "lakes": "{count, plural, one {Det lämnar en lucka som inget passar i, och den blir en sjö.} other {Det lämnar # luckor som inget passar i, och de blir sjöar.}}",
       "raid": "De Grå håller det som ingen gjort anspråk på, och nu är det deras tur.",
       "noTarget": "Härifrån finns inget att anfalla.",
@@ -870,7 +870,6 @@
     "exchange": "Byt",
     "propose": "Föreslå",
     "cancel": "Avbryt",
-    "asking": "{name}, ger du {give} mot {get}?",
     "accept": "Godta",
     "refuse": "Avböj",
     "refused": "{name} vill inte ha det.",
@@ -878,8 +877,8 @@
     "fewer": "Mindre {good}",
     "more": "Mer {good}",
     "verdict": "Allt land är lagt. {name} leder. Ta nederlaget med värdighet, eller gå i krig för den verkliga segern! {name} får ett litet försprång, men det går att ta igen.",
-    "toWar": "Till krig",
-    "stopHere": "Avsluta spelet här",
+    "toWar": "Till Krig",
+    "stopHere": "Avsluta Här",
     "contests": "Strider om delat land",
     "fought": "{name}: {before} → {after}",
     "howMany": "Hur många",
@@ -901,7 +900,7 @@
     "peace": {
       "lay": {
         "title": "Lägga brickor",
-        "text": "Skog måste möta skog och stenbrott måste möta stenbrott. Betesmark och åker får mötas. Passar en bricka ingenstans får den läggas var som helst."
+        "text": "Varje land möter sitt eget slag. Bara en bricka som inte kan det någonstans får lägga betesmark mot åker. En bricka som inte passar alls läggs tillbaka underst i högen, och du får nästa."
       },
       "claim": {
         "title": "Skogar och stenbrott",
@@ -937,7 +936,7 @@
       },
       "lakes": {
         "title": "Sjöar",
-        "text": "En lucka som ingen bricka i högen passar i fylls med vatten. Den sluter landet omkring, och ingen tar sig över den i krig."
+        "text": "En plats som ingen bricka i spelet kan passa på fylls genast med vatten. Det gör också en lucka som är sluten runt om och som ingen bricka kvar i högen passar i. En sjö sluter landet omkring, och ingen tar sig över den i krig."
       },
       "soldiers": {
         "title": "Soldater och hopliter",
@@ -959,15 +958,19 @@
       },
       "levy": {
         "title": "Nya soldater",
-        "text": "Varje drag ger minst 3: en för 3 brickor skog eller stenbrott, en för 9 brickor fält, en för 2 byar (en stad räknas dubbelt) och en för alla fyra landslag. Första draget lägger till dem du beväpnat och en för var {perReserve}:e poäng."
+        "text": "Varje drag ger minst {leastLevy}: en för 3 brickor skog eller stenbrott, en för 9 brickor fält, en för 2 byar (en stad räknas dubbelt) och en för alla fyra landslag. Första draget lägger till dem du beväpnat och en för var {perReserve}:e poäng."
       },
       "strike": {
         "title": "Anfalla",
-        "text": "Alla i din zon som kan stå slår varsin tärning, och det gör alla i den anfallna zonen också. Den högsta summan tar zonen, och vid lika vinner försvararen. En egen by intill din zon ger +{edgeTown} på din summa och en stad +{edgeCity}, både i anfall och försvar. Att försvara ett stenbrott ger +{edgeQuarry}."
+        "text": "Alla i din zon som kan stå slår varsin tärning, och det gör alla i den anfallna zonen också. Den högsta summan tar zonen, och vid lika vinner försvararen, men aldrig de Grå. En egen by intill din zon ger +{edgeTown} på din summa och en stad +{edgeCity}, både i anfall och försvar. Att försvara ett stenbrott ger +{edgeQuarry}."
       },
       "wounds": {
         "title": "Sår och uthållighet",
-        "text": "En zon som tas förlorar alla som försvarade den. Annars förlorar anfallaren en soldat för varje {usual} som försvararna slog. Den som vinner får bara sårade: en anfallare en för varje {usual} som slogs mot dem, en försvarare en för varje {held}. Sårade försvarar men kan inte anfalla. Varje anfall kostar zonen en av {stamina} uthållighet, och utan uthållighet försvarar bara hälften. Varje drag återställer en av varje, eller allt intill din egen by."
+        "text": "En zon som tas förlorar alla som försvarade den. Annars förlorar anfallaren en soldat för varje {usual} som försvararna slog. Den som vinner får bara sårade: en anfallare en för varje {usual} som slogs mot dem, en försvarare en för varje {held}. Sårade försvarar men kan inte anfalla. Varje anfall kostar zonen en av {stamina} uthållighet, och utan uthållighet försvarar bara hälften. Varje drag återställer all uthållighet och läker en sårad, eller alla intill din egen by."
+      },
+      "cornered": {
+        "title": "Trängd",
+        "text": "Den som bara har en zon kvar kämpar utan att tröttna: anfallen kostar ingen uthållighet. Det varar tills spelaren börjar ett drag med fler än {cornered} zoner."
       },
       "march": {
         "title": "Marschera",
@@ -995,11 +998,11 @@
       },
       "ramp": {
         "title": "Kriget trappas upp",
-        "text": "I första rundan kan varje spelare ta en zon, i den andra två, och så vidare."
+        "text": "I första rundan kan varje spelare ta en zon, i den andra två, och så vidare. Efter var {surge}:e runda ger land och byar lika många soldater en gång till."
       },
       "truce": {
         "title": "Vapenvila",
-        "text": "På ditt drag kan du erbjuda en annan spelare vapenvila. Ingen av er får anfalla den andra förrän den som erbjöd den har haft {truce} drag till. Ingen kan ha två samtidigt, och de två sista spelarna ingen."
+        "text": "På ditt drag kan du erbjuda en annan spelare vapenvila. Ingen av er får anfalla den andra förrän den som erbjöd den har haft {truce} drag till. Vapenvila kan slutas från runda {truceFrom}, och ingen kan ha två samtidigt."
       }
     },
     "godsTitle": "Gudagåvor",
@@ -1010,7 +1013,7 @@
       },
       "hera": {
         "name": "Hera",
-        "power": "Ingen får anfalla en av dina zoner förrän ditt nästa drag."
+        "power": "Ingen får anfalla tre av dina zoner förrän ditt nästa drag. Har du inte fler är alla skyddade."
       },
       "poseidon": {
         "name": "Poseidon",
@@ -1118,7 +1121,7 @@
       "chaos": "Kaos"
     },
     "modeHints": {
-      "standard": "Land i tredjedelar och halvor, som är lätta att passa ihop",
+      "standard": "Land i tredjedelar, som är lätta att passa ihop",
       "chaos": "Land ner till sjättedelar, som ofta inte passar någonstans"
     },
     "grey": "de Grå",
@@ -1148,8 +1151,12 @@
     "armedWorth": "{count} beväpnade, värda {worth} i krig",
     "withinLimit": "{count} av {limit} till vanligt pris.",
     "beyondLimit": "{count} av {limit}. Nästa kostar {times} gånger så mycket.",
-    "offerFrom": "{other}, {name} erbjuder dig {give} mot {get}.",
+    "offerFrom": "{other}, {name} erbjuder dig ett byte.",
+    "youReceive": "Du får",
+    "youProvide": "Du ger",
     "conquests": "{count, plural, =0 {Du kan inte ta fler zoner det här draget.} one {Du kan ta # zon till det här draget.} other {Du kan ta # zoner till det här draget.}}",
+    "tireless": "Du är trängd, så dina soldater tröttnar inte.",
+    "protect": "Skydda {count, plural, one {# zon} other {# zoner}} av {all}",
     "warSteps": {
       "raise": "Samla",
       "strike": "Anfall",

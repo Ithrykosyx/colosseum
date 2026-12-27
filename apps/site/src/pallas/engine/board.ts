@@ -175,6 +175,7 @@ export class Board {
   frontier(): Hex[] {
     const places = new Map<string, Hex>();
     for (const tile of this.tiles) {
+      if (isLake(tile)) continue;
       for (const side of SIDES) {
         const place = neighbour(tile, side);
         if (!this.at.has(hexKey(place))) places.set(hexKey(place), place);
@@ -183,20 +184,14 @@ export class Board {
     return [...places.values()];
   }
 
-  /** Empty places with something on every side. */
-  gaps(): Hex[] {
-    return this.frontier().filter((place) => this.crowd(place) === 6);
-  }
-
   /** Forests meet forests, quarries meet quarries, and open land meets open land. */
   fits(design: Design, place: Hex, turn: number): boolean {
     if (this.at.has(hexKey(place))) return false;
     let neighbours = 0;
     for (const side of SIDES) {
       const other = this.at.get(hexKey(neighbour(place, side)));
-      if (other === undefined) continue;
+      if (other === undefined || this.isWater(areaOf(other, 0))) continue;
       neighbours++;
-      if (this.isWater(areaOf(other, 0))) continue;
       const theirs = this.landOf(areaOf(other, side + 3));
       const ours = design.lands[wrap(side - turn)];
       if (!ours || (theirs !== ours && (isWalled(theirs) || isWalled(ours)))) return false;
@@ -204,17 +199,36 @@ export class Board {
     return neighbours > 0;
   }
 
-  /** Every place a tile can go, and each way it can be turned there, so many sides at a time. */
+  /** On how many sides a tile that fits would have a farm against a pasture. */
+  seams(design: Design, place: Hex, turn: number): number {
+    return SIDES.filter((side) => {
+      const other = this.at.get(hexKey(neighbour(place, side)));
+      if (other === undefined || this.isWater(areaOf(other, 0))) return false;
+      return this.landOf(areaOf(other, side + 3)) !== design.lands[wrap(side - turn)];
+    }).length;
+  }
+
+  /** Whether a tile can go there at all, turned so many sides at a time. */
+  hasRoom(design: Design, place: Hex, step: number): boolean {
+    return waysToTurn(design, step).some((turn) => this.fits(design, place, turn));
+  }
+
+  /**
+   * Where a tile can go, and how it can be turned there. Only the ways with the fewest seams count,
+   * and if any place has none, only such places do.
+   */
   spots(design: Design, step: number): Spot[] {
     const ways = waysToTurn(design, step);
-    return this.frontier()
-      .map((place) => ({ place, turns: ways.filter((turn) => this.fits(design, place, turn)) }))
-      .filter(({ turns }) => turns.length > 0);
-  }
-  /** The same without any regard for what it would lie beside. */
-  anywhere(design: Design, step: number): Spot[] {
-    const turns = waysToTurn(design, step);
-    return this.frontier().map((place) => ({ place, turns }));
+    const spots = this.frontier().flatMap((place) => {
+      const fitting = ways
+        .filter((turn) => this.fits(design, place, turn))
+        .map((turn) => ({ turn, seams: this.seams(design, place, turn) }));
+      const fewest = Math.min(...fitting.map(({ seams }) => seams));
+      const turns = fitting.filter(({ seams }) => seams === fewest).map(({ turn }) => turn);
+      return turns.length > 0 ? [{ place, turns, fewest }] : [];
+    });
+    const clean = spots.filter(({ fewest }) => fewest === 0);
+    return (clean.length > 0 ? clean : spots).map(({ place, turns }) => ({ place, turns }));
   }
 
   private landOf(area: number): Land {

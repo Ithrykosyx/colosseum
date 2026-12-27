@@ -37,7 +37,7 @@ export interface Design {
   lands: readonly Land[];
   temple: God | null;
 }
-/** A tile that has been laid. A gap that nothing fits becomes a lake, which is one without lands. */
+/** A tile that has been laid. A place that nothing fits becomes a lake, which has no lands. */
 export interface Tile extends Hex, Design {
   /** What must be rolled for it to give anything. Null if there is no disc on it. */
   number: number | null;
@@ -84,12 +84,10 @@ const TWINNED: Record<Mode, Counted> = {
     ['fffffa', 1],
   ],
 };
-/** Halves of open land fit wherever a third of it does, so both ways of dividing have them. */
 const SINGLE: Record<Mode, Counted> = {
   standard: [
-    ['pppaaa', 4],
-    ['ppppaa', 1],
-    ['ppaaaa', 1],
+    ['ppppaa', 3],
+    ['ppaaaa', 3],
   ],
   chaos: [
     ['ffpqqa', 2],
@@ -99,20 +97,37 @@ const SINGLE: Record<Mode, Counted> = {
     ['pppaaa', 5],
   ],
 };
-const TEMPLES = [
-  'pppppp',
-  'aaaaaa',
-  'pppaaa',
-  'pppaaa',
-  'pppppp',
-  'aaaaaa',
-  'ffpppp',
-  'qqaaaa',
-  'ffaaaa',
-  'qqpppp',
-  'pppaaa',
-  'pppaaa',
-];
+/** The land around the temple of each god, in their order. */
+const TEMPLES: Record<Mode, readonly string[]> = {
+  standard: [
+    'pppppp',
+    'aaaaaa',
+    'ppppaa',
+    'ppaaaa',
+    'pppppp',
+    'aaaaaa',
+    'ffpppp',
+    'qqaaaa',
+    'ffaaaa',
+    'qqpppp',
+    'ppppaa',
+    'ppaaaa',
+  ],
+  chaos: [
+    'pppppp',
+    'aaaaaa',
+    'pppaaa',
+    'pppaaa',
+    'pppppp',
+    'aaaaaa',
+    'ffpppp',
+    'qqaaaa',
+    'ffaaaa',
+    'qqpppp',
+    'pppaaa',
+    'pppaaa',
+  ],
+};
 
 const twin = (letters: string) =>
   letters.replace(/[fq]/g, (letter) => (letter === 'f' ? 'q' : 'f'));
@@ -124,7 +139,10 @@ const deckOf = (mode: Mode): readonly Design[] => [
   ].flatMap(([letters, count]) =>
     Array.from({ length: count }, (): Design => ({ lands: read(letters), temple: null })),
   ),
-  ...GODS.map((temple, index): Design => ({ lands: read(TEMPLES[index] ?? 'pppppp'), temple })),
+  ...GODS.map((temple, index): Design => ({
+    lands: read(TEMPLES[mode][index] ?? 'pppppp'),
+    temple,
+  })),
 ];
 /** Every tile that can be drawn: 72, twelve of them with a temple. */
 export const DECKS: Record<Mode, readonly Design[]> = {

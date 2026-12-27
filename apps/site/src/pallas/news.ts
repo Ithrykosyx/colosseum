@@ -127,7 +127,8 @@ export function useNews(game: Game) {
           land: land(news.region),
         });
       case 'fallen':
-        return t('news.fallen', { name: name(news.player) });
+      case 'cornered':
+        return t(`news.${news.kind}`, { name: name(news.player) });
       case 'returned':
         return t('news.returned');
       case 'truce':

@@ -113,18 +113,14 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
   // Weighing every way to lay a tile takes a while, so it is done once for each that is drawn.
   const ways = useMemo(() => {
     if (game.phase !== 'explore' || game.players[game.turn]?.bot) return null;
-    const { spots, isForced } = spotsOf(game);
-    return {
-      isForced,
-      spots: spots.map(({ place, turns }) => ({
-        place,
-        turns,
-        outlooks: turns.map((turn) => outlookOf(game, place, turn)),
-      })),
-    };
+    return spotsOf(game).map(({ place, turns }) => ({
+      place,
+      turns,
+      outlooks: turns.map((turn) => outlookOf(game, place, turn)),
+    }));
   }, [game]);
   const lakes = useMemo(() => {
-    const tried = ways?.spots.find(({ place }) => hexKey(place) === spot?.key);
+    const tried = ways?.find(({ place }) => hexKey(place) === spot?.key);
     return tried && spot ? lakesAfter(game, tried.place, spot.turn) : [];
   }, [game, ways, spot]);
   const pursuit = { pursuit: mode, pursue: setMode };
@@ -273,8 +269,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
 
   if (game.phase === 'explore' && game.drawn && ways) {
     const { drawn } = game;
-    const { spots, isForced } = ways;
-    const tried = spots.find(({ place }) => hexKey(place) === spot?.key);
+    const tried = ways.find(({ place }) => hexKey(place) === spot?.key);
     const rotated = (turns: readonly number[], now: Spin): Spin => {
       const turn = turns[(turns.indexOf(now.turn) + 1) % turns.length] ?? 0;
       // Always onward, and never back the long way around.
@@ -289,7 +284,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
         label: t('lay'),
         onPick: () => act({ type: 'lay', place: tried.place, turn: spot.turn }),
       };
-    const about = (outlook: Outlook | undefined, place: (typeof spots)[number]['place']) => {
+    const about = (outlook: Outlook | undefined, place: (typeof ways)[number]['place']) => {
       const { tone, leads, region } = outlook ?? { tone: 'nobody', leads: [], region: null };
       const land = region ? t(`lands.${region.land}`) : '';
       return {
@@ -304,7 +299,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
     };
     return {
       ...pursuit,
-      marks: spots.map(({ place, turns, outlooks }) => {
+      marks: ways.map(({ place, turns, outlooks }) => {
         const key = hexKey(place);
         const isTried = spot?.key === key;
         const now = isTried ? outlooks[turns.indexOf(spot.turn)] : brightest(outlooks);
@@ -333,9 +328,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
       panel: (
         <>
           <p>
-            {tried
-              ? t(rotate ? 'ask.turn' : 'ask.onlyWay')
-              : t(isForced ? 'ask.forced' : 'ask.explore')}
+            {t(tried ? (rotate ? 'ask.turn' : 'ask.onlyWay') : 'ask.explore')}
             {drawn.temple && (
               <strong> {t('templeOf', { god: t(`gods.${drawn.temple}.name`) })}</strong>
             )}

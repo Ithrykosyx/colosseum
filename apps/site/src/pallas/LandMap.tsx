@@ -15,7 +15,13 @@ import { IconButton } from '@colosseum/ui/components/IconButton';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
 import { CheckIcon, RotateIcon, TurnLeftIcon, TurnRightIcon } from '@colosseum/ui/icons/icons';
 import { useTip } from '@colosseum/ui/hooks/useTip';
-import { GOOD_ICONS, RULE_ICONS, Sign, type SignOf } from '@colosseum/ui/icons/pallasIcons';
+import {
+  ENDLESS,
+  GOOD_ICONS,
+  RULE_ICONS,
+  Sign,
+  type SignOf,
+} from '@colosseum/ui/icons/pallasIcons';
 import { areaOf, boardOf, endsOf, tileOf } from '@/pallas/engine/board';
 import { centreOf, cornerPlace, edgePlace, hexAt, hexKey, type Hex } from '@/pallas/engine/hex';
 import { leaders, yieldsOf, type Yield } from '@/pallas/engine/peace';
@@ -28,7 +34,7 @@ import {
   type Zone,
 } from '@/pallas/engine/state';
 import { isLake, type Land } from '@/pallas/engine/tiles';
-import { waysFrom } from '@/pallas/engine/war';
+import { isCornered, waysFrom } from '@/pallas/engine/war';
 import { gainsIn, numberName, oddsOf, useNames } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
 import { alongWay, routesOf, SEA_LEVEL } from '@/pallas/scene/channels';
@@ -447,6 +453,7 @@ export function LandMap({
                 <Placed key={zone.region} at={zoneSpot(game, zone.region)}>
                   <Army
                     zone={zone}
+                    isTireless={isCornered(game, zone.owner)}
                     sign={zone.owner === null ? 'grey' : patronOf(game, zone.owner)}
                   />
                 </Placed>
@@ -1122,7 +1129,16 @@ function halfAt({ war }: Game, region: number): number {
   const zone = war?.zones.find((each) => each.region === region);
   return halfOf(zone?.fit ?? 0, zone?.hurt ?? 0);
 }
-function Army({ zone: { fit, hurt, stamina }, sign }: { zone: Zone; sign: SignOf }) {
+function Army({
+  zone: { fit, hurt, stamina },
+  isTireless,
+  sign,
+}: {
+  zone: Zone;
+  /** Its stamina never ends, which the sign for infinity says better than any number of dots. */
+  isTireless: boolean;
+  sign: SignOf;
+}) {
   const wounded = woundedOf(hurt);
   const width = 10.5 * String(fit).length + 8 * wounded.length + 20;
   const half = halfOf(fit, hurt);
@@ -1136,16 +1152,23 @@ function Army({ zone: { fit, hurt, stamina }, sign }: { zone: Zone; sign: SignOf
         {fit}
         {wounded && <tspan className={styles.hurt}>{wounded}</tspan>}
       </text>
-      {[0, 1, 2].map((breath) => (
-        <circle
-          key={breath}
-          className={styles.breath}
-          data-spent={breath >= stamina}
-          cx={(breath - 1) * 8}
-          cy="17"
-          r="2.8"
-        />
-      ))}
+      {isTireless ? (
+        <g className={styles.tireless} transform="translate(0 18)">
+          <path d={ENDLESS} />
+          <path d={ENDLESS} />
+        </g>
+      ) : (
+        [0, 1, 2].map((breath) => (
+          <circle
+            key={breath}
+            className={styles.breath}
+            data-spent={breath >= stamina}
+            cx={(breath - 1) * 8}
+            cy="17"
+            r="2.8"
+          />
+        ))
+      )}
     </g>
   );
 }

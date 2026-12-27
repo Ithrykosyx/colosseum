@@ -930,7 +930,7 @@ export class Stage {
     if (news.kind === 'returned') for (const place of news.regions.map(at)) this.raise(place);
     if (news.kind === 'prayed' && game.war) {
       const mine = game.war.zones.filter(({ owner }) => owner === news.player).slice(0, 8);
-      const places = news.region === null ? mine.map(({ region }) => region) : [news.region];
+      const places = news.regions.length > 0 ? news.regions : mine.map(({ region }) => region);
       for (const place of places.map(at)) {
         if (news.god === 'zeus') {
           this.wonder(bolt(), '#dfe9ff', place, 0.55);

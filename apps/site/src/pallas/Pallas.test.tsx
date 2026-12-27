@@ -15,7 +15,7 @@ import {
   type Action,
   type Game,
 } from '@/pallas/engine/state';
-import { heldBy, landOf, marches, targets, zoneOf } from '@/pallas/engine/war';
+import { canTruce, heldBy, landOf, marches, targets, zoneOf } from '@/pallas/engine/war';
 import { Pallas } from '@/pallas/Pallas';
 import { gameStore, saveGame } from '@/pallas/save';
 import { Trade } from '@/pallas/Trade';
@@ -39,7 +39,7 @@ function open() {
 }
 
 /** Saves a game that the computer has played, for everyone, up to some point. People go by turn. */
-function playUntil(isThere: (game: Game) => boolean, people: number[], count = 2) {
+function playUntil(isThere: (game: Game) => boolean, people: number[], count = 2, seed = 1) {
   const setup = {
     players: Array.from({ length: count }, (_, index) => ({
       patron: PATRONS[index] ?? 'pan',
@@ -47,7 +47,7 @@ function playUntil(isThere: (game: Game) => boolean, people: number[], count = 2
     })),
     length: 'short' as const,
     mode: 'standard' as const,
-    seed: 1,
+    seed,
   };
   newGame(setup).opening.forEach(({ seat }, turn) => {
     const player = setup.players[seat];
@@ -218,7 +218,7 @@ it('goes on where it was left, and shows whose hand it is only to them', async (
 
 it('draws a tile from the pile, and turns and lays it from over the map', async () => {
   const canTurn = (game: Game) => {
-    const [spot] = spotsOf(game).spots;
+    const [spot] = spotsOf(game);
     return (spot?.turns.length ?? 0) > 1;
   };
   playUntil(
@@ -248,7 +248,7 @@ it('draws a tile from the pile, and turns and lays it from over the map', async 
 
 it('offers no turning where a tile fits in one way only', async () => {
   const isStuck = (game: Game) => {
-    const [spot] = spotsOf(game).spots;
+    const [spot] = spotsOf(game);
     return spot?.turns.length === 1;
   };
   playUntil((game) => game.phase === 'explore' && isStuck(game), [0, 1]);
@@ -323,7 +323,7 @@ it('ends the peace without opening the score, and counts land from then on', asy
   expect(tab.getAttribute('aria-expanded')).toBe('false');
   await user.click(tab);
   screen.getByText(/Worth of the land held/);
-  await user.click(screen.getByRole('button', { name: 'To war' }));
+  await user.click(screen.getByRole('button', { name: 'To War' }));
   screen.getByText(/to place. Choose one of your zones/);
 });
 
@@ -413,17 +413,65 @@ it('keeps an offer for the next player, and makes it to each only once a turn', 
   expect(canPropose()).toBe(true);
 });
 
+it('shows both sides of an offer to whoever has to answer it', async () => {
+  let game = playUntil(({ phase, turns }) => phase === 'build' && turns === 3, [0, 1, 2], 3);
+  const other = (game.turn + 1) % 3;
+  const [asker, asked] = [nameIn(game, game.turn), nameIn(game, other)];
+  game.players.forEach((player, index) => {
+    const wool = index === other ? 1 : 0;
+    player.hand = { wood: 0, stone: 0, wool, food: index === game.turn ? 2 : 0, gold: 0 };
+  });
+  const user = userEvent.setup();
+  const act = vi.fn((...actions: Action[]) => {
+    for (const action of actions) game = play(game, action) ?? game;
+    rerender(trading());
+  });
+  const trading = () => (
+    <I18nProvider>
+      <Trade game={game} act={act} onBack={vi.fn()} />
+    </I18nProvider>
+  );
+  const { rerender } = render(trading());
+  const more = async (side: string, good: string) => {
+    const group = within(screen.getByRole('group', { name: side }));
+    await user.click(group.getByRole('button', { name: `More ${good}` }));
+  };
+  const accept = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Accept' });
+  await user.click(screen.getByRole('combobox', { name: 'Trade with' }));
+  await user.click(screen.getByRole('option', { name: asked }));
+  await more('Offer', 'food');
+  await more('Offer', 'food');
+  await more('Receive', 'wool');
+  await more('Receive', 'wool');
+  await user.click(screen.getByRole('button', { name: 'Propose' }));
+  screen.getByText(`${asked}, ${asker} offers you a trade.`);
+  screen.getByRole('img', { name: 'You receive: 2 food' });
+  screen.getByRole('img', { name: 'You provide: 2 wool' });
+  // They have one, so all they can do is refuse.
+  expect(accept().disabled).toBe(true);
+  await user.click(screen.getByRole('button', { name: 'Refuse' }));
+  screen.getByText(`${asked} does not want that.`);
+
+  const receive = within(screen.getByRole('group', { name: 'Receive' }));
+  await user.click(receive.getByRole('button', { name: 'Less wool' }));
+  await user.click(screen.getByRole('button', { name: 'Propose' }));
+  await user.click(accept());
+  expect(game.players[other]?.hand).toMatchObject({ wool: 0, food: 2 });
+});
+
 it('can end where the peace does, and the most points win', async () => {
   const game = playUntil(({ phase }) => phase === 'verdict', [0, 1]);
   const { user } = open();
-  await user.click(screen.getByRole('button', { name: 'End the game here' }));
+  await user.click(screen.getByRole('button', { name: 'End Here' }));
   const best = game.players.reduce((one, other) => (other.score > one.score ? other : one));
   screen.getByText(`${NAMES[best.patron]} wins.`);
   screen.getByText(/The land stays at peace/);
 });
 
 it('makes a truce once the other player has agreed', async () => {
-  const game = playUntil(({ phase }) => phase === 'levy', [0, 1, 2], 3);
+  const isReady = (game: Game) =>
+    game.phase === 'levy' && canTruce(game, game.turn, (game.turn + 1) % 3);
+  const game = playUntil(isReady, [0, 1, 2], 3);
   const partner = (game.turn + 1) % 3;
   const other = nameIn(game, partner);
   const { user } = open();
@@ -431,7 +479,7 @@ it('makes a truce once the other player has agreed', async () => {
   await user.click(screen.getByRole('button', { name: other }));
   await user.click(screen.getByRole('button', { name: 'Refuse' }));
   screen.getByText(`${other} sees no need for a truce.`);
-  await user.click(screen.getByRole('button', { name: 'Back' }));
+  await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
   await user.click(screen.getByRole('button', { name: 'Truce' }));
   await user.click(screen.getByRole('button', { name: other }));
@@ -439,6 +487,38 @@ it('makes a truce once the other player has agreed', async () => {
   expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'truce', with: partner });
   expect(screen.queryByRole('button', { name: 'Truce' })).toBeNull();
   expect(screen.getAllByText(/^At truce with/)).toHaveLength(2);
+});
+
+it('asks for three zones before Hera protects any', async () => {
+  const isReady = ({ phase, turn, war, players }: Game) =>
+    phase === 'levy' &&
+    turn === 0 &&
+    war !== null &&
+    heldBy(war, 0).length > 3 &&
+    players[0]?.favors.includes('hera') === true;
+  const game = playUntil(isReady, [0], 2, 4);
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: 'Hera' }));
+  const zones = marks(/, \d+$/);
+  const protect = (count: number) =>
+    screen.getByRole<HTMLButtonElement>('button', {
+      name: `Protect ${count} ${count === 1 ? 'zone' : 'zones'} of 3`,
+    });
+  expect(protect(0).disabled).toBe(true);
+  for (const zone of zones.slice(0, 2)) await user.click(zone);
+  expect(protect(2).disabled).toBe(true);
+  for (const zone of zones.slice(2, 4)) await user.click(zone);
+  // A fourth takes the place of the first.
+  const isChosen = (zone: HTMLElement) => zone.getAttribute('aria-pressed') === 'true';
+  expect(zones.slice(0, 4).map(isChosen)).toEqual([false, true, true, true]);
+  await user.click(protect(3));
+  const mine = game.war ? heldBy(game.war, 0).map(({ region }) => region) : [];
+  expect(gameStore.get()?.actions.at(-1)).toEqual({
+    type: 'invoke',
+    god: 'hera',
+    regions: mine.slice(1, 4),
+  });
+  expect(screen.queryByRole('button', { name: 'Hera' })).toBeNull();
 });
 
 it('offers no truce to the last two', () => {

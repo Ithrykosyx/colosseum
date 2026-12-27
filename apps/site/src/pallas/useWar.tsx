@@ -2,11 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { Button } from '@colosseum/ui/components/Button';
 import { Slider } from '@colosseum/ui/components/Slider';
+import { CloseIcon } from '@colosseum/ui/icons/icons';
 import { DieIcon, GOD_ICONS, RULE_ICONS, SignIcon } from '@colosseum/ui/icons/pallasIcons';
 import { wantsTruce } from '@/pallas/engine/bot';
 import { patronOf, soldiers, type Game, type News, type Zone } from '@/pallas/engine/state';
 import type { God } from '@/pallas/engine/tiles';
 import {
+  aimsOf,
   bestByPoints,
   blessable,
   canTruce,
@@ -14,6 +16,8 @@ import {
   chanceOf,
   conquestsLeft,
   heldBy,
+  isCornered,
+  isWon,
   landOf,
   marches,
   targets,
@@ -41,6 +45,8 @@ export function useWar({ game, act, step }: DockProps): Dock {
   const [isMarching, setMarching] = useFresh(field, false);
   const [count, setCount] = useFresh<number | null>(step, null);
   const [god, setGod] = useFresh<God | null>(step, null);
+  /** Zones chosen for a god who takes more than one, the last of them last. */
+  const [blessed, setBlessed] = useFresh<readonly number[]>(`${step}-${god}`, []);
   const [isParleying, setParleying] = useFresh(step, false);
   const { war, phase } = game;
   if (!war) return { marks: [], panel: null };
@@ -85,7 +91,11 @@ export function useWar({ game, act, step }: DockProps): Dock {
           >
             {t('toWar')}
           </Button>
-          <Button variant="quiet" onClick={() => act({ type: 'make-peace' })}>
+          <Button
+            variant="quiet"
+            icon={<RULE_ICONS.truce colored />}
+            onClick={() => act({ type: 'make-peace' })}
+          >
             {t('stopHere')}
           </Button>
         </>
@@ -129,7 +139,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
             help={t(`gods.${each}.power`)}
             disabled={isIdle}
             onClick={() => {
-              if (blessable(game, each) === null) act({ type: 'invoke', god: each, region: null });
+              if (blessable(game, each) === null) act({ type: 'invoke', god: each, regions: [] });
               else setGod(god === each ? null : each);
             }}
           >
@@ -148,10 +158,23 @@ export function useWar({ game, act, step }: DockProps): Dock {
     };
   }
   if (god && favors.includes(god)) {
-    const bless = (region: number) => act({ type: 'invoke', god, region });
+    const choices = blessable(game, god) ?? [];
+    const aims = aimsOf(god, choices);
+    const isSeveral = god === 'hera';
+    // With no more zones than she protects, there is nothing to choose.
+    const chosen = aims === choices.length ? choices : blessed;
+    const bless = (region: number) => {
+      if (!isSeveral) act({ type: 'invoke', god, regions: [region] });
+      else if (chosen.includes(region)) setBlessed(chosen.filter((each) => each !== region));
+      else setBlessed([...chosen, region].slice(-aims));
+    };
     const Icon = GOD_ICONS[god];
     return {
-      marks: (blessable(game, god) ?? []).map((region) => mark(region, () => bless(region))),
+      marks: choices.map((region) =>
+        mark(region, () => bless(region), {
+          chosen: isSeveral && chosen.includes(region),
+        }),
+      ),
       ends,
       panel: (
         <>
@@ -159,9 +182,16 @@ export function useWar({ game, act, step }: DockProps): Dock {
           <p>
             <strong>{t(`gods.${god}.name`)}</strong> {t(`gods.${god}.power`)}
           </p>
-          <Button variant="quiet" onClick={() => setGod(null)}>
-            {t('back')}
-          </Button>
+          {isSeveral && (
+            <Button
+              icon={<Icon colored={chosen.length === aims} />}
+              disabled={chosen.length < aims}
+              onClick={() => act({ type: 'invoke', god, regions: [...chosen] })}
+            >
+              {t('protect', { count: chosen.length, all: aims })}
+            </Button>
+          )}
+          <Cancel onClick={() => setGod(null)} />
         </>
       ),
     };
@@ -374,22 +404,29 @@ export function useWar({ game, act, step }: DockProps): Dock {
         {!goal && <LastStrike news={game.news} />}
         {choice}
         {!goal && <p className={styles.note}>{t('conquests', { count: conquestsLeft(war) })}</p>}
+        {!goal && isCornered(game, game.turn) && <p className={styles.note}>{t('tireless')}</p>}
         {base && (
-          <Button
-            variant="quiet"
+          <Cancel
             onClick={() => {
               if (goal) setTo(null);
               else if (isMarching) setMarching(false);
               else choose(null);
             }}
-          >
-            {t('back')}
-          </Button>
+          />
         )}
         {!base && prayers}
       </>
     ),
   };
+}
+
+function Cancel({ onClick }: { onClick: () => void }) {
+  const t = useTranslations('pallas');
+  return (
+    <Button variant="quiet" icon={<CloseIcon size={20} />} onClick={onClick}>
+      {t('cancel')}
+    </Button>
+  );
 }
 
 /** One end of an order: whose zone it is, what land, and what stands there. */
@@ -456,9 +493,7 @@ function Parley({
           </Button>
         ))}
       </div>
-      <Button variant="quiet" onClick={onBack}>
-        {t('back')}
-      </Button>
+      <Cancel onClick={onBack} />
     </>
   );
 }
@@ -473,14 +508,15 @@ function LastStrike({ news }: { news: readonly News[] }) {
   const t = useTranslations('pallas');
   const struck = news.find((each) => each.kind === 'struck');
   if (!struck) return null;
-  const { attack, defence, totals } = struck;
+  const { attack, defence, totals, victim } = struck;
+  const isTaken = isWon(...totals, victim);
   const size = Math.max(attack.length, defence.length) > FEW_DICE ? 16 : 26;
   return (
     <div className={styles.strike}>
       {(
         [
-          ['attackDice', attack, totals[0], totals[0] > totals[1]],
-          ['defenceDice', defence, totals[1], totals[1] >= totals[0]],
+          ['attackDice', attack, totals[0], isTaken],
+          ['defenceDice', defence, totals[1], !isTaken],
         ] as const
       ).map(([side, dice, total, isWinner]) => {
         const bonus = total - dice.reduce((sum, value) => sum + value, 0);

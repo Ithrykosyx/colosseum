@@ -11,7 +11,10 @@ it.each(MODES)('lays every %s homeland by the rules, all around its middle', (mo
   for (const tiles of landsOf(mode)) {
     expect(tiles).toHaveLength(7);
     tiles.forEach((tile, index) => {
-      if (index > 0) expect(new Board(tiles.slice(0, index)).fits(tile, tile, 0)).toBe(true);
+      if (index === 0) return;
+      const before = new Board(tiles.slice(0, index));
+      expect(before.fits(tile, tile, 0)).toBe(true);
+      expect(before.seams(tile, tile, 0)).toBe(0);
     });
     expect(new Board(tiles).crowd({ q: 0, r: 0 })).toBe(6);
   }

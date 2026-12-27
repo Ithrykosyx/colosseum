@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { areaOf, Board, edgesAt, endsOf, turned } from '@/pallas/engine/board';
-import { cornerKey, edgeKey, neighbour, SIDES, type Hex } from '@/pallas/engine/hex';
+import { areaOf, Board, edgesAt, endsOf, turned, waysToTurn } from '@/pallas/engine/board';
+import { cornerKey, edgeKey, hexKey, neighbour, SIDES, type Hex } from '@/pallas/engine/hex';
 import { DECKS, GODS, isWalled, MODES, type Land, type Tile } from '@/pallas/engine/tiles';
 
 const [f, q, p, a] = ['forest', 'quarry', 'pasture', 'farm'] as const;
@@ -72,31 +72,63 @@ it('divides standard tiles so that forests and quarries always line up', () => {
   }
 });
 
+it('never divides a standard tile in halves, which chaos tiles may be', () => {
+  const hasHalves = (mode: (typeof MODES)[number]) =>
+    DECKS[mode].some(({ lands }) =>
+      lands.some((land) => lands.filter((each) => each === land).length === 3),
+    );
+  expect(hasHalves('standard')).toBe(false);
+  expect(hasHalves('chaos')).toBe(true);
+});
+
+it('lays farm against farm and pasture against pasture wherever that is possible', () => {
+  const mixed = { lands: [a, a, p, p, p, p], temple: null };
+  // Two farms side by side, and the place that touches both of them.
+  const farms = [tile(MIDDLE, a, a, a, a, a, a), tile(neighbour(MIDDLE, 0), a, a, a, a, a, a)];
+  const board = new Board(farms);
+  const between = neighbour(MIDDLE, 1);
+  const spot = board.spots(mixed, 1).find(({ place }) => hexKey(place) === hexKey(between));
+  expect(spot?.turns).toHaveLength(1);
+  expect(board.seams(mixed, between, spot?.turns[0] ?? 0)).toBe(0);
+  // It would fit in other ways, which are not offered.
+  expect(board.fits(mixed, between, (spot?.turns[0] ?? 0) + 1)).toBe(true);
+});
+
+it('offers places with a seam only to a tile that has none without', () => {
+  const both = new Board([
+    tile(MIDDLE, a, a, a, a, a, a),
+    tile(neighbour(MIDDLE, 0), p, p, p, p, p, p),
+  ]);
+  const pasture = { lands: [p, p, p, p, p, p], temple: null };
+  const clean = both.spots(pasture, 1);
+  expect(clean.length).toBeGreaterThan(0);
+  expect(clean.every(({ place }) => both.seams(pasture, place, 0) === 0)).toBe(true);
+  const farmsOnly = new Board([tile(MIDDLE, a, a, a, a, a, a)]);
+  expect(farmsOnly.spots(pasture, 1)).toHaveLength(6);
+});
+
 it('turns a tile clockwise', () => {
   expect(turned({ lands: [f, q, p, p, p, a], temple: null }, 1)).toEqual([a, f, q, p, p, p]);
 });
 
 it('offers only the turns that look different', () => {
-  const land = (...lands: Land[]): Tile => ({ q: 0, r: 0, lands, temple: null, number: null });
-  const turnsOf = (step: number, ...lands: Land[]) =>
-    new Board([land('farm', 'farm', 'farm', 'farm', 'farm', 'farm')])
-      .spots({ lands, temple: null }, step)
-      .map(({ turns }) => turns.length);
-  const [f, p] = ['farm', 'pasture'] as const;
-  expect(turnsOf(1, f, f, f, f, f, f)).toEqual([1, 1, 1, 1, 1, 1]);
-  expect(turnsOf(1, f, p, f, p, f, p)).toEqual([2, 2, 2, 2, 2, 2]);
-  expect(turnsOf(1, f, f, f, p, p, p)).toEqual([6, 6, 6, 6, 6, 6]);
-  expect(turnsOf(2, f, f, f, p, p, p)).toEqual([3, 3, 3, 3, 3, 3]);
+  const turnsOf = (step: number, ...lands: Land[]) => waysToTurn({ lands, temple: null }, step);
+  expect(turnsOf(1, a, a, a, a, a, a)).toEqual([0]);
+  expect(turnsOf(1, a, p, a, p, a, p)).toEqual([0, 1]);
+  expect(turnsOf(1, a, a, a, p, p, p)).toEqual([0, 1, 2, 3, 4, 5]);
+  expect(turnsOf(2, a, a, a, p, p, p)).toEqual([0, 2, 4]);
 });
 
 it('takes a lake for neither land nor a place to lay a tile', () => {
   const lake: Tile = { ...neighbour(MIDDLE, 0), lands: [], temple: null, number: null };
   const board = new Board([tile(MIDDLE, f, p, p, p, p, p), lake]);
-  // It closes the forest beside it, and anything may lie against it.
+  // It closes the forest beside it, and says nothing about what may lie against it.
   expect(board.region(areaOf(0, 0)).open).toBe(0);
   expect(board.across(areaOf(0, 0))).toBeNull();
   expect(board.regions).toHaveLength(2);
   const quarry = { lands: Array.from({ length: 6 }, () => q), temple: null };
-  expect(board.fits(quarry, neighbour(lake, 0), 0)).toBe(true);
   expect(board.fits(quarry, lake, 0)).toBe(false);
+  // Nothing is laid where there is only water beside it.
+  expect(board.fits(quarry, neighbour(lake, 0), 0)).toBe(false);
+  expect(board.frontier()).not.toContainEqual(neighbour(lake, 0));
 });

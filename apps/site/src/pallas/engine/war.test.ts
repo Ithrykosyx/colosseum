@@ -23,7 +23,9 @@ import {
   fieldedBy,
   GREY,
   heldBy,
+  isCornered,
   judge,
+  levyOf,
   landingsFor,
   marches,
   split,
@@ -264,6 +266,36 @@ it('gives a tie to whoever defends', () => {
   expect(chanceToBeat({ dice: 40, bonus: 0 }, { dice: 1, bonus: 0 })).toBeCloseTo(1);
 });
 
+it('gives a tie to a player who attacks the Grey, and to one who is attacked by them', () => {
+  const totals = Array.from({ length: 200 }, (_, seed) => {
+    const before = war(
+      [
+        [0, 3],
+        [null, 3],
+      ],
+      { seed },
+    );
+    const after = play(before, strike(0, 1));
+    const news = after?.news.find((each) => each.kind === 'struck');
+    return { isTaken: after?.phase === 'occupy', of: news?.totals ?? [0, 0] };
+  });
+  const ties = totals.filter(({ of: [attack, defence] }) => attack === defence);
+  expect(ties.length).toBeGreaterThan(5);
+  expect(ties.every(({ isTaken }) => isTaken)).toBe(true);
+  // What is shown before the attack counts them too.
+  const one = war([
+    [0, 2],
+    [null, 2],
+    [1, 2],
+  ]);
+  const [ours, grey, theirs] = [0, 1, 2].map((index) => zoneOf(one, idAt(index)));
+  if (!ours || !grey || !theirs) throw new Error('No such zone');
+  const [atGrey, atPlayer] = [chanceOf(one, ours, grey), chanceOf(one, ours, theirs)];
+  expect(atGrey + atPlayer).toBeCloseTo(1);
+  expect(atGrey).toBeGreaterThan(atPlayer);
+  expect(chanceOf(one, grey, ours)).toBeCloseTo(atPlayer);
+});
+
 it('moves in with whoever won, but never with all of them', () => {
   const won = strikes(30, 2).find(({ after }) => after.phase === 'occupy');
   if (!won) throw new Error('Thirty lost to two');
@@ -372,7 +404,7 @@ it('is also won when a god takes that last zone', () => {
   ]);
   const [first] = game.players;
   if (first) first.favors = ['aphrodite'];
-  expect(play(game, { type: 'invoke', god: 'aphrodite', region: idAt(1) })).toMatchObject({
+  expect(play(game, { type: 'invoke', god: 'aphrodite', regions: [idAt(1)] })).toMatchObject({
     phase: 'over',
     outcome: { reason: 'conquest', winner: 0 },
   });
@@ -420,6 +452,22 @@ it('lets the Grey strike between rounds, but take no more than one zone at first
   expect(grown && zoneOf(grown, idAt(1))?.fit).toBe(60);
   expect(taken).toMatchObject([{ player: null, victim: 0 }]);
   expect(game).toMatchObject({ phase: 'levy', turn: 1, war: { round: 2 } });
+});
+
+it('sends the Grey against whoever is ahead, even past better land of someone else', () => {
+  const start = war([
+    [0, 1],
+    [null, 60],
+    [1, 1],
+    [1, 1],
+    [1, 1],
+    [1, 1],
+  ]);
+  Object.assign(zoneOf(start, idAt(0)) ?? {}, { worth: 3 });
+  Object.assign(start.war ?? {}, { order: [1, 0] });
+  const raiding = play(start, { type: 'end' });
+  const news = raiding && play(raiding, { type: 'raid' })?.news;
+  expect(news).toContainEqual(expect.objectContaining({ kind: 'struck', victim: 1 }));
 });
 
 it('lets the Grey grow, and keeps them at home while they are too weak', () => {
@@ -576,14 +624,16 @@ it('finds landings apart from land of the same kind, and none where a channel en
   expect(landingsFor(grown, 'quarry').some((each) => beside.has(hexKey(each)))).toBe(true);
 });
 
-/** Three players, of whom only the first is a person. */
+/** Several players late enough for truces. Of three, only the first is a person. */
 function trio(zones: [owner: number | null, fit: number][], bots = [false, true, true]) {
   const game = war(zones);
   const [first] = game.players;
   if (first) {
     game.players = bots.map((bot, index) => ({ ...first, bot, patron: PATRONS[index] ?? 'pan' }));
   }
-  if (game.war) Object.assign(game.war, { order: [0, 1, 2], reserves: [0, 0, 0] });
+  const order = [...bots.keys()];
+  const reserves = order.map(() => 0);
+  if (game.war) Object.assign(game.war, { round: WAR.truceFrom, order, reserves });
   return game;
 }
 const EVEN: [number, number][] = [
@@ -604,6 +654,124 @@ it('has a computer fight on, however little it has left', () => {
   expect(choose(game)).toEqual({ type: 'levy', region: idAt(0), count: 3 });
 });
 
+/** The second player takes the second of the two zones that the first one has. */
+function corner() {
+  const before = war([
+    [0, 9],
+    [0, 1],
+    [1, 60],
+    [1, 60],
+    [1, 1],
+    [1, 1],
+  ]);
+  Object.assign(before, { turn: 1 });
+  Object.assign(zoneOf(before, idAt(0)) ?? {}, { stamina: 0 });
+  Object.assign(before.war ?? {}, { order: [0, 1], reserves: [0, 0] });
+  const taken = play(before, strike(2, 1));
+  const game = taken && play(taken, { type: 'occupy', count: 1 });
+  if (!game) throw new Error('The zone was not taken');
+  return { news: taken.news, game };
+}
+
+it('does not tire whoever is left with one zone', () => {
+  const { news, game } = corner();
+  expect(news).toContainEqual({ kind: 'cornered', player: 0 });
+  expect([0, 1, null].map((player) => isCornered(game, player))).toEqual([true, false, false]);
+  expect(zoneOf(game, idAt(0))?.stamina).toBe(WAR.stamina);
+
+  let next = play(game, { type: 'end' });
+  next = next && play(next, { type: 'levy', region: idAt(0), count: next.war?.levy ?? 0 });
+  // More attacks than anyone else has stamina for, on what is too strong to fall.
+  for (let times = 0; times <= WAR.stamina; times++) {
+    Object.assign((next && zoneOf(next, idAt(0))) ?? {}, { fit: 20 });
+    Object.assign((next && zoneOf(next, idAt(1))) ?? {}, { fit: 200 });
+    next = next && play(next, strike(0, 1));
+  }
+  expect(next && zoneOf(next, idAt(0))).toMatchObject({ owner: 0, stamina: WAR.stamina });
+});
+
+it('lets them tire again once they begin a turn with enough zones', () => {
+  const holding = (count: number) => {
+    // One zone more than that, which the other player keeps.
+    const tiles = Array.from({ length: count + 1 }, (_, q) =>
+      row.slice(0, 2).map((tile) => {
+        const land: Land = q % 2 === 0 ? 'farm' : 'pasture';
+        return { ...tile, q, lands: Array.from({ length: 6 }, () => land) };
+      }),
+    ).flat();
+    const game = war([], { tiles });
+    const zones = Array.from({ length: count + 1 }, (_, index): Zone => {
+      const owner = index < count ? 0 : 1;
+      return {
+        region: idAt(index),
+        owner,
+        fit: 5,
+        hurt: 0,
+        stamina: WAR.stamina,
+        worth: 1,
+        works: 0,
+      };
+    });
+    Object.assign(game, { turn: 1 });
+    Object.assign(game.war ?? {}, { zones, order: [1, 0], cornered: [0] });
+    const next = play(game, { type: 'end' });
+    expect(next?.turn).toBe(0);
+    return next && isCornered(next, 0);
+  };
+  expect(holding(WAR.cornered)).toBe(true);
+  expect(holding(WAR.cornered + 1)).toBe(false);
+});
+
+it('raises at least five, and what land raises once more after every ten rounds', () => {
+  const lone = war([[0, 1]]);
+  expect(levyOf(lone, 0)).toBe(5);
+  const forest = Array.from({ length: 30 }, (_, index): Tile => {
+    const lands = Array.from({ length: 6 }, (): Land => 'forest');
+    return { q: index % 6, r: Math.floor(index / 6), lands, temple: null, number: 5 };
+  });
+  const rich = war([[0, 9]], { tiles: forest });
+  const inRound = (round: number) => {
+    Object.assign(rich.war ?? {}, { round });
+    return levyOf(rich, 0);
+  };
+  expect([1, 10, 11, 20, 21].map(inRound)).toEqual([10, 10, 20, 20, 30]);
+  expect(inRound(1)).toBeGreaterThan(WAR.leastLevy);
+});
+
+/** The first player holds the first so many zones, and has the favor of Hera. */
+function withHera(count: number) {
+  const zones = ROW.map((_, index): [number, number] => [index < count ? 0 : 1, 9]);
+  const game = war(zones);
+  const [first] = game.players;
+  if (first) first.favors = ['hera'];
+  return game;
+}
+const askHera = (game: Game, ...zones: number[]) =>
+  play(game, { type: 'invoke', god: 'hera', regions: zones.map(idAt) });
+
+it('protects three zones at once with Hera, and neither fewer nor one of them twice', () => {
+  const game = withHera(4);
+  expect(askHera(game, 0, 1)).toBeNull();
+  expect(askHera(game, 0, 1, 1)).toBeNull();
+  expect(askHera(game, 0, 1, 2, 3)).toBeNull();
+  expect(askHera(game, 0, 1, 5)).toBeNull();
+  const after = askHera(game, 0, 1, 3);
+  if (!after) throw new Error('Hera refused');
+  expect(after.players[0]?.favors).toEqual([]);
+  // The last zone of the row borders the fifth by land, and the first by sea.
+  const theirs = { ...after, turn: 1 };
+  expect(targets(theirs, idAt(5))).toEqual([]);
+  expect(targets(theirs, idAt(4))).toEqual([]);
+  expect(targets({ ...game, turn: 1 }, idAt(4))).toEqual([idAt(3)]);
+});
+
+it.each([1, 2])('protects all of them for whoever has only %i', (count) => {
+  const game = withHera(count);
+  const all = Array.from({ length: count }, (_, index) => index);
+  expect(askHera(game, ...all)?.war?.blessings).toHaveLength(count);
+  expect(askHera(game)).toBeNull();
+});
+
 it('keeps two players from attacking each other until three more turns of whoever asked', () => {
   let game: Game | null = play(trio(EVEN), { type: 'truce', with: 1 });
   expect(game?.news).toContainEqual({ kind: 'truce', player: 0, other: 1 });
@@ -621,18 +789,67 @@ it('keeps two players from attacking each other until three more turns of whoeve
     game = game && play(game, { type: 'end' });
     if (game?.news.some(({ kind }) => kind === 'truceOver')) ends.push(round ?? 0);
   }
-  // This turn, in the first round, and then three more.
-  expect(ends).toEqual([4]);
+  // This turn, and then three more.
+  expect(ends).toEqual([WAR.truceFrom + WAR.truce]);
   expect(game && targets(game, idAt(0))).toContain(idAt(1));
 });
 
-it('allows one truce each, and none between computers', () => {
+it('allows one truce each among three, and none between computers', () => {
   const game = play(trio(EVEN), { type: 'truce', with: 1 });
   expect(game && canTruce(game, 0, 2)).toBe(false);
   expect(game && canTruce(game, 2, 1)).toBe(false);
   expect(canTruce(trio(EVEN), 1, 2)).toBe(false);
   expect(canTruce(trio(EVEN), 0, 0)).toBe(false);
   expect(canTruce(trio(EVEN, [false, false, true]), 1, 2)).toBe(true);
+});
+
+it('allows each player one truce at a time, so others can answer with their own', () => {
+  const people = [false, false, false, false, false];
+  const zones = people.map((_, player): [number, number] => [player, 5]);
+  const game = play(trio([...zones, [0, 5]], people), { type: 'truce', with: 1 });
+  expect(game && [1, 2, 3, 4].some((other) => canTruce(game, 0, other))).toBe(false);
+  expect(game && [2, 3, 4].some((other) => canTruce(game, other, 1))).toBe(false);
+  expect(game && canTruce(game, 2, 3)).toBe(true);
+});
+
+it('allows no truce in the first rounds', () => {
+  const game = trio(EVEN);
+  const inRound = (round: number) => {
+    Object.assign(game.war ?? {}, { round });
+    return canTruce(game, 0, 1);
+  };
+  expect([1, WAR.truceFrom - 1, WAR.truceFrom].map(inRound)).toEqual([false, false, true]);
+});
+
+it('gives every zone its strength back each turn, and heals more beside a town', () => {
+  const rested = (towns: Game['towns']) => {
+    const game = war(
+      [
+        [1, 5],
+        [0, 5],
+      ],
+      { towns },
+    );
+    Object.assign(zoneOf(game, idAt(1)) ?? {}, { fit: 1, hurt: 4, stamina: 0 });
+    Object.assign(game, { turn: 1 });
+    Object.assign(game.war ?? {}, { order: [1, 0] });
+    const next = play(game, { type: 'end' });
+    return next && zoneOf(next, idAt(1));
+  };
+  expect(rested({})).toMatchObject({ fit: 2, hurt: 3, stamina: WAR.stamina });
+  const corner = cornerKey({ q: 1, r: 0 }, 0);
+  const beside = rested({ [corner]: { player: 0, city: false } });
+  expect(beside).toMatchObject({ fit: 5, hurt: 0, stamina: WAR.stamina });
+});
+
+it('knows the odds of armies far too large to count out', () => {
+  const odds = (ours: number, theirs: number) =>
+    chanceToBeat({ dice: ours, bonus: 0 }, { dice: theirs, bonus: 0 });
+  // The same on both sides of where counting ends.
+  expect(odds(201, 195)).toBeCloseTo(odds(200, 194), 2);
+  expect(odds(195, 201)).toBeCloseTo(odds(194, 200), 2);
+  expect(odds(9000, 9000)).toBeCloseTo(0.5, 2);
+  expect(odds(9000, 3)).toBeCloseTo(1, 5);
 });
 
 it('keeps gods from harming whoever there is a truce with', () => {

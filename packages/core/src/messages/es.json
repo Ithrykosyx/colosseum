@@ -821,6 +821,7 @@
       "struck": "{name} ataca a {victim}: {attack} a {defence}.",
       "conquered": "{land}: {name} la conquista. Antes: {victim}.",
       "fallen": "A {name} no le queda tierra.",
+      "cornered": "A {name} le queda una sola zona, y ya no se cansa.",
       "held": "{land}: cierre de {names}. Desde ahora, un {number} da {good}.",
       "drilled": "{count, plural, one {Un soldado} other {# soldados}} de {name} ha aprendido algo.",
       "flooded": "Ya nada encaja en el hueco, así que se ha vuelto un lago.",
@@ -845,7 +846,6 @@
       "occupy": "La zona es tuya. ¿Cuántos entran?",
       "draw": "Toma una loseta del montón.",
       "last": "La última loseta está puesta y los dados descansan. Gasta lo que te queda: en la guerra los bienes no valen nada. Ahora un soldado se paga con cualquier cosa.",
-      "forced": "No encaja en ningún sitio, así que puedes colocarla donde quieras.",
       "lakes": "{count, plural, one {Esto deja un hueco en el que nada encaja, que se convierte en un lago.} other {Esto deja # huecos en los que nada encaja, que se convierten en lagos.}}",
       "raid": "Los Grises tienen lo que nadie reclamó, y ahora les toca.",
       "noTarget": "Desde aquí no hay nada que atacar.",
@@ -870,7 +870,6 @@
     "exchange": "Cambiar",
     "propose": "Proponer",
     "cancel": "Cancelar",
-    "asking": "{name}, ¿das {give} por {get}?",
     "accept": "Aceptar",
     "refuse": "Rechazar",
     "refused": "{name} no quiere eso.",
@@ -878,8 +877,8 @@
     "fewer": "Menos {good}",
     "more": "Más {good}",
     "verdict": "Toda la tierra está colocada. {name} va por delante. ¡Aceptad la derrota con elegancia o id a la guerra por la verdadera victoria! {name} tendrá una pequeña ventaja, pero no es insuperable.",
-    "toWar": "A la guerra",
-    "stopHere": "Terminar aquí la partida",
+    "toWar": "A la Guerra",
+    "stopHere": "Terminar Aquí",
     "contests": "Batallas por tierras compartidas",
     "fought": "{name}: {before} → {after}",
     "howMany": "Cuántos",
@@ -901,7 +900,7 @@
     "peace": {
       "lay": {
         "title": "Colocar losetas",
-        "text": "El bosque debe tocar bosque y la cantera, cantera. Pastizales y cultivos pueden tocarse. Si una loseta no encaja en ningún sitio, ponla donde quieras."
+        "text": "Cada tierra toca otra igual. Solo una loseta que no pueda hacerlo en ningún sitio puede juntar pastizal y cultivo. La que no encaje en ninguna parte vuelve debajo del montón, y recibes la siguiente."
       },
       "claim": {
         "title": "Bosques y canteras",
@@ -937,7 +936,7 @@
       },
       "lakes": {
         "title": "Lagos",
-        "text": "Un hueco en el que no encaja ninguna loseta del montón se llena de agua. Cierra la tierra que lo rodea, y nadie lo cruza en la guerra."
+        "text": "Un sitio en el que ninguna loseta del juego podría encajar se llena de agua enseguida. También un hueco rodeado del todo en el que no encaja ninguna de las que quedan en el montón. Un lago cierra la tierra que lo rodea, y nadie lo cruza en la guerra."
       },
       "soldiers": {
         "title": "Soldados y hoplitas",
@@ -959,15 +958,19 @@
       },
       "levy": {
         "title": "Nuevos soldados",
-        "text": "Cada turno recluta al menos 3: uno por 3 losetas de bosque o cantera, uno por 9 de campo, uno por 2 pueblos (la ciudad cuenta doble) y uno por tener las cuatro tierras. El primer turno suma los que armaste y uno por cada {perReserve} puntos."
+        "text": "Cada turno recluta al menos {leastLevy}: uno por 3 losetas de bosque o cantera, uno por 9 de campo, uno por 2 pueblos (la ciudad cuenta doble) y uno por tener las cuatro tierras. El primer turno suma los que armaste y uno por cada {perReserve} puntos."
       },
       "strike": {
         "title": "Atacar",
-        "text": "Todos los que siguen en pie en tu zona tiran un dado, y todos los de la zona atacada también. El total más alto se la queda; el empate es del defensor. Un pueblo tuyo junto a tu zona suma {edgeTown} a tu total y una ciudad {edgeCity}, al atacar y al defender. Defender una cantera suma {edgeQuarry}."
+        "text": "Todos los que siguen en pie en tu zona tiran un dado, y todos los de la zona atacada también. El total más alto se la queda; el empate es del defensor, pero nunca de los Grises. Un pueblo tuyo junto a tu zona suma {edgeTown} a tu total y una ciudad {edgeCity}, al atacar y al defender. Defender una cantera suma {edgeQuarry}."
       },
       "wounds": {
         "title": "Heridas y aguante",
-        "text": "Una zona tomada pierde a todos sus defensores. Si no cae, el atacante pierde un soldado por cada {usual} que sacaron los defensores. Quien gana solo tiene heridos: el atacante, uno por cada {usual} en su contra; el defensor, uno por cada {held}. Los heridos defienden, pero no atacan. Cada ataque cuesta uno de los {stamina} de aguante de la zona, y sin aguante solo defiende la mitad. Cada turno se recupera uno de cada, o todo junto a un pueblo tuyo."
+        "text": "Una zona tomada pierde a todos sus defensores. Si no cae, el atacante pierde un soldado por cada {usual} que sacaron los defensores. Quien gana solo tiene heridos: el atacante, uno por cada {usual} en su contra; el defensor, uno por cada {held}. Los heridos defienden, pero no atacan. Cada ataque cuesta uno de los {stamina} de aguante de la zona, y sin aguante solo defiende la mitad. Cada turno se recupera todo el aguante y sana un herido, o todos junto a un pueblo tuyo."
+      },
+      "cornered": {
+        "title": "Contra las cuerdas",
+        "text": "Quien se queda con una sola zona lucha sin cansarse: sus ataques no cuestan aguante. Dura hasta que empiece un turno con más de {cornered} zonas."
       },
       "march": {
         "title": "Marchar",
@@ -995,11 +998,11 @@
       },
       "ramp": {
         "title": "La guerra se acelera",
-        "text": "En la primera ronda cada jugador puede tomar una zona, en la segunda dos, y así sucesivamente."
+        "text": "En la primera ronda cada jugador puede tomar una zona, en la segunda dos, y así sucesivamente. Cada {surge} rondas, las tierras y los pueblos reclutan otra vez esa misma cantidad de más."
       },
       "truce": {
         "title": "Treguas",
-        "text": "En tu turno puedes ofrecer una tregua a otro jugador. Ninguno puede atacar al otro hasta que quien la ofreció haya jugado {truce} turnos más. Nadie puede tener dos a la vez, y los dos últimos jugadores, ninguna."
+        "text": "En tu turno puedes ofrecer una tregua a otro jugador. Ninguno puede atacar al otro hasta que quien la ofreció haya jugado {truce} turnos más. Se pueden acordar desde la ronda {truceFrom}, y nadie puede tener dos a la vez."
       }
     },
     "godsTitle": "Dones",
@@ -1010,7 +1013,7 @@
       },
       "hera": {
         "name": "Hera",
-        "power": "Nadie puede atacar una de tus zonas hasta tu próximo turno."
+        "power": "Nadie puede atacar tres de tus zonas hasta tu próximo turno. Si no tienes más, todas están a salvo."
       },
       "poseidon": {
         "name": "Poseidón",
@@ -1118,7 +1121,7 @@
       "chaos": "Caos"
     },
     "modeHints": {
-      "standard": "Tierras en tercios y mitades, que encajan con facilidad",
+      "standard": "Tierras en tercios, que encajan con facilidad",
       "chaos": "Tierras de hasta un sexto, que a menudo no encajan"
     },
     "grey": "los Grises",
@@ -1148,8 +1151,12 @@
     "armedWorth": "{count} armados, valen por {worth} en la guerra",
     "withinLimit": "{count} de {limit} al precio normal.",
     "beyondLimit": "{count} de {limit}. El siguiente cuesta {times} veces el precio normal.",
-    "offerFrom": "{other}, {name} te ofrece {give} por {get}.",
+    "offerFrom": "{other}, {name} te ofrece un trato.",
+    "youReceive": "Recibes",
+    "youProvide": "Entregas",
     "conquests": "{count, plural, =0 {No puedes tomar más zonas este turno.} one {Puedes tomar # zona más este turno.} other {Puedes tomar # zonas más este turno.}}",
+    "tireless": "Estás contra las cuerdas, así que tus soldados no se cansan.",
+    "protect": "Proteger {count, plural, one {# zona} other {# zonas}} de {all}",
     "warSteps": {
       "raise": "Recluta",
       "strike": "Ataca",

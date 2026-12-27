@@ -821,6 +821,7 @@
       "struck": "{name} struck {victim}, {attack} to {defence}.",
       "conquered": "{land}: {name} took it from {victim}.",
       "fallen": "{name} has no land left.",
+      "cornered": "{name} has a single zone left, and no longer tires.",
       "held": "{land}: closed by {names}. From now on, {number} gives {good}.",
       "drilled": "{count, plural, one {A soldier} other {# soldiers}} of {name} learned something.",
       "flooded": "Nothing fits the gap any more, so it became a lake.",
@@ -845,7 +846,6 @@
       "occupy": "The zone is yours. How many move in?",
       "draw": "Take a tile from the pile.",
       "last": "The last tile lies, and the dice rest. Spend what you have left, for goods are worth nothing in a war. A soldier can now be paid for with anything.",
-      "forced": "It fits nowhere, so you may lay it anywhere.",
       "lakes": "{count, plural, one {This leaves a gap that nothing fits, which becomes a lake.} other {This leaves # gaps that nothing fits, which become lakes.}}",
       "raid": "The Grey hold what nobody claimed, and now it is their turn.",
       "noTarget": "There is nothing to strike from here.",
@@ -870,7 +870,6 @@
     "exchange": "Exchange",
     "propose": "Propose",
     "cancel": "Cancel",
-    "asking": "{name}, do you give {give} for {get}?",
     "accept": "Accept",
     "refuse": "Refuse",
     "refused": "{name} does not want that.",
@@ -878,8 +877,8 @@
     "fewer": "Less {good}",
     "more": "More {good}",
     "verdict": "All land is laid. {name} has the lead. Accept your defeat with grace, or wage war to be truly victorious! {name} will get a minor advantage, but it is not insurmountable.",
-    "toWar": "To war",
-    "stopHere": "End the game here",
+    "toWar": "To War",
+    "stopHere": "End Here",
     "contests": "Battles for shared land",
     "fought": "{name}: {before} → {after}",
     "howMany": "How many",
@@ -901,7 +900,7 @@
     "peace": {
       "lay": {
         "title": "Laying tiles",
-        "text": "Forest must meet forest and quarry must meet quarry. Pastures and farms may meet each other. If a tile fits nowhere, lay it anywhere."
+        "text": "Every land meets its own kind. Only a tile that can do so nowhere may put pasture against farm. A tile that fits nowhere at all goes back under the pile, and you get the next one."
       },
       "claim": {
         "title": "Forests and quarries",
@@ -937,7 +936,7 @@
       },
       "lakes": {
         "title": "Lakes",
-        "text": "A gap that no tile left in the pile fits fills with water. It closes the land around it, and nobody crosses it in a war."
+        "text": "A place that no tile in the game could ever fit fills with water at once. So does a gap closed all around that no tile left in the pile fits. A lake closes the land around it, and nobody crosses it in a war."
       },
       "soldiers": {
         "title": "Soldiers and hoplites",
@@ -959,15 +958,19 @@
       },
       "levy": {
         "title": "New soldiers",
-        "text": "Each turn raises at least 3: one for 3 tiles of forest or quarry, one for 9 of field, one for 2 towns (a city counts twice), and one for holding all four lands. Your first turn adds the soldiers you armed, and one for every {perReserve} points."
+        "text": "Each turn raises at least {leastLevy}: one for 3 tiles of forest or quarry, one for 9 of field, one for 2 towns (a city counts twice), and one for holding all four lands. Your first turn adds the soldiers you armed, and one for every {perReserve} points."
       },
       "strike": {
         "title": "Striking",
-        "text": "Everyone in your zone who can stand rolls a die, and so does everyone in theirs. The higher total takes the zone, and a tie goes to the defender. Your own town beside your zone adds {edgeTown} to your total and a city {edgeCity}, in attack and defense. Defending a quarry adds {edgeQuarry}."
+        "text": "Everyone in your zone who can stand rolls a die, and so does everyone in theirs. The higher total takes the zone, and a tie goes to the defender, but never to the Grey. Your own town beside your zone adds {edgeTown} to your total and a city {edgeCity}, in attack and defense. Defending a quarry adds {edgeQuarry}."
       },
       "wounds": {
         "title": "Wounds and Stamina",
-        "text": "A zone that is taken loses everyone who defended it. Otherwise the attacker loses a soldier for every {usual} the defenders rolled. Whoever wins only has wounded: an attacker one for every {usual} rolled against them, a defender one for every {held}. The wounded defend but cannot attack. Each attack costs a zone one of its {stamina} stamina, and with none left only half of it defends. Each turn restores one of each, or everything beside your own town."
+        "text": "A zone that is taken loses everyone who defended it. Otherwise the attacker loses a soldier for every {usual} the defenders rolled. Whoever wins only has wounded: an attacker one for every {usual} rolled against them, a defender one for every {held}. The wounded defend but cannot attack. Each attack costs a zone one of its {stamina} stamina, and with none left only half of it defends. Each turn restores all stamina, and heals one of the wounded, or all of them beside your own town."
+      },
+      "cornered": {
+        "title": "Cornered",
+        "text": "Whoever is left with a single zone fights on without tiring: their attacks cost no stamina. It lasts until they begin a turn with more than {cornered} zones."
       },
       "march": {
         "title": "Marching",
@@ -995,11 +998,11 @@
       },
       "ramp": {
         "title": "War Accelerates",
-        "text": "In the first round each player can take one zone, in the second two, and so on."
+        "text": "In the first round each player can take one zone, in the second two, and so on. After every {surge} rounds, land and towns raise as many soldiers once more."
       },
       "truce": {
         "title": "Truces",
-        "text": "On your turn you can offer another player a truce. Neither may attack the other until whoever offered it has had {truce} more turns. Nobody can keep two at once, and the last two players none."
+        "text": "On your turn you can offer another player a truce. Neither may attack the other until whoever offered it has had {truce} more turns. Truces can be made from round {truceFrom} on, and nobody can have two at once."
       }
     },
     "godsTitle": "Boons",
@@ -1010,7 +1013,7 @@
       },
       "hera": {
         "name": "Hera",
-        "power": "Nobody may attack one of your zones until your next turn."
+        "power": "Nobody may attack three of your zones until your next turn. If you have no more than that, all of them are safe."
       },
       "poseidon": {
         "name": "Poseidon",
@@ -1118,7 +1121,7 @@
       "chaos": "Chaos"
     },
     "modeHints": {
-      "standard": "Lands in thirds and halves, which fit together easily",
+      "standard": "Lands in thirds, which fit together easily",
       "chaos": "Lands down to sixths, which often fit nowhere"
     },
     "grey": "the Grey",
@@ -1148,8 +1151,12 @@
     "armedWorth": "{count} armed, worth {worth} in a war",
     "withinLimit": "{count} of {limit} at the usual price.",
     "beyondLimit": "{count} of {limit}. The next costs {times} times as much.",
-    "offerFrom": "{other}, {name} offers you {give} for {get}.",
+    "offerFrom": "{other}, {name} offers you a trade.",
+    "youReceive": "You receive",
+    "youProvide": "You provide",
     "conquests": "{count, plural, =0 {You can take no more zones this turn.} one {You can take # more zone this turn.} other {You can take # more zones this turn.}}",
+    "tireless": "You are cornered, so your soldiers do not tire.",
+    "protect": "Protect {count, plural, one {# zone} other {# zones}} of {all}",
     "warSteps": {
       "raise": "Raise",
       "strike": "Strike",

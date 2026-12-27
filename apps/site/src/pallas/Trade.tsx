@@ -4,7 +4,7 @@ import { Button } from '@colosseum/ui/components/Button';
 import { IconButton } from '@colosseum/ui/components/IconButton';
 import { SelectField } from '@colosseum/ui/components/SelectField';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
-import { CloseIcon, MinusIcon, PlusIcon } from '@colosseum/ui/icons/icons';
+import { CheckIcon, CloseIcon, MinusIcon, PlusIcon } from '@colosseum/ui/icons/icons';
 import { GOOD_ICONS, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { Crest } from '@/pallas/Crest';
 import { wouldAccept } from '@/pallas/engine/bot';
@@ -12,6 +12,7 @@ import { rateOf, wasAsked } from '@/pallas/engine/peace';
 import {
   covers,
   EMPTY_HAND,
+  patronOf,
   total,
   type Action,
   type ActionOf,
@@ -40,7 +41,6 @@ const capped = (goods: Hand, most: Hand): Hand =>
 export function Trade({ game, act, onBack }: TradeProps) {
   const t = useTranslations('pallas');
   const nameOf = useNames(game);
-  const goods = useGoods();
   const [partner, setPartner] = useState(MARKET);
   const [offered, setOffered] = useState(EMPTY_HAND);
   const [get, setGet] = useState(EMPTY_HAND);
@@ -78,6 +78,15 @@ export function Trade({ game, act, onBack }: TradeProps) {
     else refuse();
   }
 
+  if (deal && answer === 'asking') {
+    return (
+      <Offer
+        game={game}
+        offer={{ type: 'barter', ...deal }}
+        onAnswer={(isAgreed) => (isAgreed ? agree() : refuse())}
+      />
+    );
+  }
   return (
     <div className={styles.trade} data-motion="shown">
       <SelectField
@@ -113,33 +122,17 @@ export function Trade({ game, act, onBack }: TradeProps) {
           {answer === null && isAsked && (
             <StatusMessage tone="info">{t('alreadyAsked', { name: nameOf(other) })}</StatusMessage>
           )}
-          {answer === 'asking' && (
-            <p role="status">
-              {t('asking', { name: nameOf(other), give: goods(get), get: goods(give) })}
-            </p>
-          )}
           <div className={styles.row}>
             <Button variant="quiet" icon={<CloseIcon size={20} />} onClick={onBack}>
               {t('cancel')}
             </Button>
-            {answer === 'asking' ? (
-              <>
-                <Button disabled={!covers(them.hand, get)} onClick={agree}>
-                  {t('accept')}
-                </Button>
-                <Button variant="quiet" onClick={refuse}>
-                  {t('refuse')}
-                </Button>
-              </>
-            ) : (
-              <Button
-                icon={<RULE_ICONS.propose size={22} colored />}
-                disabled={total(give) === 0 || total(get) === 0 || isAsked}
-                onClick={propose}
-              >
-                {t('propose')}
-              </Button>
-            )}
+            <Button
+              icon={<RULE_ICONS.propose size={22} colored />}
+              disabled={total(give) === 0 || total(get) === 0 || isAsked}
+              onClick={propose}
+            >
+              {t('propose')}
+            </Button>
           </div>
         </>
       ) : (
@@ -210,25 +203,59 @@ export function Offer({
 }) {
   const t = useTranslations('pallas');
   const nameOf = useNames(game);
-  const goods = useGoods();
   const [asker, asked] = [nameOf(game.turn), nameOf(offer.with)];
+  const isTrade = offer.type === 'barter';
+  const hand = game.players[offer.with]?.hand ?? EMPTY_HAND;
   return (
     <div className={styles.offer} data-motion="shown">
       <p role="status">
-        {offer.type === 'truce'
-          ? t('truce.ask', { name: asked, other: asker, turns: WAR.truce })
-          : t('offerFrom', {
-              name: asker,
-              other: asked,
-              give: goods(offer.give),
-              get: goods(offer.get),
-            })}
+        <Crest patron={patronOf(game, game.turn)} size={20} />
+        {isTrade
+          ? t('offerFrom', { name: asker, other: asked })
+          : t('truce.ask', { name: asked, other: asker, turns: WAR.truce })}
       </p>
+      {isTrade && (
+        <div className={styles.deal}>
+          <Goods title={t('youReceive')} goods={offer.give} kind="in" />
+          <RULE_ICONS.scales size={30} colored />
+          <Goods title={t('youProvide')} goods={offer.get} kind="out" />
+        </div>
+      )}
       <div className={styles.row}>
-        <Button onClick={() => onAnswer(true)}>{t('accept')}</Button>
-        <Button variant="quiet" onClick={() => onAnswer(false)}>
+        <Button variant="quiet" icon={<CloseIcon size={20} />} onClick={() => onAnswer(false)}>
           {t('refuse')}
         </Button>
+        <Button
+          icon={<CheckIcon size={22} />}
+          disabled={isTrade && !covers(hand, offer.get)}
+          onClick={() => onAnswer(true)}
+        >
+          {t('accept')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** One side of a deal, as a card for each good. */
+function Goods({ title, goods, kind }: { title: string; goods: Hand; kind: 'in' | 'out' }) {
+  const inWords = useGoods();
+  return (
+    <div className={styles.goods} data-kind={kind}>
+      <strong>
+        <span aria-hidden="true">{kind === 'in' ? '+' : '−'}</span>
+        {title}
+      </strong>
+      <div role="img" aria-label={`${title}: ${inWords(goods)}`}>
+        {GOODS.filter((good) => goods[good] > 0).map((good) => {
+          const Icon = GOOD_ICONS[good];
+          return (
+            <span key={good}>
+              <Icon size={34} colored />
+              <strong>{goods[good]}</strong>
+            </span>
+          );
+        })}
       </div>
     </div>
   );

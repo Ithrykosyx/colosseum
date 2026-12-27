@@ -23,7 +23,7 @@ import { isLake, isWalled, type God, type Land, type Tile } from '@/pallas/engin
 export const WAR = {
   stamina: 3,
   /** Winning the peace makes an army this much stronger than any other, and nothing makes it more. */
-  lead: { least: 1.05, most: 1.2 },
+  lead: { least: 1.05, most: 1.1 },
   /** Zones everyone begins with, and the soldiers in one that had to be given. */
   fewestZones: 3,
   settlers: 2,
@@ -33,9 +33,16 @@ export const WAR = {
   edge: { town: 1, city: 2, quarry: 1 },
   /** Added to a total by the gods. */
   favor: { ares: 4, athena: 4, artemis: 6 },
-  /** How many more turns of whoever offered it a truce lasts. */
+  /** How many more turns of whoever offered it a truce lasts, and the first round with any. */
   truce: 3,
-  leastLevy: 3,
+  truceFrom: 5,
+  leastLevy: 5,
+  /** After every this many rounds, what a player holds raises as many soldiers once more. */
+  surge: 10,
+  /** Whoever is left with one zone does not tire until they begin a turn with more than this. */
+  cornered: 5,
+  /** Zones that Hera protects at once. */
+  shielded: 3,
   pointsPerReserve: 20,
   /** What a claim on a zone is made of. */
   shares: { hoplite: 3, city: 2, town: 1 },
@@ -160,6 +167,7 @@ function musterAll(game: Game): War {
     assault: null,
     marched: false,
     taken: 0,
+    cornered: [],
     blessings: [],
     truces: [],
     grey: 'here',
@@ -284,6 +292,7 @@ function rowEnds(tiles: readonly Tile[]): Channel[] {
     /** How far along its row a tile lies, and which row that is. */
     const rows = new Map<string, { first: number; last: number; from: number; to: number }>();
     tiles.forEach((tile, index) => {
+      if (isLake(tile)) return;
       const along = side === 1 ? tile.r : tile.q * (side === 0 ? 1 : -1);
       const row = String(side === 0 ? tile.r : side === 1 ? tile.q : tile.q + tile.r);
       const known = rows.get(row);
@@ -332,19 +341,22 @@ export function targets(game: Game, region: number): number[] {
   });
 }
 
-/** The truce a player keeps, of which there can be only one at a time. */
 export const truceOf = (war: War, player: number): Truce | undefined =>
   war.truces.find((each) => each.by === player || each.with === player);
 export const isAtTruce = (war: War, one: number | null, other: number | null) =>
   war.truces.some(
     (each) => (each.by === one && each.with === other) || (each.by === other && each.with === one),
   );
-/** Two computers never make a truce, nobody keeps more than one, and the last two make none. */
+/** Nobody has two truces at once, none are left for the last two, and computers never make one together. */
 export function canTruce(game: Game, player: number, other: number): boolean {
   const { war, players } = game;
   if (!war || player === other || (players[player]?.bot && players[other]?.bot)) return false;
-  if (standingIn(war).length <= 2) return false;
-  return [player, other].every((each) => heldBy(war, each).length > 0 && !truceOf(war, each));
+  if (war.round < WAR.truceFrom) return false;
+  const standing = standingIn(war);
+  return (
+    standing.length > 2 &&
+    [player, other].every((each) => standing.includes(each) && !truceOf(war, each))
+  );
 }
 export function truce(game: Game, { with: other }: ActionOf<'truce'>): boolean {
   const { war, turn } = game;
@@ -396,10 +408,13 @@ export function castsOf(game: Game, from: Zone, to: Zone): { attack: Cast; defen
     },
   };
 }
+/** A tie goes to whoever defends, but never to the Grey. */
+export const isWon = (attack: number, defence: number, defender: number | null) =>
+  attack > defence || (attack === defence && defender === null);
 /** How likely an attack is to take the zone. */
 export function chanceOf(game: Game, from: Zone, to: Zone): number {
   const { attack, defence } = castsOf(game, from, to);
-  return chanceToBeat(attack, defence);
+  return chanceToBeat(attack, defence, to.owner === null);
 }
 
 /** Those who stand are laid down first, and only then do the wounded die. The last one holds on. */
@@ -423,7 +438,7 @@ export function strike(game: Game, { from, to }: ActionOf<'strike'>): boolean {
   return true;
 }
 
-/** Everyone rolls at once, and the higher total wins. A tie goes to whoever defends. */
+/** Everyone rolls at once, and the higher total wins. */
 function isTakenBy(game: Game, ours: Zone, theirs: Zone): boolean {
   const casts = castsOf(game, ours, theirs);
   const cast = ({ dice, bonus }: Cast) => {
@@ -431,9 +446,9 @@ function isTakenBy(game: Game, ours: Zone, theirs: Zone): boolean {
     return { rolls, total: rolls.reduce((sum, each) => sum + each, bonus) };
   };
   const [attack, defence] = [cast(casts.attack), cast(casts.defence)];
-  const isTaken = attack.total > defence.total;
+  const isTaken = isWon(attack.total, defence.total, theirs.owner);
   const lost = Math.min(Math.floor(defence.total / WAR.toll.usual), ours.fit);
-  ours.stamina--;
+  if (!isCornered(game, ours.owner)) ours.stamina--;
   // Whoever has the field afterwards can tend to their own. The others are lost.
   if (isTaken) wound(ours, lost);
   else {
@@ -461,9 +476,24 @@ function take(game: Game, ours: Zone, theirs: Zone): void {
   war.taken++;
   Object.assign(theirs, { owner: player, fit: 0, hurt: 0, stamina: ours.stamina, works: 0 });
   game.news.push({ kind: 'conquered', player, victim, region: theirs.region });
-  if (heldBy(war, victim).length > 0) return;
-  if (victim === null) war.grey = 'beaten';
-  else game.news.push({ kind: 'fallen', player: victim });
+  if (victim !== null) press(game, war, victim);
+  else if (heldBy(war, null).length === 0) war.grey = 'beaten';
+}
+
+export const isCornered = ({ war }: Game, player: number | null) =>
+  player !== null && (war?.cornered.includes(player) ?? false);
+/** A player has just lost a zone. With one left they are cornered, and with none they are out. */
+function press(game: Game, war: War, player: number): void {
+  const held = heldBy(war, player);
+  const [last] = held;
+  if (!last) {
+    war.cornered = war.cornered.filter((each) => each !== player);
+    game.news.push({ kind: 'fallen', player });
+  } else if (held.length === 1 && !war.cornered.includes(player)) {
+    last.stamina = WAR.stamina;
+    war.cornered.push(player);
+    game.news.push({ kind: 'cornered', player });
+  }
 }
 
 function move(from: Zone, to: Zone, count: number): void {
@@ -555,13 +585,12 @@ export function levyOf(game: Game, player: number): number {
   );
   const fromTowns = towns.reduce((sum, [, { city }]) => sum + (city ? 2 : 1), 0);
   const lands = new Set(held.map(({ region }) => board.province(region).land));
-  return Math.max(
-    WAR.leastLevy,
+  const raised =
     Math.floor(tiles(true) / 3) +
-      Math.floor(tiles(false) / 9) +
-      Math.ceil(fromTowns / 2) +
-      (lands.size === 4 ? 1 : 0),
-  );
+    Math.floor(tiles(false) / 9) +
+    Math.ceil(fromTowns / 2) +
+    (lands.size === 4 ? 1 : 0);
+  return Math.max(WAR.leastLevy, raised * Math.ceil(war.round / WAR.surge));
 }
 
 export function levy(game: Game, { region, count }: ActionOf<'levy'>): boolean {
@@ -574,12 +603,12 @@ export function levy(game: Game, { region, count }: ActionOf<'levy'>): boolean {
   return true;
 }
 
-/** A new turn of whoever holds it: care for the wounded, and more work on its walls. */
+/** A new turn of whoever holds it: new strength, care for the wounded, and more work on its walls. */
 function rest(zone: Zone, isSupplied: boolean): void {
   const healed = isSupplied ? zone.hurt : Math.min(1, zone.hurt);
   zone.hurt -= healed;
   zone.fit += healed;
-  zone.stamina = isSupplied ? WAR.stamina : Math.min(WAR.stamina, zone.stamina + 1);
+  zone.stamina = WAR.stamina;
   zone.works = Math.min(MOST_WORKS, zone.works + 1);
 }
 
@@ -592,7 +621,9 @@ export function beginTurn(game: Game, player: number): void {
   war.assault = null;
   war.marched = false;
   war.blessings = war.blessings.filter((each) => each.player !== player);
-  for (const zone of heldBy(war, player)) rest(zone, supplyOf(game, zone) > 0);
+  const held = heldBy(war, player);
+  if (held.length > WAR.cornered) war.cornered = war.cornered.filter((each) => each !== player);
+  for (const zone of held) rest(zone, supplyOf(game, zone) > 0);
   const count = levyOf(game, player) + (war.reserves[player] ?? 0);
   war.reserves[player] = 0;
   war.levy = count;
@@ -721,7 +752,10 @@ function wakeGrey(game: Game, war: War): void {
   game.phase = 'raid';
 }
 
-/** One attack by the Grey on whoever holds the most, or the next round if there is none to make. */
+/**
+ * One attack by the Grey, or the next round if there is none to make. They go for whoever is ahead,
+ * then for whoever comes next, and only of zones of the same player do they choose the best.
+ */
 export function raid(game: Game): boolean {
   const { war } = game;
   if (!war) return false;
@@ -733,9 +767,11 @@ export function raid(game: Game): boolean {
       : neighboursOf(game, war, from)
           .filter((to) => !isGrey(to) && !isShielded(war, to.region))
           .filter((to) => chanceOf(game, from, to) >= mood.daring)
-          .map((to) => ({ from, to, prize: worthHeld(war, to.owner ?? 0) + to.worth })),
+          .map((to) => ({ from, to, lead: worthHeld(war, to.owner ?? 0) })),
   );
-  const [best] = raids.sort((a, b) => b.prize - a.prize || a.to.region - b.to.region);
+  const [best] = raids.sort(
+    (a, b) => b.lead - a.lead || b.to.worth - a.to.worth || a.to.region - b.to.region,
+  );
   if (!best) {
     beginRound(game, war);
     return true;
@@ -760,7 +796,7 @@ function finishIfAlone(game: Game): void {
   if (owners.size === 1) finish(game, winner === null ? 'grey' : 'conquest', winner);
 }
 
-/** Gods that act on one zone, and which zones each may be asked to act on. */
+/** Zones that a god may be asked to act on, or null for a god who acts everywhere at once. */
 export function blessable(game: Game, god: God): number[] | null {
   const { war } = game;
   if (!war) return [];
@@ -781,7 +817,7 @@ export function blessable(game: Game, god: God): number[] | null {
   );
   const regions = (zones: readonly Zone[]) => zones.map(({ region }) => region);
   if (god === 'zeus') return regions(theirs.filter((zone) => soldiers(zone) > 1));
-  if (god === 'dionysus') return regions(theirs);
+  if (god === 'dionysus') return regions(theirs.filter(({ owner }) => !isCornered(game, owner)));
   if (god === 'aphrodite' && conquestsLeft(war) === 0) return [];
   if (god === 'aphrodite') return regions(theirs.filter((zone) => soldiers(zone) <= 2));
   if (god === 'hera') return regions(mine);
@@ -791,13 +827,21 @@ export function blessable(game: Game, god: God): number[] | null {
   return null;
 }
 
-export function invoke(game: Game, { god, region }: ActionOf<'invoke'>): boolean {
+/** How many of those zones it acts on. Whoever has fewer than Hera protects names all of them. */
+export const aimsOf = (god: God, choices: readonly number[] | null) =>
+  choices ? Math.min(god === 'hera' ? WAR.shielded : 1, choices.length) : 0;
+
+export function invoke(game: Game, { god, regions }: ActionOf<'invoke'>): boolean {
   const { war } = game;
   const who = game.players[game.turn];
   if (!war || !who?.favors.includes(god)) return false;
   const choices = blessable(game, god);
-  const zone = region === null ? undefined : zoneOf(game, region);
-  if (choices ? !zone || !choices.includes(zone.region) : region !== null) return false;
+  const aims = aimsOf(god, choices);
+  if (choices?.length === 0 || regions.length !== aims || new Set(regions).size !== aims) {
+    return false;
+  }
+  if (!regions.every((region) => choices?.includes(region))) return false;
+  const [zone] = regions.flatMap((region) => zoneOf(game, region) ?? []);
 
   const board = boardOf(game.tiles);
   const mine = heldBy(war, game.turn);
@@ -809,11 +853,10 @@ export function invoke(game: Game, { god, region }: ActionOf<'invoke'>): boolean
   } else if (zone && god === 'dionysus') zone.stamina = 0;
   else if (zone && god === 'aphrodite') {
     const { owner } = zone;
-    Object.assign(zone, { owner: game.turn, works: 0 });
+    const stamina = isCornered(game, game.turn) ? WAR.stamina : zone.stamina;
+    Object.assign(zone, { owner: game.turn, works: 0, stamina });
     war.taken++;
-    if (owner !== null && heldBy(war, owner).length === 0) {
-      game.news.push({ kind: 'fallen', player: owner });
-    }
+    if (owner !== null) press(game, war, owner);
   } else if (zone && god === 'hephaestus') zone.fit += 4;
   else if (god === 'demeter') {
     for (const each of mine) {
@@ -822,9 +865,12 @@ export function invoke(game: Game, { god, region }: ActionOf<'invoke'>): boolean
   } else if (god === 'apollo') {
     for (const each of mine)
       Object.assign(each, { fit: soldiers(each), hurt: 0, stamina: WAR.stamina });
-  } else war.blessings.push({ god, player: game.turn, region });
+  } else {
+    const on = regions.length > 0 ? regions : [null];
+    war.blessings.push(...on.map((region) => ({ god, player: game.turn, region })));
+  }
   who.favors = who.favors.filter((each) => each !== god);
-  game.news.push({ kind: 'prayed', player: game.turn, god, region });
+  game.news.push({ kind: 'prayed', player: game.turn, god, regions });
   finishIfAlone(game);
   return true;
 }

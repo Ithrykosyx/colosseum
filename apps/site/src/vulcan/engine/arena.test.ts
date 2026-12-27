@@ -159,10 +159,11 @@ describe('powers', () => {
       to: [0, 5, 15],
       heat: 1,
     });
+    // Half a block, because whatever stands on something settles a little by itself.
     const moved = (side: number) =>
       arena.pieces.filter(
         ({ block: { kind, side: own, at }, at: now }) =>
-          kind !== 'adamant' && own === side && Math.hypot(now[0] - at[0], now[2] - at[2]) > 0.05,
+          kind !== 'adamant' && own === side && Math.hypot(now[0] - at[0], now[2] - at[2]) > 0.3,
       ).length;
     expect(moved(1)).toBeGreaterThan(0);
     expect(moved(0)).toBe(0);

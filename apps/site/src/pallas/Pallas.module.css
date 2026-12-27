@@ -508,6 +508,18 @@
   fill: var(--ink);
 }
 
+/* Dark around light, as the dots are. */
+.tireless path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5.5;
+}
+
+.tireless path + path {
+  stroke: #ffd76a;
+  stroke-width: 2.8;
+}
+
 /* Where an army goes. Gold is where it comes from, on the land as on its sign. */
 .outline,
 .arrow {
@@ -546,7 +558,7 @@
 }
 
 .arrow .casing {
-  fill: #17120a;
+  fill: none;
   stroke: #17120a;
   stroke-width: 12;
   stroke-linecap: round;
@@ -761,7 +773,7 @@
 /* Dice, thrown over the map. The size of a die is the measure of all of it. */
 .throw,
 .waiting {
-  --die: clamp(34px, 6.5vmin, 58px);
+  --size: clamp(34px, 6.5vmin, 58px);
 }
 
 .throw {
@@ -791,17 +803,20 @@
 }
 
 .die,
-.dieShadow,
-.die > span {
+.coin,
+.shadow,
+.die > span,
+.coin > span {
   position: absolute;
-  width: var(--die);
-  height: var(--die);
+  width: var(--size);
+  height: var(--size);
 }
 
 .die,
-.dieShadow {
-  top: calc(var(--die) / -2);
-  left: calc(var(--die) / -2);
+.coin,
+.shadow {
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
 }
 
 .die > span {
@@ -811,10 +826,14 @@
   fill: #1d1a14;
 }
 
-.dieShadow {
+.shadow {
   border-radius: 20%;
   background: #000;
   filter: blur(6px);
+}
+
+.tossed .shadow {
+  border-radius: 50%;
 }
 
 /* Waiting to be picked up. Now and then they rattle and turn over once. */
@@ -847,7 +866,7 @@
 
 .cradle {
   display: flex;
-  gap: calc(var(--die) * 0.75);
+  gap: calc(var(--size) * 0.75);
   perspective: 1100px;
   filter: drop-shadow(0 14px 8px rgb(0 0 0 / 45%));
 }
@@ -890,7 +909,7 @@
   }
 
   88% {
-    transform: translateY(calc(var(--die) * -0.45)) rotateX(-208deg) rotateY(35deg);
+    transform: translateY(calc(var(--size) * -0.45)) rotateX(-208deg) rotateY(35deg);
   }
 
   99.99% {
@@ -916,7 +935,7 @@
   }
 
   88% {
-    transform: translateY(calc(var(--die) * -0.45)) rotateX(152deg) rotateY(-20deg);
+    transform: translateY(calc(var(--size) * -0.45)) rotateX(152deg) rotateY(-20deg);
   }
 
   99.99% {
@@ -950,17 +969,33 @@
   font-size: 1.6rem;
 }
 
-/* A seven belongs to gold, so a coin settles it. */
+/* A seven belongs to gold, so a coin settles it. It is flipped where the dice lay. */
+.tossed {
+  --size: clamp(76px, 13vmin, 116px);
+
+  top: 46%;
+  animation: appear 200ms ease-out;
+}
+
+.throw:has(.toss) .floor:not(.tossed) {
+  opacity: 0;
+  transition: opacity var(--motion);
+}
+
+.throw:has(.toss) .throwResult {
+  animation: vanish 200ms ease-out forwards;
+}
+
 .toss {
   position: absolute;
-  top: 26%;
+  top: calc(46% + clamp(100px, 17vmin, 150px));
   left: 50%;
   translate: -50%;
   display: grid;
   justify-items: center;
-  gap: 0.9rem;
-  width: min(22rem, calc(100% - 2rem));
-  padding: 1.1rem 1.4rem;
+  gap: 0.4rem;
+  width: min(24rem, calc(100% - 2rem));
+  padding: 0.8rem 1.4rem;
   border: var(--edge) solid var(--border);
   border-radius: var(--radius, 16px);
   background: var(--surface);
@@ -968,59 +1003,34 @@
   animation: appear 200ms ease-out;
 }
 
-.throw:has(.toss) .floor {
-  opacity: 0.25;
-  transition: opacity var(--motion);
-}
-
+/* It keeps its place, so that nothing moves when the coin has settled it. */
 .toss > strong {
   font-family: var(--font-display, inherit);
   font-size: 1.6rem;
-  animation: appear 200ms ease-out 2100ms backwards;
+  transition: opacity var(--motion);
+}
+
+.toss > [data-still='false'] {
+  opacity: 0;
 }
 
 .coin {
-  position: relative;
-  width: 96px;
-  height: 96px;
   transform-style: preserve-3d;
-  animation: flip 1400ms cubic-bezier(0.3, 0.1, 0.4, 1) 700ms backwards;
-}
-
-.coin[data-side='tails'] {
-  --face: 180deg;
-
-  transform: rotateX(180deg);
 }
 
 .coin > span {
-  position: absolute;
-  inset: 0;
   display: grid;
   place-items: center;
-  border: 4px double #7a5412;
   border-radius: 50%;
+  background: #8d6518;
+}
+
+.coin > :nth-child(-n + 2) {
+  border: 4px double #7a5412;
   background: radial-gradient(circle at 35% 30%, #ffe4a0, #d9a441 65%, #a87423);
   color: #4a3208;
+  filter: brightness(calc(0.55 + var(--lit, 0.6) * 0.6));
   backface-visibility: hidden;
-}
-
-.coin > span + span {
-  transform: rotateX(180deg);
-}
-
-@keyframes flip {
-  0% {
-    transform: rotateX(0deg);
-  }
-
-  50% {
-    transform: translateY(-70px) rotateX(calc(720deg + var(--face, 0deg) / 2)) scale(1.15);
-  }
-
-  100% {
-    transform: rotateX(calc(1440deg + var(--face, 0deg)));
-  }
 }
 
 /* The tiles still to be laid. The one turned over slides out from under them, and shows its face. */
@@ -1319,6 +1329,12 @@
   }
 }
 
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -1464,17 +1480,93 @@
   }
 }
 
-.above > p,
-.offer > p {
+.above > p {
   text-align: center;
 }
 
+/* Somebody waits for an answer, so it stands out from everything around it. */
 .offer {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: min(34rem, 100%);
+  margin-inline: auto;
+  padding: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius, 16px);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+.offer > p {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.deal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.goods {
+  --side: var(--success);
+
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  padding: 0.7rem 0.5rem 0.8rem;
+  border: 2px solid var(--side);
+  border-radius: 12px;
+  background: var(--raised);
+}
+
+/* Told apart by its sign and its broken line too. */
+.goods[data-kind='out'] {
+  --side: var(--danger);
+
+  border-style: dashed;
+}
+
+.goods > strong {
+  text-align: center;
+}
+
+.goods > strong > span {
+  margin-right: 0.35rem;
+  color: var(--side);
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.goods > div {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: 0.6rem 1rem;
+  gap: 0.4rem;
+}
+
+.goods > div > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.goods > div strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
 /* Everyone's last roll, across from the pile. */
