@@ -12,7 +12,7 @@ Trivia is a quiz for up to eight people, each on their own phone. One of them op
 - **Messages go through public [Nostr](https://github.com/nostr-protocol/nips/blob/master/01.md) relays.** They are run by others, need no account, and pass on short messages of this kind without storing them. Every message goes to six relays at once, and one that works is enough. So there is still no server of our own.
 - **Not straight from browser to browser.** That was tried first, with WebRTC. Two browsers on one computer found each other but could not connect until a privacy setting was turned off, and the library's own documents expect 10 to 15% of connections to fail without a paid server to help. Relays work wherever a web page does, and players never learn each other's internet address. Of twenty relays tried, twelve passed on all of 40 messages, most within 0.1 to 0.4 seconds.
 - **Relays cannot read anything.** The room code makes the key that encrypts every message (PBKDF2, then XChaCha20-Poly1305), and the address they are sent to. Each browser signs its messages with a key of its own, which is also how it gets its seat back after a reload. Relays do see internet addresses, times and sizes.
-- **Whoever has the code can enter.** The host sees who is there and can remove them. A code is only good while its room is open.
+- **Whoever has the code can enter.** It is part of the room's address ([ADR 9](0009-rooms-in-any-app.md)). The host sees who is there and can remove them. A code is only good while its room is open.
 - **Lost messages are sent again.** Guests repeat what they did until the host has it. Everyone says that they are there every eight seconds. After 28 seconds of silence a player is not waited for, and keeps their seat.
 - **The cryptography is plain JavaScript** (`@noble/*`, MIT), because browsers only offer their own on secure pages, and a phone that visits a development server is not on one.
 
@@ -39,6 +39,6 @@ Each question is written together with its standard: other forms that are just a
 
 ## Consequences
 
-- Relays come and go. If rooms stop connecting, try others for the list in `link.ts`.
+- Relays come and go. If rooms stop connecting, try others for the list in `rooms/link.ts`.
 - The host's page has to stay open. While it is away the game waits. A page that was closed or reloaded can take the game up again for twelve hours.
 - The host could look up the answers with developer tools. This is a game for people who trust each other.

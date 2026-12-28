@@ -1,7 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'use-intl';
+import { isRefused } from '@colosseum/core/rooms';
 import { Button } from '@colosseum/ui/components/Button';
 import { ConfirmButton } from '@colosseum/ui/components/ConfirmButton';
+import { RoomStatus } from '@colosseum/ui/components/RoomStatus';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
 import { CheckIcon } from '@colosseum/ui/icons/icons';
 import { Asking } from '@/trivia/Asking';
@@ -13,9 +15,6 @@ import type { Table, TableState } from '@/trivia/table';
 import styles from '@/trivia/Trivia.module.css';
 import type { View } from '@/trivia/rules';
 
-/** Longer than it takes to find a room that is there. */
-const SLOW_MS = 12_000;
-
 interface TableTopProps {
   code: string;
   table: Table;
@@ -23,17 +22,15 @@ interface TableTopProps {
 }
 
 export function TableTop({ code, table, onLeave }: TableTopProps) {
-  const t = useTranslations('trivia');
+  const t = useTranslations('rooms');
   const state = useSyncExternalStore(table.subscribe, table.get, table.get);
   const { view, link } = state;
-  const isShut = link === 'full' || link === 'removed';
+  const isShut = isRefused(link);
   const isMidGame = view !== null && view.phase !== 'lobby' && view.phase !== 'over';
 
   return (
     <>
-      {link === 'lost' && <StatusMessage tone="danger">{t('lost')}</StatusMessage>}
-      {isShut && <StatusMessage tone="danger">{t(link)}</StatusMessage>}
-      {!view && !isShut && <Knocking code={code} />}
+      <RoomStatus code={code} link={link} />
       {view && !isShut && (
         <>
           {isMidGame && <Seats view={view} me={state.me} />}
@@ -63,20 +60,6 @@ export function TableTop({ code, table, onLeave }: TableTopProps) {
         )}
       </div>
     </>
-  );
-}
-
-function Knocking({ code }: { code: string }) {
-  const t = useTranslations('trivia');
-  const [isSlow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSlow(true), SLOW_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  return isSlow ? (
-    <StatusMessage tone="danger">{t('notFound', { code })}</StatusMessage>
-  ) : (
-    <StatusMessage tone="info">{t('knocking', { code })}</StatusMessage>
   );
 }
 
@@ -125,6 +108,7 @@ function Scene(props: SceneProps) {
 /** Everyone at the table with their score, and who has answered. */
 function Seats({ view, me }: { view: View; me: string }) {
   const t = useTranslations('trivia');
+  const tRooms = useTranslations('rooms');
   return (
     <ul className={styles.seats} aria-label={t('players')}>
       {view.players.map(({ id, name, sigil, score, gone }) => {
@@ -139,7 +123,7 @@ function Seats({ view, me }: { view: View; me: string }) {
                 <CheckIcon size={16} />
               </span>
             )}
-            {gone && <small>{t('away')}</small>}
+            {gone && <small>{tRooms('away')}</small>}
           </li>
         );
       })}

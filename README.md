@@ -46,7 +46,7 @@ yarn dev
 | http://trivia.localhost:7777/     | Trivia                 |
 | http://erebus.localhost:7777/     | Erebus, on a subdomain |
 
-To join a game of Trivia from a phone on the same Wi-Fi, open `http://<this computer's address>:7777/trivia/` on it and type the room code. The host has to use this computer, as the AI key is only shared with `localhost` addresses.
+Trivia and Pallas are played together in rooms. To join one from a phone on the same Wi-Fi, open `http://<this computer's address>:7777/trivia/` or `/pallas/` on it, followed by the room code. The host of a Trivia game has to use this computer, as the AI key is only shared with `localhost` addresses.
 
 | Folder          | What is in it                                                   |
 | --------------- | --------------------------------------------------------------- |

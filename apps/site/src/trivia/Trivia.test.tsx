@@ -54,11 +54,11 @@ it('says so when what was typed cannot be a room code', async () => {
   await userEvent.type(screen.getByLabelText('Your name'), 'Ada');
   await userEvent.type(screen.getByLabelText('Room code'), 'hello');
   await press('Enter');
-  expect(screen.getByRole('alert').textContent).toBe(en.trivia.badCode);
+  expect(screen.getByRole('alert').textContent).toBe(en.rooms.badCode);
 });
 
 it('offers the room in an invitation, and nothing else', () => {
-  history.replaceState(null, '', '/#BCDFGH');
+  history.replaceState(null, '', '/BCDFGH');
   show();
   expect(screen.getByRole('button', { name: 'Join BCDFGH' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Open a room' })).toBeNull();
@@ -90,6 +90,8 @@ it('takes up a game after the page was closed', async () => {
   await press('Start');
   await screen.findByLabelText('Your answer');
   const code = roomStore.get()?.code ?? '';
+  // It is in the address as well, so that loading the page again leads back to it.
+  expect(location.pathname).toBe(`/${code}`);
   act(cleanup);
   show();
   await press(`Return to your room ${code}`);

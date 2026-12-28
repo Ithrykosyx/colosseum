@@ -23,12 +23,14 @@ import { GOODS, type Good } from '@/pallas/engine/tiles';
 import { WAR } from '@/pallas/engine/war';
 import { useGoods, useNames } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
+import type { Asking } from '@/pallas/usePeace';
 
 const MARKET = 'market';
 
 interface TradeProps {
   game: Game;
   act: (...actions: Action[]) => void;
+  asking?: Asking | undefined;
   onBack: () => void;
 }
 
@@ -38,7 +40,7 @@ const capped = (goods: Hand, most: Hand): Hand =>
     EMPTY_HAND,
   );
 
-export function Trade({ game, act, onBack }: TradeProps) {
+export function Trade({ game, act, asking, onBack }: TradeProps) {
   const t = useTranslations('pallas');
   const nameOf = useNames(game);
   const [partner, setPartner] = useState(MARKET);
@@ -71,13 +73,33 @@ export function Trade({ game, act, onBack }: TradeProps) {
     if (deal) act({ type: 'refuse', ...deal });
     setAnswer('refused');
   }
-  function propose() {
-    if (other === null || !them) return;
-    if (!them.bot) setAnswer('asking');
-    else if (wouldAccept(game, other, get, give)) agree();
-    else refuse();
+  async function propose() {
+    if (!deal || !them) return;
+    if (asking?.isComputer(deal.with) ?? them.bot) {
+      if (wouldAccept(game, deal.with, get, give)) agree();
+      else refuse();
+      return;
+    }
+    setAnswer('asking');
+    if (!asking) return;
+    const isAgreed = await asking.ask({ type: 'barter', ...deal });
+    // What they agreed to, or not, has been played by then.
+    if (isAgreed) reset();
+    else setAnswer(isAgreed === null ? null : 'refused');
   }
 
+  if (deal && answer === 'asking' && asking) {
+    return (
+      <Waiting
+        game={game}
+        on={deal.with}
+        onCancel={() => {
+          asking.withdraw();
+          setAnswer(null);
+        }}
+      />
+    );
+  }
   if (deal && answer === 'asking') {
     return (
       <Offer
@@ -129,7 +151,7 @@ export function Trade({ game, act, onBack }: TradeProps) {
             <Button
               icon={<RULE_ICONS.propose size={22} colored />}
               disabled={total(give) === 0 || total(get) === 0 || isAsked}
-              onClick={propose}
+              onClick={() => void propose()}
             >
               {t('propose')}
             </Button>
@@ -233,6 +255,24 @@ export function Offer({
           {t('accept')}
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** Someone on another device is making up their mind. */
+export function Waiting(props: { game: Game; on: number; onCancel: () => void }) {
+  const { game, on, onCancel } = props;
+  const t = useTranslations('pallas');
+  const nameOf = useNames(game);
+  return (
+    <div className={styles.offer} data-motion="shown">
+      <p role="status">
+        <Crest patron={patronOf(game, on)} size={20} />
+        {t('room.asked', { name: nameOf(on) })}
+      </p>
+      <Button variant="quiet" icon={<CloseIcon size={20} />} onClick={onCancel}>
+        {t('cancel')}
+      </Button>
     </div>
   );
 }

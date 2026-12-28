@@ -8,14 +8,16 @@ import { patronOf, total, type Game } from '@/pallas/engine/state';
 import { heldBy, strengthOf, truceOf } from '@/pallas/engine/war';
 import { gainsIn, useNames } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
+import { seatOf } from '@/pallas/room/turns';
+import type { Online } from '@/pallas/Table';
 
 /** How everyone is doing, at a glance. Only how many cards they hold is known, and not which. */
-export function Standings({ game }: { game: Game }) {
+export function Standings({ game, online }: { game: Game; online: Online | undefined }) {
   const t = useTranslations('pallas');
   return (
     <ul className={styles.standings} aria-label={t('standings')}>
       {game.players.map((_, player) => (
-        <Standing key={player} game={game} player={player} />
+        <Standing key={player} game={game} player={player} online={online} />
       ))}
       {game.war && (heldBy(game.war, null).length > 0 || game.war.grey !== 'here') && (
         <Standing game={game} player={null} />
@@ -25,8 +27,19 @@ export function Standings({ game }: { game: Game }) {
 }
 
 /** A player, or in war the Grey. */
-function Standing({ game, player }: { game: Game; player: number | null }) {
+function Standing(props: { game: Game; player: number | null; online?: Online | undefined }) {
+  const { game, player, online } = props;
   const t = useTranslations('pallas');
+  const tRooms = useTranslations('rooms');
+  const seat = online && player !== null ? seatOf(game, online.seats, player) : undefined;
+  const isMe = seat !== undefined && seat.player === online?.me;
+  const about = isMe
+    ? [tRooms('itsYou')]
+    : seat?.standIn
+      ? [t('room.standsIn')]
+      : seat?.gone
+        ? [tRooms('away')]
+        : [];
   const { score = 0, hand } = (player === null ? null : game.players[player]) ?? {};
   const nameOf = useNames(game);
   const name = nameOf(player);
@@ -66,10 +79,16 @@ function Standing({ game, player }: { game: Game; player: number | null }) {
     partner !== undefined &&
     t('truce.until', { other: nameOf(partner), by: nameOf(truce.by), round: truce.until });
   const known = facts.map(({ count, of }) => t(of, { count }));
-  const { handlers, tip } = useTip(`${name}: ${[...known, ...(peace ? [peace] : [])].join(' · ')}`);
+  const { handlers, tip } = useTip(
+    `${name}: ${[...about, ...known, ...(peace ? [peace] : [])].join(' · ')}`,
+  );
   return (
-    <li data-turn={(game.phase === 'raid' ? null : game.turn) === player} {...handlers}>
-      <span className={styles.unseen}>{name}</span>
+    <li
+      data-turn={(game.phase === 'raid' ? null : game.turn) === player}
+      data-gone={seat?.gone}
+      {...handlers}
+    >
+      <span className={styles.unseen}>{[name, ...about].join(', ')}</span>
       <Crest patron={player === null ? 'grey' : patronOf(game, player)} size={16} />
       {facts.map(({ Icon, count, of, more }) => (
         <span key={of}>
@@ -90,6 +109,8 @@ function Standing({ game, player }: { game: Game; player: number | null }) {
           <span className={styles.unseen}>{peace}</span>
         </span>
       )}
+      {isMe && <small className={styles.me}>{tRooms('itsYou')}</small>}
+      {seat?.gone && <small className={styles.me}>{tRooms('away')}</small>}
       {tip}
     </li>
   );

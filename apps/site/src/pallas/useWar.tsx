@@ -28,14 +28,14 @@ import { Crest } from '@/pallas/Crest';
 import type { Mark } from '@/pallas/LandMap';
 import { oddsOf, useNames } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
-import { Offer } from '@/pallas/Trade';
+import { Offer, Waiting } from '@/pallas/Trade';
 import { useFresh } from '@/pallas/useFresh';
 import type { Dock, DockProps } from '@/pallas/usePeace';
 
 const whole = (value: number) => String(value);
 
 /** What a person can do in the second half. */
-export function useWar({ game, act, step }: DockProps): Dock {
+export function useWar({ game, act, step, asking }: DockProps): Dock {
   const nameOf = useNames(game);
   const t = useTranslations('pallas');
   /** One and the same from the first attack of a turn to the last. */
@@ -154,7 +154,7 @@ export function useWar({ game, act, step }: DockProps): Dock {
     return {
       marks: [],
       ends,
-      panel: <Parley game={game} act={act} partners={partners} onBack={leave} />,
+      panel: <Parley game={game} act={act} asking={asking} partners={partners} onBack={leave} />,
     };
   }
   if (god && favors.includes(god)) {
@@ -445,13 +445,17 @@ function Side({ game, zone, children }: { game: Game; zone: Zone; children: Reac
   );
 }
 
-/** Offers another player a truce. A person answers on the same screen, and a computer at once. */
+/** Offers another player a truce. A computer answers at once, and a person on whichever screen. */
 function Parley({
   game,
   act,
+  asking,
   partners,
   onBack,
-}: Pick<DockProps, 'game' | 'act'> & { partners: readonly number[]; onBack: () => void }) {
+}: Pick<DockProps, 'game' | 'act' | 'asking'> & {
+  partners: readonly number[];
+  onBack: () => void;
+}) {
   const t = useTranslations('pallas');
   const nameOf = useNames(game);
   const [asked, setAsked] = useState<{ player: number; refused: boolean } | null>(null);
@@ -461,6 +465,29 @@ function Parley({
       act({ type: 'truce', with: player });
       onBack();
     } else setAsked({ player, refused: true });
+  }
+  async function ask(player: number) {
+    if (asking?.isComputer(player) ?? game.players[player]?.bot) {
+      answer(player, wantsTruce(game, player, game.turn));
+      return;
+    }
+    setAsked({ player, refused: false });
+    if (!asking) return;
+    const isAgreed = await asking.ask({ type: 'truce', with: player });
+    if (isAgreed) onBack();
+    else setAsked(isAgreed === null ? null : { player, refused: true });
+  }
+  if (asked && !asked.refused && asking) {
+    return (
+      <Waiting
+        game={game}
+        on={asked.player}
+        onCancel={() => {
+          asking.withdraw();
+          setAsked(null);
+        }}
+      />
+    );
   }
   if (asked && !asked.refused) {
     return (
@@ -483,11 +510,7 @@ function Parley({
             variant="quiet"
             icon={<Crest patron={patronOf(game, player)} size={16} />}
             disabled={asked?.player === player}
-            onClick={() =>
-              game.players[player]?.bot
-                ? answer(player, wantsTruce(game, player, game.turn))
-                : setAsked({ player, refused: false })
-            }
+            onClick={() => void ask(player)}
           >
             {nameOf(player)}
           </Button>
@@ -576,7 +599,8 @@ function Contests({ game }: { game: Game }) {
   );
 }
 
-export function Verdict({ game, onLeave }: { game: Game; onLeave: () => void }) {
+/** How it ended. `onAgain` is left out for those who wait for someone else to go on. */
+export function Verdict({ game, onAgain }: { game: Game; onAgain?: (() => void) | undefined }) {
   const nameOf = useNames(game);
   const t = useTranslations('pallas');
   const format = useFormatter();
@@ -590,7 +614,7 @@ export function Verdict({ game, onLeave }: { game: Game; onLeave: () => void }) 
         {winner !== null && <strong>{t('wins', { name: nameOf(winner) })} </strong>}
         {t(`endings.${reason}`, { others: format.list(others) })}
       </p>
-      <Button onClick={onLeave}>{t('newGame')}</Button>
+      {onAgain && <Button onClick={onAgain}>{t('newGame')}</Button>}
     </>
   );
 }

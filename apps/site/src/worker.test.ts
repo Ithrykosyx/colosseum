@@ -31,6 +31,11 @@ it.each([
     'https://prometheus.ithrykosyx.com/flags/se.svg',
     '/prometheus/flags/se.svg',
   ],
+  ['a room', 'https://trivia.ithrykosyx.com/8MXWZT', '/trivia/'],
+  ['a room typed in small letters', 'https://pallas.ithrykosyx.com/8mxwzt/', '/pallas/'],
+  ['an app without rooms', 'https://erebus.ithrykosyx.com/8MXWZT', '/erebus/8MXWZT'],
+  ['what cannot be a room', 'https://trivia.ithrykosyx.com/LOUNGE', '/trivia/LOUNGE'],
+  ['something in a room', 'https://trivia.ithrykosyx.com/8MXWZT/a.svg', '/trivia/8MXWZT/a.svg'],
   ['no app', 'https://unknown.ithrykosyx.com/', '/'],
   ['an imitation', 'https://erebus.ithrykosyx.com.evil.example/', '/'],
 ])('finds the files of %s', async (_, url, file) => {
@@ -41,6 +46,7 @@ it.each([
   ['https://www.ithrykosyx.com/components/?a=1', 'https://ithrykosyx.com/components/?a=1'],
   ['https://ithrykosyx.com/vulcan', 'https://vulcan.ithrykosyx.com/'],
   ['https://ithrykosyx.com/trivia/?a=1', 'https://trivia.ithrykosyx.com/?a=1'],
+  ['https://ithrykosyx.com/trivia/8MXWZT', 'https://trivia.ithrykosyx.com/8MXWZT'],
   ['https://vulcan.ithrykosyx.com/vulcan/', 'https://vulcan.ithrykosyx.com/'],
 ])('has one address for each page, so %s leads to it', async (from, to) => {
   const { file, leadsTo } = await visit(from);

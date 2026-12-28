@@ -1,4 +1,6 @@
 import type { AiFailure } from '@colosseum/core/ai';
+import type { LinkState } from '@colosseum/core/rooms';
+import type { Place } from '@/rooms/enter';
 import type { Action, Message } from '@/trivia/messages';
 import type { Settings, View } from '@/trivia/rules';
 
@@ -8,7 +10,7 @@ export interface TableState {
   view: View | null;
   /** By this browser's clock. */
   endsAt: number | null;
-  link: 'joining' | 'open' | 'lost' | 'full' | 'removed';
+  link: LinkState;
   /** Why there is no next question. Only the host is told, as only they can do something. */
   trouble: AiFailure | null;
 }
@@ -29,31 +31,10 @@ export interface HostControls {
   toLobby: () => void;
 }
 
-export interface Table {
+export interface Table extends Place<Message> {
   get: () => TableState;
   subscribe: (listener: () => void) => () => void;
   act: (action: Action) => void;
   /** Null for guests. */
   host: HostControls | null;
-  receive: (from: string, message: Message) => void;
-  /** For whenever this browser has just come back to life. */
-  wake: () => void;
-  leave: () => void;
-}
-
-/** Holds a state and tells whoever listens when it changes. */
-export function createState(first: TableState) {
-  let state = first;
-  const listeners = new Set<() => void>();
-  return {
-    get: () => state,
-    set: (change: Partial<TableState>) => {
-      state = { ...state, ...change };
-      for (const listener of listeners) listener();
-    },
-    subscribe: (listener: () => void) => {
-      listeners.add(listener);
-      return () => void listeners.delete(listener);
-    },
-  };
 }

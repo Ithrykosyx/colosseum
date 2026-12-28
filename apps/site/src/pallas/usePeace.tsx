@@ -42,6 +42,7 @@ import {
   recruitPrice,
   total,
   type Action,
+  type ActionOf,
   type Building,
   type Game,
   type Hand,
@@ -54,7 +55,16 @@ import { LandIcon } from '@/pallas/TileArt';
 import { Trade } from '@/pallas/Trade';
 import { useFresh } from '@/pallas/useFresh';
 
+/** How others are asked for something when each of them is on a device of their own. */
+export interface Asking {
+  isComputer: (player: number) => boolean;
+  /** Says what they answered, or null if nothing came of it. */
+  ask: (offer: ActionOf<'barter' | 'truce'>) => Promise<boolean | null>;
+  withdraw: () => void;
+}
 export interface DockProps {
+  /** Left out when everyone is around one device. */
+  asking?: Asking | undefined;
   game: Game;
   act: (...actions: Action[]) => void;
   step: string;
@@ -97,7 +107,7 @@ function brightest(outlooks: readonly Outlook[]): Outlook | undefined {
 const BUILDINGS = ['road', 'town', 'city'] as const satisfies readonly Building[];
 
 /** What a person can do in the first half: the marks on the map, and what stands below it. */
-export function usePeace({ game, act, step }: DockProps): Dock & {
+export function usePeace({ game, act, step, asking }: DockProps): Dock & {
   pursuit: Pursuit;
   pursue: (pursuit: Pursuit) => void;
 } {
@@ -429,7 +439,7 @@ export function usePeace({ game, act, step }: DockProps): Dock & {
     marks,
     above:
       mode === 'trade' ? (
-        <Trade game={game} act={act} onBack={back} />
+        <Trade game={game} act={act} asking={asking} onBack={back} />
       ) : building && sites.length > 0 ? (
         <p>{t('ask.build')}</p>
       ) : (

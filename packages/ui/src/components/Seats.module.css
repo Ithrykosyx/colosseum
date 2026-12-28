@@ -17,8 +17,18 @@
   flex: 1 1 11rem;
 }
 
-.seats li > fieldset {
+.seats li > fieldset,
+.seats li > p {
   flex: 0 1 22rem;
+}
+
+.seats li > p {
+  color: var(--muted);
+}
+
+/* In line with the rows that can be taken away. */
+.seats li > p:last-child {
+  margin-right: calc(44px + 0.8rem);
 }
 
 @media (max-width: 40rem) {
@@ -29,6 +39,16 @@
   /* What removes a player stays beside who it removes. */
   .seats li > div {
     flex: 1 1 calc(100% - 4.5rem);
+  }
+
+  .seats li > p,
+  .seats li > p:last-child {
+    flex: none;
+    margin-right: 0;
+  }
+
+  .seats li:has(> p) > div {
+    flex: 1 1 0;
   }
 
   .seats li > fieldset {

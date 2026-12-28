@@ -9,9 +9,9 @@ import {
   randomBytes,
   utf8ToBytes,
 } from '@noble/hashes/utils.js';
-import { z } from 'zod';
-import { messageSchema, type Message } from '@/trivia/messages';
-import { identityStore } from '@/trivia/save';
+import { z, type ZodType } from 'zod';
+import type { AppId } from '@colosseum/core/apps';
+import { createLocalStore } from '@colosseum/core/localStore';
 
 /*
  * How browsers that share a room code reach each other, without a server of our own: public Nostr
@@ -33,19 +33,6 @@ const KIND = 24_689;
 const LARGEST = 65_536;
 const MOST_REMEMBERED = 500;
 
-/** Without letters and digits that look or sound alike, or vowels that could spell something. */
-const LETTERS = 'BCDFGHJKMNPQRTVWXZ2346789';
-const NOT_LETTERS = new RegExp(`[^${LETTERS}]`);
-export const CODE_LENGTH = 6;
-export const newCode = () =>
-  Array.from(randomBytes(CODE_LENGTH), (byte) => LETTERS[byte % LETTERS.length]).join('');
-/** A code as someone typed or pasted it. Null if it cannot be one. */
-export function readCode(typed: string): string | null {
-  const code = typed.toUpperCase().replace(/[\s-]/g, '');
-  return code.length === CODE_LENGTH && !NOT_LETTERS.test(code) ? code : null;
-}
-
-const SALT = 'colosseum.trivia.1';
 /** Slow on purpose, so that nobody can find the code by trying them all against a message. */
 const ROUNDS = 60_000;
 
@@ -53,8 +40,10 @@ export interface Secret {
   topic: string;
   key: Uint8Array;
 }
-export async function secretOf(code: string): Promise<Secret> {
-  const bytes = await pbkdf2Async(sha256, code, SALT, { c: ROUNDS, dkLen: 64 });
+/** Rooms of different apps never meet, even if they have the same code. */
+export async function secretOf(app: AppId, code: string): Promise<Secret> {
+  const salt = `colosseum.${app}.1`;
+  const bytes = await pbkdf2Async(sha256, code, salt, { c: ROUNDS, dkLen: 64 });
   return { topic: bytesToHex(bytes.subarray(0, 32)), key: bytes.subarray(32) };
 }
 
@@ -78,7 +67,7 @@ const passedOnSchema = z.tuple([z.literal('EVENT'), z.string(), eventSchema]);
 const hashOf = ({ pubkey, created_at, tags, content }: Omit<RelayEvent, 'id' | 'sig'>) =>
   sha256(utf8ToBytes(JSON.stringify([0, pubkey, created_at, KIND, tags, content])));
 
-export function seal(message: Message, { topic, key }: Secret, identity: string): RelayEvent {
+export function seal(message: unknown, { topic, key }: Secret, identity: string): RelayEvent {
   const nonce = randomBytes(NONCE);
   const hidden = xchacha20poly1305(key, nonce).encrypt(utf8ToBytes(JSON.stringify(message)));
   const secretKey = hexToBytes(identity);
@@ -94,43 +83,56 @@ export function seal(message: Message, { topic, key }: Secret, identity: string)
 }
 
 /** Null unless whoever sent it knows the room code, is who they say, and sent something sensible. */
-export function unseal(event: RelayEvent, { key }: Secret): Message | null {
+export function unseal<M>(event: RelayEvent, { key }: Secret, schema: ZodType<M>): M | null {
   try {
     if (!schnorr.verify(hexToBytes(event.sig), hashOf(event), hexToBytes(event.pubkey)))
       return null;
     const bytes = toBytes(event.content);
     const opened = xchacha20poly1305(key, bytes.subarray(0, NONCE)).decrypt(bytes.subarray(NONCE));
-    const parsed = messageSchema.safeParse(JSON.parse(new TextDecoder().decode(opened)));
+    const parsed = schema.safeParse(JSON.parse(new TextDecoder().decode(opened)));
     return parsed.success ? parsed.data : null;
   } catch {
     return null; // Someone else's message, or a damaged one.
   }
 }
 
-/** This browser's own key, made the first time it is needed. Players are known by the public half. */
-function ownIdentity(): string {
-  const kept = identityStore.get();
+/**
+ * This browser's own key, made the first time it is needed. Players are known by the public half.
+ * It is private, so it is never put in a cookie.
+ */
+function ownIdentity(app: AppId): string {
+  const store = createLocalStore({
+    name: `${app}.identity`,
+    schema: z.string().regex(/^[0-9a-f]{64}$/),
+    fallback: '',
+  });
+  const kept = store.get();
   if (kept) return kept;
   const made = bytesToHex(schnorr.utils.randomSecretKey());
-  identityStore.set(made);
+  store.set(made);
   return made;
 }
 
-export interface Link {
+export interface Link<M> {
   /** What everyone else knows this browser by. */
   id: string;
-  send: (message: Message) => void;
+  send: (message: M) => void;
   close: () => void;
 }
-interface Listener {
-  onMessage: (from: string, message: Message) => void;
+interface LinkOptions<M> {
+  app: AppId;
+  code: string;
+  /** Whatever does not fit it is ignored. */
+  schema: ZodType<M>;
+  onMessage: (from: string, message: M) => void;
   /** A relay has just been reached, so there is somebody to talk to. */
   onOpen: () => void;
 }
 
-export async function openLink(code: string, listener: Listener): Promise<Link> {
-  const secret = await secretOf(code);
-  const identity = ownIdentity();
+export async function openLink<M>(options: LinkOptions<M>): Promise<Link<M>> {
+  const { app, code, schema, onMessage, onOpen } = options;
+  const secret = await secretOf(app, code);
+  const identity = ownIdentity(app);
   const id = bytesToHex(schnorr.getPublicKey(hexToBytes(identity)));
   /** The same message comes from every relay. */
   const known = new Set<string>();
@@ -151,14 +153,14 @@ export async function openLink(code: string, listener: Listener): Promise<Link> 
     const event = parsed.data[2];
     const key = event.id + event.sig;
     if (event.pubkey === id || known.has(key)) return;
-    const message = unseal(event, secret);
+    const message = unseal(event, secret, schema);
     if (!message) return;
     known.add(key);
     for (const oldest of known) {
       if (known.size <= MOST_REMEMBERED) break;
       known.delete(oldest);
     }
-    listener.onMessage(event.pubkey, message);
+    onMessage(event.pubkey, message);
   }
 
   function connect(url: string, tries: number) {
@@ -169,7 +171,7 @@ export async function openLink(code: string, listener: Listener): Promise<Link> 
     socket.onopen = () => {
       opened = true;
       socket.send(JSON.stringify(['REQ', 'room', { kinds: [KIND], '#x': [secret.topic] }]));
-      listener.onOpen();
+      onOpen();
     };
     socket.onmessage = (event: MessageEvent<unknown>) => receive(event.data);
     socket.onclose = () => {

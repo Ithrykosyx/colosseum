@@ -9,6 +9,7 @@ The static export is served by [Cloudflare Workers static assets](https://develo
 A Worker of a few lines, `apps/site/src/worker.ts`, does the routing that [ADR 1](0001-static-apps-on-subdomains.md) asks of a host:
 
 - `<id>.ithrykosyx.com/*` serves the export's `/<id>/*`.
+- `<id>.ithrykosyx.com/<room code>` serves the app itself, if it has rooms ([ADR 9](0009-rooms-in-any-app.md)).
 - Every page has one address. `www` leads to the hub, and `ithrykosyx.com/<id>/` to the app's subdomain. Otherwise saves made at one address would be missing at the other.
 - Pages may only be shown in a frame by the colosseum itself, because the key vault is a page that is.
 

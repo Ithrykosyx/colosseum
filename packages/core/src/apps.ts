@@ -6,15 +6,17 @@ const REGISTRY = [
   { id: 'prometheus', status: 'live' },
   { id: 'mnemosyne', status: 'live' },
   { id: 'sophrosyne', status: 'live' },
-  { id: 'pallas', status: 'live' },
+  { id: 'pallas', status: 'live', rooms: true },
   { id: 'vulcan', status: 'live' },
-  { id: 'trivia', status: 'live' },
+  { id: 'trivia', status: 'live', rooms: true },
 ] as const;
 
 export type AppId = (typeof REGISTRY)[number]['id'];
 export interface LiveApp {
   id: AppId;
   status: 'live';
+  /** Whether people meet in rooms, each at the app's address followed by its code. */
+  rooms?: true;
 }
 export type App = LiveApp | { id: AppId; status: 'planned' };
 export const APPS: readonly App[] = REGISTRY;

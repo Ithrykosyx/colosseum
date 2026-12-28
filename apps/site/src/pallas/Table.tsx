@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslations } from 'use-intl';
+import type { LinkState } from '@colosseum/core/rooms';
 import { Button } from '@colosseum/ui/components/Button';
 import { Checkbox } from '@colosseum/ui/components/Checkbox';
 import { ConfirmButton } from '@colosseum/ui/components/ConfirmButton';
@@ -29,7 +30,10 @@ import styles from '@/pallas/Pallas.module.css';
 import { Opening } from '@/pallas/Opening';
 import { Pile } from '@/pallas/Pile';
 import { Rules } from '@/pallas/Rules';
-import type { Saved } from '@/pallas/save';
+import type { RoomOffer, Seat } from '@/pallas/room/messages';
+import type { RoomTable } from '@/pallas/room/table';
+import { isComputer, moverOf, seatOf, turnOf } from '@/pallas/room/turns';
+import { saveGame, type Saved } from '@/pallas/save';
 import { Score } from '@/pallas/Score';
 import { Standings } from '@/pallas/Standings';
 import { Rolled, ThrownDice, WaitingDice } from '@/pallas/ThrownDice';
@@ -40,7 +44,7 @@ import { HandView, Hoplites, TurnButtons, usePeace } from '@/pallas/usePeace';
 import { useWar, Verdict } from '@/pallas/useWar';
 
 /** Milliseconds between the moves of a computer player. */
-const PACE = { calm: 700, reveal: 1200, war: 1500, fast: 90 };
+const PACE = { calm: 700, reveal: 1200, war: 1500, fast: 90, follow: 250 };
 /** How long the first tiles and their numbers take to come down. */
 const ARRIVAL = 2600;
 /** How often a computer player who lacks something asks a person for it, for each of its turns. */
@@ -58,10 +62,37 @@ interface Throwing {
   actions: Action[];
 }
 
-export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void }) {
+/** Moves by others that are shown one after the other. If there are more, they are caught up with. */
+const MOST_BEHIND = 12;
+
+/** What is different when everyone is on a device of their own. */
+export interface Online {
+  table: RoomTable;
+  /** Who this browser is in the room. */
+  me: string;
+  link: LinkState;
+  seats: readonly Seat[];
+  offer: RoomOffer | null;
+  /** Every move so far. The table shows them as they come. */
+  log: readonly Action[];
+  kept: boolean;
+}
+
+interface TableProps {
+  saved: Saved;
+  online?: Online;
+  onLeave: () => void;
+}
+
+export function Table({ saved, online, onLeave }: TableProps) {
   const t = useTranslations('pallas');
+  const tRooms = useTranslations('rooms');
   const tApps = useTranslations('apps');
-  const { game, news, chronicle, gains, kept, act } = useGame(saved);
+  const { game, actions, news, chronicle, gains, kept, act } = useGame(
+    saved,
+    // In a room it is the host's own table that is kept.
+    (all) => online !== undefined || saveGame(saved.setup, all),
+  );
   const tell = useNews(game);
   const nameOf = useNames(game);
   const [score, setScore] = useState(false);
@@ -81,34 +112,69 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
   /** The round in which each computer player last offered a truce. */
   const offered = useRef(new Map<number, number>());
 
-  const people = game.players.flatMap(({ bot }, player) => (bot ? [] : [player]));
-  const mover = game.players[game.turn];
+  const isPlayedByComputer = (player: number) =>
+    online ? isComputer(game, online.seats, player) : (game.players[player]?.bot ?? false);
+  const people = [...game.players.keys()].filter((player) => !isPlayedByComputer(player));
   const isOver = game.phase === 'over';
   const isBotsMove =
     !isOver &&
     (game.phase === 'raid' ||
-      (game.phase === 'verdict' ? people.length === 0 : (mover?.bot ?? false)));
+      (game.phase === 'verdict' ? people.length === 0 : isPlayedByComputer(game.turn)));
+  const me = online ? turnOf(game, online.seats, online.me) : null;
+  /** Who is waited for in a room, when it is not whoever looks at this. */
+  const mover = online ? moverOf(game, online.seats) : null;
+  const other = mover === me ? null : mover;
+  /** Moves that are known but not shown yet. */
+  const behind = online ? online.log.length - actions.length : 0;
   const mustPass =
-    people.length > 1 && !isBotsMove && SECRET.includes(game.phase) && seated !== game.turn;
+    !online &&
+    people.length > 1 &&
+    !isBotsMove &&
+    SECRET.includes(game.phase) &&
+    seated !== game.turn;
   /** Whose hand is on show. */
-  const viewer = people.length === 1 ? people[0] : mover?.bot ? undefined : game.turn;
+  const viewer =
+    me ?? (people.length === 1 ? people[0] : isPlayedByComputer(game.turn) ? undefined : game.turn);
+  /** Asked of whoever looks at this by someone on another device. */
+  const asked =
+    online?.offer?.answer === null && online.offer.action.with === me && behind === 0
+      ? online.offer.action
+      : null;
 
-  /** Looks ahead at what a move will roll, and plays it once those dice have landed. */
+  /** In a room, a move is shown here once it is among those that everyone follows. */
   function move(action: Action, ...more: Action[]) {
-    const actions = [action, ...more];
-    const ahead = fast || isStill() || more.length > 0 ? null : play(game, action);
+    if (!online) show([action, ...more]);
+    // Until it is, nothing else can be done, as that would be about a game that has gone on.
+    else if (behind === 0) online.table.play([action, ...more]);
+  }
+  /** Looks ahead at what a move will roll, and plays it once those dice have landed. */
+  function show(moves: readonly Action[]) {
+    const [first, ...more] = moves;
+    // Dice do not fall on a page that nobody sees, and the others would wait for them.
+    const isUnseen = fast || isStill() || document.hidden;
+    const ahead = !first || isUnseen || more.length > 0 ? null : play(game, first);
     const rolls = ahead?.news.filter((each) => each.kind === 'rolled' || each.kind === 'held');
-    if (rolls?.length) setThrowing({ rolls, actions });
-    else commit(actions);
+    if (rolls?.length) setThrowing({ rolls, actions: [...moves] });
+    else commit(moves);
   }
   function land({ rolls, actions }: Throwing) {
     if (rolls.length > 1) setThrowing({ rolls: rolls.slice(1), actions });
     else commit(actions);
   }
-  function commit(actions: readonly Action[]) {
+  function commit(moves: readonly Action[]) {
     setThrowing(null);
-    act(...actions);
+    act(...moves);
   }
+  const follow = useEffectEvent(() => {
+    const ahead = online?.log.slice(actions.length) ?? [];
+    show(ahead.length > MOST_BEHIND ? ahead : ahead.slice(0, 1));
+  });
+  useEffect(() => {
+    if (behind <= 0 || throwing || stage !== 'playing') return;
+    const timer = setTimeout(follow, behind > 1 ? PACE.follow : 0);
+    return () => clearTimeout(timer);
+    // One may come just as another is shown, and then as many are left as before.
+  }, [behind, actions.length, throwing, stage]);
 
   useEffect(() => {
     if (stage !== 'arriving') return;
@@ -116,12 +182,21 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
     return () => clearTimeout(timer);
   }, [stage]);
 
+  function propose(wish: ActionOf<'barter' | 'truce'>) {
+    if (online) void online.table.propose(wish);
+    else setOffer(wish);
+  }
+  /** Only the host's browser moves the computers of a room, once it shows what came before. */
+  const isBotsTurnHere =
+    isBotsMove &&
+    behind === 0 &&
+    (!online || (!!online.table.host && online.offer?.answer !== null));
   const moveBot = useEffectEvent(() => {
     if (game.phase === 'build' && !fast && considered.current !== game.turns) {
       considered.current = game.turns;
       const wish = Math.random() < ASKING ? proposal(game) : null;
-      if (wish) {
-        setOffer(wish);
+      if (wish && !isPlayedByComputer(wish.with)) {
+        propose(wish);
         return;
       }
     }
@@ -132,9 +207,9 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
       war.round >= (offered.current.get(turn) ?? -PATIENCE) + PATIENCE
     ) {
       const wish = truceToOffer(game);
-      if (wish) {
+      if (wish && !isPlayedByComputer(wish.with)) {
         offered.current.set(turn, war.round);
-        setOffer(wish);
+        propose(wish);
         return;
       }
     }
@@ -142,7 +217,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
     if (action) move(action);
   });
   useEffect(() => {
-    if (!isBotsMove || throwing || offer || stage !== 'playing') return;
+    if (!isBotsTurnHere || throwing || offer || stage !== 'playing') return;
     // A battle takes longer to watch than a tile takes to lay.
     const pace =
       game.phase === 'attack' || game.phase === 'occupy' || game.phase === 'raid'
@@ -152,7 +227,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
           : PACE.calm;
     const timer = setTimeout(moveBot, fast ? PACE.fast : pace);
     return () => clearTimeout(timer);
-  }, [game, isBotsMove, fast, throwing, offer, stage]);
+  }, [game, isBotsTurnHere, fast, throwing, offer, stage]);
 
   const aside = score === rules ? undefined : rules ? 'right' : 'left';
   /** Who the banner is about. */
@@ -160,10 +235,29 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
   const next = upcoming(game);
   const latest = chronicle.at(-1);
   const step = `${game.phase}-${game.turn}-${game.tiles.length}`;
-  const peace = usePeace({ game, act: move, step });
-  const war = useWar({ game, act: move, step });
+  const asking = online && {
+    isComputer: isPlayedByComputer,
+    ask: online.table.propose,
+    withdraw: online.table.withdraw,
+  };
+  const peace = usePeace({ game, act: move, step, asking });
+  const war = useWar({ game, act: move, step, asking });
   const { panel, above, ends, onDraw, onRoll, spun, ...scene } = game.war ? war : peace;
-  const isWaiting = isBotsMove || mustPass || throwing !== null || stage !== 'playing';
+  const isCutOff = online !== undefined && online.link !== 'open';
+  const isWaiting =
+    isBotsMove ||
+    mustPass ||
+    other !== null ||
+    isCutOff ||
+    throwing !== null ||
+    stage !== 'playing';
+  const absent = other === null || !online ? undefined : seatOf(game, online.seats, other);
+  const doing = absent?.gone
+    ? 'room.isAway'
+    : game.phase === 'verdict'
+      ? 'room.decides'
+      : 'playing';
+  const again = online ? online.table.host?.toLobby : onLeave;
   const roll = throwing?.rolls[0];
   const isHandShown = !mustPass && !game.war && viewer !== undefined;
   const isBuilding = !isWaiting && (game.phase === 'build' || game.phase === 'last');
@@ -181,7 +275,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
         {...(isWaiting ? { marks: [] } : scene)}
       />
 
-      <Standings game={game} />
+      <Standings game={game} online={online} />
       {stage === 'opening' && <Opening game={game} onDone={() => setStage('arriving')} />}
 
       <header className={styles.banner}>
@@ -240,8 +334,11 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
               )}
             </p>
           </div>
-          {!kept && <StatusMessage tone="danger">{t('notKept')}</StatusMessage>}
-          {offer ? (
+          {isCutOff && <StatusMessage tone="danger">{tRooms('lost')}</StatusMessage>}
+          {!(online?.kept ?? kept) && <StatusMessage tone="danger">{t('notKept')}</StatusMessage>}
+          {asked && online ? (
+            <Offer game={game} offer={asked} onAnswer={online.table.answer} />
+          ) : offer ? (
             <Offer
               game={game}
               offer={offer}
@@ -264,7 +361,7 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
               inert={throwing !== null || stage !== 'playing'}
             >
               {isOver ? (
-                <Verdict game={game} onLeave={onLeave} />
+                <Verdict game={game} onAgain={again} />
               ) : mustPass ? (
                 <>
                   <p>{t('pass', { name: nameOf(game.turn) })}</p>
@@ -274,6 +371,18 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
                 </>
               ) : isBotsMove ? (
                 <p>{isRaid ? t('ask.raid') : t('playing', { name: nameOf(game.turn) })}</p>
+              ) : other !== null ? (
+                <>
+                  <p>{t(doing, { name: nameOf(other) })}</p>
+                  {absent?.gone && online?.table.host && (
+                    <Button
+                      variant="quiet"
+                      onClick={() => online.table.host?.standIn(online.seats.indexOf(absent))}
+                    >
+                      {t('room.standIn')}
+                    </Button>
+                  )}
+                </>
               ) : (
                 stage === 'playing' && panel
               )}
@@ -321,17 +430,26 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
               ))}
           </ol>
         </Disclosure>
-        {people.length < game.players.length && (
+        {!online && people.length < game.players.length && (
           <Checkbox label={t('fast')} checked={fast} onChange={setFast} />
         )}
         <div className={styles.row}>
-          {isOver ? (
-            <Button onClick={onLeave}>{t('newGame')}</Button>
-          ) : (
+          {again &&
+            (isOver ? (
+              <Button onClick={again}>{t('newGame')}</Button>
+            ) : (
+              <ConfirmButton
+                label={t('newGame')}
+                question={online ? tRooms('endGameSure') : t('newGameSure')}
+                cancel={t('keepPlaying')}
+                onConfirm={again}
+              />
+            ))}
+          {online && (
             <ConfirmButton
-              label={t('newGame')}
-              question={t('newGameSure')}
-              cancel={t('keepPlaying')}
+              label={tRooms(online.table.host ? 'closeRoom' : 'leave')}
+              question={tRooms(online.table.host ? 'closeRoomSure' : 'leaveSure')}
+              cancel={tRooms('stay')}
               onConfirm={onLeave}
             />
           )}
@@ -351,8 +469,9 @@ export function Table({ saved, onLeave }: { saved: Saved; onLeave: () => void })
       </Drawer>
       <Console
         commands={skipCommands(() => {
-          if (isAtWar(game) || isOver) return false;
-          commit(skipPeace(game));
+          if (isAtWar(game) || isOver || (online && !online.table.host)) return false;
+          const [first, ...rest] = skipPeace(game);
+          if (first) move(first, ...rest);
           return true;
         })}
       />

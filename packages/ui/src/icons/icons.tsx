@@ -138,6 +138,14 @@ export const AddIcon = icon(
   </>,
 );
 
+/** On its way out of a room, to whoever is asked in. */
+export const InviteIcon = icon(
+  <>
+    <path d="M12 15V3.500M8 7l4-4 4 4" />
+    <path d="M7 11H4.500v10h15V11H17" />
+  </>,
+);
+
 /** An arrow into a bowl. */
 export const SaveIcon = icon(
   <>
@@ -274,6 +282,7 @@ export const ICONS = {
   CloseIcon,
   RemoveIcon,
   AddIcon,
+  InviteIcon,
   SaveIcon,
   ShuffleIcon,
   DropperIcon,

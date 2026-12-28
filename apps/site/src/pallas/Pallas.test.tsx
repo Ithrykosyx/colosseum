@@ -17,7 +17,7 @@ import {
 } from '@/pallas/engine/state';
 import { canTruce, heldBy, landOf, marches, targets, zoneOf } from '@/pallas/engine/war';
 import { Pallas } from '@/pallas/Pallas';
-import { gameStore, saveGame } from '@/pallas/save';
+import { gameStore, roomStore, saveGame } from '@/pallas/save';
 import { Trade } from '@/pallas/Trade';
 
 const NAMES = en.pallas.patrons;
@@ -89,6 +89,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   gameStore.clear();
+  roomStore.clear();
+  history.replaceState(null, '', '/');
 });
 
 it('rolls for the turns, and settles with the keyboard', async () => {
@@ -639,4 +641,51 @@ it('gives a game up only when asked twice', async () => {
   await user.click(screen.getByRole('button', { name: 'Give up this game?' }));
   expect(gameStore.get()).toBeNull();
   screen.getByRole('button', { name: 'Begin' });
+});
+
+/** A relay that never answers, so that no test goes out to the internet. */
+class Silent {
+  static OPEN = 1;
+  readyState = 0;
+  close = () => undefined;
+}
+
+it('opens a room with the same seats, and leads back to it from its address', async () => {
+  vi.stubGlobal('WebSocket', Silent);
+  const { user, unmount } = open();
+  await user.click(screen.getByRole('button', { name: 'Play Online' }));
+  await screen.findByRole('region', { name: 'Invitation to Pallas' });
+  const code = roomStore.get()?.code;
+  expect(location.pathname).toBe(`/${code}`);
+  expect(roomStore.get()?.game.seats.map(({ patron, bot }) => [patron, bot])).toEqual([
+    ['nike', false],
+    ['hades', true],
+    ['persephone', true],
+  ]);
+
+  // A seat for a person has to be taken before anyone can begin.
+  const begin = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Begin' });
+  await user.click(screen.getAllByRole('radio', { name: 'Person' })[0] ?? begin());
+  expect(begin().disabled).toBe(true);
+  await user.click(screen.getAllByRole('radio', { name: 'Computer' })[0] ?? begin());
+  await user.click(begin());
+  await screen.findByRole('region', { name: 'Who goes first?' });
+  // The game of the room is not the one on this device.
+  expect(gameStore.get()).toBeNull();
+
+  unmount();
+  open();
+  await screen.findByRole('list', { name: 'How everyone is doing' });
+  expect(location.pathname).toBe(`/${code}`);
+});
+
+it('goes to a room whose code is typed, and back', async () => {
+  vi.stubGlobal('WebSocket', Silent);
+  const { user } = open();
+  await user.type(screen.getByLabelText('Room code'), 'bcd fgh{Enter}');
+  await screen.findByText('Looking for room BCDFGH…');
+  expect(location.pathname).toBe('/BCDFGH');
+  await user.click(screen.getByRole('button', { name: 'Back' }));
+  screen.getByRole('button', { name: 'Begin' });
+  expect(location.pathname).toBe('/');
 });

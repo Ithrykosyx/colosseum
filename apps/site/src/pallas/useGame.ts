@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { play, replay } from '@/pallas/engine/game';
 import { gainsIn, type Gain } from '@/pallas/news';
 import type { Action, Game, News } from '@/pallas/engine/state';
-import { saveGame, type Saved } from '@/pallas/save';
+import type { Saved } from '@/pallas/save';
 
 interface Entry {
   id: number;
@@ -22,8 +22,8 @@ interface Table {
 const entries = (news: readonly News[], from: number) =>
   news.map((each, index): Entry => ({ id: from + index, news: each }));
 
-/** The game on the table, saved after every move. */
-export function useGame({ setup, actions }: Saved) {
+/** The game on the table. `keep` saves it after every move, and says whether that worked. */
+export function useGame({ setup, actions }: Saved, keep: (actions: Action[]) => boolean) {
   const [table, setTable] = useState<Table>(() => {
     const { news, ...replayed } = replay(setup, actions);
     return { ...replayed, chronicle: entries(news, 0), news: [], gains: [], kept: true };
@@ -50,7 +50,7 @@ export function useGame({ setup, actions }: Saved) {
       chronicle: [...table.chronicle, ...entries(news, table.chronicle.length)],
       news,
       gains: gains.length > 0 ? gains : table.gains,
-      kept: saveGame(setup, all),
+      kept: keep(all),
     });
     return game;
   }

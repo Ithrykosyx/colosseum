@@ -23,13 +23,6 @@ export const habitsStore = createCookieStore({
   fallback: { name: '', settings: DEFAULTS, categories: ['Movies', 'Harry Potter', 'Books'] },
 });
 
-/** Who this browser is at any table. Private, so it is never put in a cookie. */
-export const identityStore = createLocalStore({
-  name: 'trivia.identity',
-  schema: z.string().regex(/^[0-9a-f]{64}$/),
-  fallback: '',
-});
-
 const MOST_ASKED = 400;
 const MOST_VERDICTS = 60;
 interface Past {
@@ -72,6 +65,3 @@ export const roomStore = createLocalStore<Room | null>({
   schema: z.object({ code: z.string(), game: gameSchema, at: z.number() }).nullable(),
   fallback: null,
 });
-const ROOM_LASTS_MS = 12 * 60 * 60 * 1000;
-export const isRecent = (room: Room | null, now: number) =>
-  room !== null && now - room.at < ROOM_LASTS_MS;

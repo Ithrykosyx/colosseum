@@ -1,27 +1,18 @@
 import { z } from 'zod';
 import { createLocalStore } from '@colosseum/core/localStore';
 import type { Setup } from '@/pallas/engine/game';
-import {
-  actionSchema,
-  LENGTHS,
-  PATRONS,
-  SEATS,
-  type Action,
-  type Length,
-} from '@/pallas/engine/state';
+import { actionSchema, PATRONS, SEATS, type Action } from '@/pallas/engine/state';
 import { MODES } from '@/pallas/engine/tiles';
+import { lengthSchema, roomShape, type RoomGame } from '@/pallas/room/messages';
 
 /** Raise it when a rule changes, because an older game would no longer play out the same way. */
-const RULES = 17;
+export const RULES = 17;
 
 export interface Saved {
   rules: typeof RULES;
   setup: Setup;
   actions: Action[];
 }
-
-const isLength = (value: unknown): value is Length =>
-  typeof value === 'string' && Object.hasOwn(LENGTHS, value);
 
 const savedSchema: z.ZodType<Saved> = z.object({
   rules: z.literal(RULES),
@@ -31,7 +22,7 @@ const savedSchema: z.ZodType<Saved> = z.object({
       .min(SEATS.min)
       .max(SEATS.max)
       .refine((players) => new Set(players.map(({ patron }) => patron)).size === players.length),
-    length: z.custom<Length>(isLength),
+    length: lengthSchema,
     mode: z.enum(MODES),
     seed: z.number().int().min(0),
   }),
@@ -46,3 +37,23 @@ export const gameStore = createLocalStore<Saved | null>({
 });
 export const saveGame = (setup: Setup, actions: Action[]) =>
   gameStore.set({ rules: RULES, setup, actions });
+
+interface HostedRoom {
+  code: string;
+  rules: typeof RULES;
+  game: RoomGame;
+  at: number;
+}
+/** The room this browser is host of, so that a closed or reloaded page does not end the game. */
+export const roomStore = createLocalStore<HostedRoom | null>({
+  name: 'pallas.room',
+  schema: z
+    .object({
+      code: z.string(),
+      rules: z.literal(RULES),
+      game: z.object({ ...roomShape, actions: z.array(actionSchema) }),
+      at: z.number(),
+    })
+    .nullable(),
+  fallback: null,
+});

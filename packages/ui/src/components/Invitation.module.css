@@ -1,0 +1,32 @@
+/* What an app shows behind the code is dark in either theme, so the words are always light. */
+.invitation {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #110c26;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  /* The picture is left clear below the button. */
+  padding: 1.25rem 1.25rem 5.5rem;
+  color: #fff8e6;
+}
+
+.invitation > svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.invitation p {
+  color: #d8cdf0;
+}
+
+.invitation strong {
+  font-size: clamp(2.2rem, 12vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}

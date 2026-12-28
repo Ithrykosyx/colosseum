@@ -1,21 +1,25 @@
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
+import { newCode } from '@colosseum/core/rooms';
 import { AppHeader } from '@colosseum/ui/components/AppHeader';
 import { Button } from '@colosseum/ui/components/Button';
-import { ChoiceGroup } from '@colosseum/ui/components/ChoiceGroup';
 import { Console } from '@colosseum/ui/components/Console';
+import { RoomEntry } from '@colosseum/ui/components/RoomEntry';
 import { Seats } from '@colosseum/ui/components/Seats';
-import { SelectField } from '@colosseum/ui/components/SelectField';
+import { InviteIcon } from '@colosseum/ui/icons/icons';
 import { RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { skipCommands } from '@/pallas/commands';
-import { Crest } from '@/pallas/Crest';
 import { skipPeace } from '@/pallas/engine/bot';
 import { newGame } from '@/pallas/engine/game';
-import { LENGTHS, PATRONS, SEATS, type Length, type Patron } from '@/pallas/engine/state';
-import { MODES, type Mode } from '@/pallas/engine/tiles';
+import { PATRONS, SEATS, type Length, type Patron } from '@/pallas/engine/state';
+import type { Mode } from '@/pallas/engine/tiles';
+import { Options } from '@/pallas/Options';
 import styles from '@/pallas/Pallas.module.css';
+import { PatronField } from '@/pallas/PatronField';
+import { emptySeat } from '@/pallas/room/host';
 import { Rules } from '@/pallas/Rules';
-import { saveGame } from '@/pallas/save';
+import { roomStore, RULES, saveGame } from '@/pallas/save';
+import { isRecent, setRoomCode } from '@/rooms/address';
 
 /** A person as victory, against the two who rule the dead. */
 const DEFAULTS = ['nike', 'hades', 'persephone'] as const satisfies readonly Patron[];
@@ -28,11 +32,17 @@ interface Seat {
 
 export function SetUp() {
   const t = useTranslations('pallas');
+  const tRooms = useTranslations('rooms');
   const [seats, setSeats] = useState<Seat[]>(() =>
     DEFAULTS.map((patron, id) => ({ id, patron, bot: id > 0 })),
   );
   const [length, setLength] = useState<Length>('standard');
   const [mode, setMode] = useState<Mode>('standard');
+
+  const kept = roomStore.useValue();
+  const [now] = useState(() => Date.now());
+  /** The code of a room of this browser's own, whose page was closed. */
+  const own = isRecent(kept, now) ? kept?.code : null;
 
   const free = PATRONS.filter((each) => !seats.some(({ patron }) => patron === each));
 
@@ -48,6 +58,21 @@ export function SetUp() {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
     const setup = { players, length, mode, seed };
     saveGame(setup, atWar ? skipPeace(newGame(setup)) : []);
+  }
+
+  /** With the seats as they were set up here. Someone has to sit in the first of them. */
+  function openRoom() {
+    const isPeopled = seats.some(({ bot }) => !bot);
+    const game = {
+      seats: seats.map(({ patron, bot }, at) => emptySeat(patron, bot && (isPeopled || at > 0))),
+      length,
+      mode,
+      seed: null,
+      actions: [],
+    };
+    const code = newCode();
+    roomStore.set({ code, rules: RULES, game, at: Date.now() });
+    setRoomCode(code);
   }
 
   return (
@@ -67,18 +92,10 @@ export function SetUp() {
               keyOf={({ id }) => id}
               nameOf={({ patron }) => t(`patrons.${patron}`)}
               show={({ id, patron }, index) => (
-                <SelectField
-                  hideLabel
+                <PatronField
                   label={t('nameOf', { number: index + 1 })}
                   value={patron}
-                  // Those that others go by are left out, in an order that never changes.
-                  options={PATRONS.filter((each) => each === patron || free.includes(each)).map(
-                    (value) => ({
-                      value,
-                      label: t(`patrons.${value}`),
-                      icon: <Crest patron={value} size={18} />,
-                    }),
-                  )}
+                  taken={seats.map((seat) => seat.patron)}
                   onChange={(chosen) =>
                     setSeats(
                       seats.map((seat) => (seat.id === id ? { ...seat, patron: chosen } : seat)),
@@ -94,31 +111,28 @@ export function SetUp() {
           </div>
           <div className={styles.brief}>
             <p>{t('intro')}</p>
-            <ChoiceGroup
-              legend={t('length')}
-              options={(['short', 'standard', 'long'] as const).map((value) => ({
-                value,
-                label: t(`lengths.${value}`),
-                hint: t('tilesToLay', { count: LENGTHS[value] }),
-              }))}
-              value={length}
-              onChange={setLength}
-            />
-            <ChoiceGroup
-              legend={t('mode')}
-              options={MODES.map((value) => ({
-                value,
-                label: t(`modes.${value}`),
-                hint: t(`modeHints.${value}`),
-              }))}
-              value={mode}
-              onChange={setMode}
-            />
+            <Options length={length} mode={mode} onLength={setLength} onMode={setMode} />
             <Button type="submit" variant="grand" icon={<RULE_ICONS.helmet />}>
               {t('begin')}
             </Button>
+            <Button
+              variant="quiet"
+              icon={<InviteIcon size={20} />}
+              help={t('room.onlineHint')}
+              onClick={openRoom}
+            >
+              {t('room.online')}
+            </Button>
+            {own && (
+              <Button variant="quiet" onClick={() => setRoomCode(own)}>
+                {tRooms('resume', { code: own })}
+              </Button>
+            )}
           </div>
         </form>
+        <div className={styles.join}>
+          <RoomEntry onEnter={setRoomCode} />
+        </div>
         <section className={styles.rules} aria-label={t('rules')}>
           <Rules atWar={false} />
         </section>

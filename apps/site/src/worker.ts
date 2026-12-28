@@ -1,4 +1,5 @@
 import { LIVE_APPS, ROOT_DOMAIN } from '@colosseum/core/apps';
+import { readCode } from '@colosseum/core/rooms';
 
 /** The static export, which Cloudflare looks files up in by path alone. */
 export interface Env {
@@ -6,6 +7,9 @@ export interface Env {
 }
 
 const IDS: ReadonlySet<string> = new Set(LIVE_APPS.map(({ id }) => id));
+const WITH_ROOMS: ReadonlySet<string> = new Set(
+  LIVE_APPS.filter(({ rooms }) => rooms).map(({ id }) => id),
+);
 
 const PROTECTION = {
   // Only the colosseum may show its own pages in a frame, which the key vault depends on.
@@ -32,7 +36,9 @@ const worker = {
     }
 
     const app = url.hostname.replace(`.${ROOT_DOMAIN}`, '');
-    if (IDS.has(app)) url.pathname = `/${app}${url.pathname}`;
+    // A room has no file of its own: the app reads its code from the address.
+    const isRoom = WITH_ROOMS.has(app) && rest.join('') === '' && readCode(folder) !== null;
+    if (IDS.has(app)) url.pathname = isRoom ? `/${app}/` : `/${app}${url.pathname}`;
     const found = await ASSETS.fetch(new Request(url, request));
     const response = new Response(found.body, found);
     for (const [name, value] of Object.entries(PROTECTION)) response.headers.set(name, value);

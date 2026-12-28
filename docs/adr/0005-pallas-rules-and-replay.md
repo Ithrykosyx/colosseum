@@ -60,7 +60,7 @@ Six players miss the aim, which is the price of one truce each. If nobody ever m
 
 - Changing any rule changes how old moves play out. `RULES` in `save.ts` must then go up, which discards games in progress.
 - Computer players see only what a person could, and weigh one move at a time. The one exception is that they do not ask for a good that nobody has. They are opponents, not experts.
-- People share one device. Hands are hidden while it is passed around.
+- People share one device, or meet in a room ([ADR 9](0009-rooms-in-any-app.md)). On one device, hands are hidden while it is passed around.
 - Players do not name themselves. Each picks one of ten patrons, which is a name, a color and a sign together, so that nobody can be told apart by color alone or confused with another.
-- Playing over the internet needs only the moves to be sent, in order. They will go straight from browser to browser, between people who share an invite code, because this site has no game server and will not get one. Some networks do not allow such connections. The game must then say that the network blocked it, and offer to share one device. Trivia has since found that a direct connection often fails, and sends its messages through public relays instead, which would suit moves as well (see [ADR 7](0007-trivia-rooms-and-judging.md)). How to roll fairly is still to be worked out, since the seed predicts the dice and the pile.
-- Dice need not look the same to everyone. The number is always known before the dice fall, so only the number has to be sent, and each browser can show a fall of its own that ends on it. Whoever rolls could even throw real dice, and the others then see a fall made for that number. This settles what is shown, but not whom to trust: a changed browser could still send any number it likes. Until that is worked out, people share one device.
+- Playing over the internet needs only the moves to be sent, in order.
+- Dice need not look the same to everyone. The number is always known before the dice fall, so only the number has to be sent, and each browser can show a fall of its own that ends on it.

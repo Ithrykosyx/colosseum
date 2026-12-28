@@ -84,12 +84,6 @@ export const TRIVIA_ICONS = {
     </>,
     COIN,
   ),
-  invite: icon(
-    <>
-      <path d="M12 15V3.500M8 7l4-4 4 4" />
-      <path d="M7 11H4.500v10h15V11H17" />
-    </>,
-  ),
   obscure: icon(
     <>
       <path d={EYE} />

@@ -1,27 +1,21 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useAiCredentials } from '@colosseum/core/keyVault';
+import { newCode } from '@colosseum/core/rooms';
+import { isRecent, setRoomCode } from '@/rooms/address';
+import { enterRoom } from '@/rooms/enter';
+import { useAwake } from '@/rooms/useAwake';
 import { createGuest } from '@/trivia/guest';
 import { createHost } from '@/trivia/host';
-import { newCode, openLink, type Link } from '@/trivia/link';
-import type { Message } from '@/trivia/messages';
+import { messageSchema } from '@/trivia/messages';
 import { newGame, type Game } from '@/trivia/rules';
-import { habitsStore, isRecent, roomStore } from '@/trivia/save';
+import { habitsStore, roomStore } from '@/trivia/save';
 import type { Table } from '@/trivia/table';
 
 interface Room {
   code: string;
   table: Table;
-  link: Link;
-}
-
-/** Keeps the screen on while people think. Browsers that cannot are left alone. */
-async function stayAwake(): Promise<WakeLockSentinel | null> {
-  if (!('wakeLock' in navigator)) return null;
-  try {
-    return await navigator.wakeLock.request('screen');
-  } catch {
-    return null;
-  }
+  /** Gives the seat up, and closes the connection. */
+  leave: () => void;
 }
 
 /** The room this browser is in, as its host or as a guest. */
@@ -40,73 +34,44 @@ export function useRoom() {
     if (isOpening) return;
     setOpening(true);
     habitsStore.set({ ...habitsStore.get(), name });
-    const seat: { table?: Table } = {};
-    /** What arrives in the moment before the table is ready. */
-    const early: [string, Message][] = [];
-    const link = await openLink(code, {
-      onMessage: (from, message) =>
-        seat.table ? seat.table.receive(from, message) : early.push([from, message]),
-      onOpen: () => seat.table?.wake(),
+    const { place: table, leave } = await enterRoom({
+      app: 'trivia',
+      code,
+      schema: messageSchema,
+      take: ({ id, send }) =>
+        game
+          ? createHost({
+              id,
+              name,
+              game,
+              send,
+              credentials: () => key.current,
+              keep(next) {
+                roomStore.set({ code, game: next, at: Date.now() });
+                const { settings, categories } = next;
+                habitsStore.set({ name, settings, categories });
+              },
+            })
+          : createGuest({ id, name, send }),
     });
-    const { id, send } = link;
-    const table = game
-      ? createHost({
-          id,
-          name,
-          game,
-          send,
-          credentials: () => key.current,
-          keep(next) {
-            roomStore.set({ code, game: next, at: Date.now() });
-            const { settings, categories } = next;
-            habitsStore.set({ name, settings, categories });
-          },
-        })
-      : createGuest({ id, name, send });
-    seat.table = table;
-    for (const [from, message] of early) table.receive(from, message);
-    table.wake();
-    setRoom({ code, table, link });
+    setRoomCode(code);
+    setRoom({ code, table, leave });
     setOpening(false);
   }
 
   function leave() {
     if (!room) return;
     if (room.table.host) roomStore.clear();
-    room.table.leave();
-    room.link.close();
+    room.leave();
+    setRoomCode(null);
     setRoom(null);
   }
 
   // The page itself is going away, or being restarted. A host's game stays saved.
-  const onGone = useEffectEvent(() => {
-    room?.table.leave();
-    room?.link.close();
-  });
+  const onGone = useEffectEvent(() => room?.leave());
   useEffect(() => () => onGone(), []);
 
-  useEffect(() => {
-    if (!room) return;
-    let lock: WakeLockSentinel | null = null;
-    let isOver = false;
-    const hold = async () => {
-      const held = await stayAwake();
-      if (isOver) void held?.release();
-      else lock = held;
-    };
-    const onSight = () => {
-      if (document.visibilityState !== 'visible') return;
-      room.table.wake();
-      void hold();
-    };
-    void hold();
-    document.addEventListener('visibilitychange', onSight);
-    return () => {
-      isOver = true;
-      document.removeEventListener('visibilitychange', onSight);
-      void lock?.release();
-    };
-  }, [room]);
+  useAwake(room?.table ?? null);
 
   return {
     room,

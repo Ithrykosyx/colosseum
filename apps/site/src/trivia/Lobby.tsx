@@ -1,13 +1,14 @@
-import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { Button } from '@colosseum/ui/components/Button';
 import { Card } from '@colosseum/ui/components/Card';
 import { ChoiceGroup } from '@colosseum/ui/components/ChoiceGroup';
 import { Disclosure } from '@colosseum/ui/components/Disclosure';
 import { IconButton } from '@colosseum/ui/components/IconButton';
+import { Invitation } from '@colosseum/ui/components/Invitation';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
 import { RemoveIcon } from '@colosseum/ui/icons/icons';
 import { TRIVIA_ICONS } from '@colosseum/ui/icons/triviaIcons';
+import { roomUrl } from '@/rooms/address';
 import { Crossroads } from '@/trivia/Crossroads';
 import { Categories } from '@/trivia/Categories';
 import { LENGTHS, LEVELS, TIMES, type Settings } from '@/trivia/rules';
@@ -17,6 +18,7 @@ import styles from '@/trivia/Trivia.module.css';
 
 export function Lobby({ code, table, state, view }: SceneProps) {
   const t = useTranslations('trivia');
+  const tRooms = useTranslations('rooms');
   const { host } = table;
   const { players, categories, settings, hostId } = view;
   const { length, level, seconds } = settings;
@@ -24,15 +26,15 @@ export function Lobby({ code, table, state, view }: SceneProps) {
   const hostName = players.find(({ id }) => id === hostId)?.name ?? '';
   return (
     <>
-      <Invitation code={code} />
+      <Invitation app="trivia" code={code} url={() => roomUrl(code)} art={<Crossroads />} />
       <Card title={t('players')}>
         <ul className={styles.guests}>
           {players.map(({ id, name, sigil, gone }) => (
             <li key={id} data-gone={gone}>
               <Sigil of={sigil} />
               <span className={styles.name}>{name}</span>
-              {id === state.me && <small>{t('itsYou')}</small>}
-              {gone && <small>{t('away')}</small>}
+              {id === state.me && <small>{tRooms('itsYou')}</small>}
+              {gone && <small>{tRooms('away')}</small>}
               {host && id !== state.me && (
                 <IconButton
                   label={t('remove', { name })}
@@ -109,43 +111,5 @@ function Options(props: { settings: Settings; onChange: (settings: Settings) => 
         }}
       />
     </>
-  );
-}
-
-/** The code to say aloud, and a link to send to those who are not in the room. */
-function Invitation({ code }: { code: string }) {
-  const t = useTranslations('trivia');
-  const [isCopied, setCopied] = useState(false);
-  const [first, last] = [code.slice(0, code.length / 2), code.slice(code.length / 2)];
-
-  async function invite() {
-    const url = `${location.origin}${location.pathname}#${code}`;
-    try {
-      if ('share' in navigator && window.matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ title: t('invitation'), url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setCopied(true);
-      }
-    } catch {
-      // Closed without sending, or not allowed: the code is there to be read out.
-    }
-  }
-
-  return (
-    <section className={styles.invitation} aria-label={t('invitation')}>
-      <Crossroads />
-      <p>{t('code')}</p>
-      <strong>
-        {first} {last}
-      </strong>
-      <Button
-        variant="quiet"
-        icon={<TRIVIA_ICONS.invite size={20} />}
-        onClick={() => void invite()}
-      >
-        {t(isCopied ? 'copied' : 'invite')}
-      </Button>
-    </section>
   );
 }

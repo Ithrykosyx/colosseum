@@ -17,10 +17,13 @@ import { ConfirmButton } from '@colosseum/ui/components/ConfirmButton';
 import { Disclosure } from '@colosseum/ui/components/Disclosure';
 import { Drawer } from '@colosseum/ui/components/Drawer';
 import { IconButton } from '@colosseum/ui/components/IconButton';
+import { Invitation } from '@colosseum/ui/components/Invitation';
 import { ListRow } from '@colosseum/ui/components/ListRow';
 import { Meander } from '@colosseum/ui/components/Meander';
 import { NumberField } from '@colosseum/ui/components/NumberField';
 import { Panel } from '@colosseum/ui/components/Panel';
+import { RoomEntry } from '@colosseum/ui/components/RoomEntry';
+import { RoomStatus } from '@colosseum/ui/components/RoomStatus';
 import { FoldedScroll, Rule, Scroll, Scrolls } from '@colosseum/ui/components/Scroll';
 import { Seats } from '@colosseum/ui/components/Seats';
 import { SelectField } from '@colosseum/ui/components/SelectField';
@@ -43,7 +46,9 @@ import { GOD_ICONS, GOOD_ICONS, LAND_ICONS, PIECE_ICONS } from '@colosseum/ui/ic
 import { SIGIL_ICONS, TRIVIA_ICONS } from '@colosseum/ui/icons/triviaIcons';
 import { BLOCK_ICONS, FORGE_ICONS, POWER_ICONS } from '@colosseum/ui/icons/vulcanIcons';
 import styles from '@/hub/Gallery.module.css';
+import { Shore } from '@/pallas/Shore';
 
+const ROOM = 'BCDFGH';
 const GODS = ['artemis', 'apollo', 'athena'] as const;
 
 export function Gallery() {
@@ -155,6 +160,9 @@ export function Gallery() {
         onChange={setGod}
       />
     ),
+    Invitation: <Invitation app="pallas" code={ROOM} url={() => location.href} art={<Shore />} />,
+    RoomEntry: <RoomEntry onEnter={() => undefined} />,
+    RoomStatus: <RoomStatus code={ROOM} link="lost" />,
     Seats: (
       <Seats
         seats={seats}

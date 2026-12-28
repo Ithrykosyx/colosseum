@@ -1,6 +1,9 @@
 import type { AiCredentials } from '@colosseum/core/ai';
+import { createHostEnd } from '@/rooms/host';
+import type { Leaving } from '@/rooms/messages';
+import { createState } from '@/rooms/state';
 import { judge } from '@/trivia/judge';
-import { BEAT_MS, SILENCE_MS, type Action, type Send } from '@/trivia/messages';
+import type { Action, Send } from '@/trivia/messages';
 import {
   addCategory,
   answer,
@@ -19,9 +22,10 @@ import {
   type Game,
   type Opinion,
   type Question,
+  type View,
 } from '@/trivia/rules';
 import { pastStore, rememberAsked, rememberVerdict } from '@/trivia/save';
-import { createState, type Table } from '@/trivia/table';
+import type { Table, TableState } from '@/trivia/table';
 import { draw, write } from '@/trivia/writer';
 
 /** Few enough that the first arrive soon, and that little is thrown away when tastes change. */
@@ -50,23 +54,18 @@ export function createHost(options: HostOptions): Table {
   const { id, name, send, credentials, keep } = options;
   let game = seat(options.game, id, name) ?? options.game;
   let packOnly = false;
-  let rev = Date.now();
   /** Whichever request is still wanted. Any other is ignored when it answers. */
   let writing: symbol | null = null;
   let judging: symbol | null = null;
   let closing: ReturnType<typeof setTimeout> | undefined;
   let hearing: ReturnType<typeof setTimeout> | undefined;
-  let telling: ReturnType<typeof setTimeout> | undefined;
   /** Whether something was said about this question since the latest ones were asked for. */
   let isStale = false;
   let hasReshaped = false;
-  const heardAt = new Map(game.players.map((player) => [player.id, Date.now()]));
-  const acks: Record<string, number> = {};
-  const removed = new Set<string>();
 
   const isWritten = () => !packOnly && credentials() !== null;
   const view = () => viewOf(game, id, isWritten(), Date.now());
-  const { get, set, subscribe } = createState({
+  const { get, set, subscribe } = createState<TableState>({
     me: id,
     view: view(),
     endsAt: game.endsAt,
@@ -74,21 +73,26 @@ export function createHost(options: HostOptions): Table {
     trouble: null,
   });
 
-  /** Several changes in a row are sent as one. */
-  function tell() {
-    telling ??= setTimeout(() => {
-      telling = undefined;
-      send({ kind: 'view', rev, view: view(), acks: { ...acks } });
-    }, 60);
-  }
+  const end = createHostEnd<View, Action>({
+    id,
+    send,
+    view,
+    players: () => game.players,
+    admit(player, called) {
+      const next = seat(game, player, called);
+      if (next) put(next);
+      return next ? null : 'full';
+    },
+    obey,
+    goAway,
+  });
 
   function put(next: Game) {
     if (next === game) return;
     game = next;
-    rev = Math.max(Date.now(), rev + 1);
     keep(game);
     set({ view: view(), endsAt: game.endsAt });
-    tell();
+    end.changed();
   }
 
   function verdict(): { category: string; question: string; opinions: Opinion[] } | null {
@@ -207,7 +211,7 @@ export function createHost(options: HostOptions): Table {
     set({ trouble: null });
   }
 
-  function obey(player: string, action: Action) {
+  function obey(player: string, action: Action | Leaving) {
     switch (action.do) {
       case 'add':
         if (game.phase === 'lobby') put(addCategory(game, action.category));
@@ -248,14 +252,6 @@ export function createHost(options: HostOptions): Table {
     if (game.phase === 'asking' && isAnswered(game)) void close();
   }
 
-  const timer = setInterval(() => {
-    send({ kind: 'beat', rev });
-    for (const { id: player, gone } of game.players) {
-      const heard = heardAt.get(player) ?? 0;
-      if (player !== id && !gone && Date.now() - heard > SILENCE_MS) goAway(player);
-    }
-  }, BEAT_MS);
-
   // A page that was closed in the middle takes up where it was.
   if (game.phase === 'writing' || game.phase === 'stuck') void fill();
   else if (game.phase === 'asking') waitForAnswers();
@@ -265,41 +261,15 @@ export function createHost(options: HostOptions): Table {
     get,
     subscribe,
     act: (action) => obey(id, action),
-    receive(from, message) {
-      if (message.kind !== 'guest' || from === id) return;
-      if (removed.has(from)) {
-        send({ kind: 'refused', to: from, why: 'removed' });
-        return;
-      }
-      heardAt.set(from, Date.now());
-      const seated = game.players.find((player) => player.id === from);
-      const isLeaving = message.acts.some(({ action }) => action.do === 'leave');
-      if ((!seated || seated.gone) && !isLeaving) {
-        const next = seat(game, from, message.name);
-        if (!next) {
-          send({ kind: 'refused', to: from, why: 'full' });
-          return;
-        }
-        put(next);
-      }
-      for (const { at, action } of message.acts) {
-        if (at <= (acks[from] ?? 0)) continue;
-        acks[from] = at;
-        obey(from, action);
-        tell();
-      }
-      if (message.rev < rev) tell();
-    },
+    receive: end.receive,
     wake() {
       // The host may have added a key or removed it.
-      rev = Math.max(Date.now(), rev + 1);
       set({ view: view() });
-      tell();
+      end.changed();
     },
     leave() {
       forget();
-      clearInterval(timer);
-      clearTimeout(telling);
+      end.close();
     },
     host: {
       set: (settings) => game.phase === 'lobby' && put({ ...game, settings }),
@@ -328,9 +298,8 @@ export function createHost(options: HostOptions): Table {
       rule: (player, right) => game.phase === 'reveal' && put(rule(game, player, right)),
       remove(player) {
         if (player === id) return;
-        removed.add(player);
+        end.remove(player);
         put(unseat(game, player));
-        send({ kind: 'refused', to: player, why: 'removed' });
         if (game.phase === 'asking' && isAnswered(game)) void close();
       },
       retry() {

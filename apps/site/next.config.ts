@@ -25,6 +25,11 @@ const development: NextConfig = {
           has: [{ type: 'host', value: '(?<app>[a-z]+)\\.localhost' }],
           destination: '/:app/:path',
         },
+        // And then a room in it, by its code.
+        {
+          source: '/:app([a-z]+)/:code([b-df-hj-np-tv-zB-DF-HJ-NP-TV-Z2-9]{6})',
+          destination: '/:app',
+        },
       ],
       afterFiles: [],
       fallback: [],
