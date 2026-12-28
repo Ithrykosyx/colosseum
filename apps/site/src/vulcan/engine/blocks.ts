@@ -22,7 +22,7 @@ export const KINDS = [
 export type Kind = (typeof KINDS)[number];
 
 /** A haunch is one half of an arch, and a key is the stone between the two. */
-export type Shape = 'box' | 'drum' | 'wedge' | 'haunch' | 'key' | 'dome';
+export type Shape = 'box' | 'drum' | 'wedge' | 'haunch' | 'key' | 'dome' | 'vase' | 'brazier';
 
 export interface Block {
   kind: Kind;

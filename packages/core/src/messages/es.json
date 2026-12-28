@@ -16,6 +16,13 @@
     "search": "Buscar",
     "none": "No hay coincidencias."
   },
+  "seats": {
+    "playedBy": "Quién juega con {name}",
+    "person": "Persona",
+    "computer": "Ordenador",
+    "remove": "Quitar a {name}",
+    "add": "Añadir"
+  },
   "console": {
     "title": "Consola",
     "command": "Comando",
@@ -58,7 +65,9 @@
     "planned": "Previsto",
     "workshop": "El taller",
     "workshopTitle": "Biblioteca de componentes",
-    "workshopText": "Cada botón, icono y panel que se usa en el Coliseo, hecho a mano.",
+    "workshopText": "Cada botón, icono y panel que se usa en el Coliseo.",
+    "disclaimer": "Aviso sobre la IA",
+    "disclaimerText": "Se ha utilizado inteligencia artificial (Claude Opus 5.6+) en el desarrollo de todas las aplicaciones de este repositorio. Todas están pensadas para que yo aprenda conceptos nuevos o para divertirme con mi familia. Son ideas mías o de mi familia, mezcladas con conceptos reales y otros juegos hasta llegar al resultado buscado. No tengo planes ni deseos de comercializar nada de esto y, si lo hiciera, respetaría los límites legales del uso legítimo y contrataría a artistas de verdad para crear productos de verdad. No creo en la comercialización de productos generados por IA, ni la respaldo. La IA generativa es un azote para el mundo creativo. Sé programar; lo que me falta es tiempo para programar todo esto a mano. Entra en escena... la IA. Todo lo que creo, con IA o sin ella, pretende ser de código abierto (GitHub, más abajo) y de uso legítimo. Si te gustan mis ideas, toma el código con toda libertad y amplíalas por tu cuenta. Me encantaría que cualquiera de mis ideas se convirtiera en un proyecto completo, con mi participación o sin ella.",
     "footprint": "En otros lugares",
     "github": "GitHub",
     "githubText": "Código fuente y otros proyectos"
@@ -740,11 +749,6 @@
   "pallas": {
     "intro": "Coloca el terreno, reclámalo y construye en paz. Cuando esté todo colocado, dejadlo ahí o id a la guerra por él.",
     "nameOf": "Jugador {number}",
-    "playedBy": "Juega",
-    "person": "Persona",
-    "computer": "Ordenador",
-    "remove": "Quitar a {name}",
-    "add": "Añadir",
     "length": "Duración",
     "lengths": {
       "short": "Corta",
@@ -1249,11 +1253,6 @@
       "3": "Oro"
     },
     "noMedal": "Sin medalla todavía",
-    "people": "Personas",
-    "computers": "Ordenadores",
-    "playedBy": "Juega",
-    "person": "Persona",
-    "computer": "Ordenador",
     "castle": "Castillo",
     "anyCastle": "Cualquiera",
     "castleNumber": "Plano {number}",
@@ -1393,6 +1392,7 @@
     "failed": "Sigue en pie",
     "failedHint": "No quedan lanzamientos. Busca lo que sostiene el resto.",
     "hearthFell": "El fuego sagrado ha caído",
+    "youLose": "Has perdido",
     "wins": "Gana {name}",
     "draw": "Nadie gana en solitario",
     "collected": "{count, plural, one {# de oro} other {# de oro}}",

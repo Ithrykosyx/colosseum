@@ -22,6 +22,7 @@ import { Meander } from '@colosseum/ui/components/Meander';
 import { NumberField } from '@colosseum/ui/components/NumberField';
 import { Panel } from '@colosseum/ui/components/Panel';
 import { FoldedScroll, Rule, Scroll, Scrolls } from '@colosseum/ui/components/Scroll';
+import { Seats } from '@colosseum/ui/components/Seats';
 import { SelectField } from '@colosseum/ui/components/SelectField';
 import { Slider } from '@colosseum/ui/components/Slider';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
@@ -55,6 +56,10 @@ export function Gallery() {
   const [columns, setColumns] = useState(80);
   const [color, setColor] = useState('#e0b252');
   const [chosen, setChosen] = useState<(typeof GODS)[number][]>(['artemis', 'athena']);
+  const [seats, setSeats] = useState<{ god: (typeof GODS)[number]; bot: boolean }[]>([
+    { god: 'artemis', bot: false },
+    { god: 'apollo', bot: true },
+  ]);
   const [day, setDay] = useState('2026-12-24');
   const [time, setTime] = useState('21:30');
   const [unfolded, setUnfolded] = useState(false);
@@ -148,6 +153,25 @@ export function Gallery() {
         options={GODS.map((value) => ({ value, label: t(value) }))}
         value={god}
         onChange={setGod}
+      />
+    ),
+    Seats: (
+      <Seats
+        seats={seats}
+        keyOf={(seat) => seat.god}
+        nameOf={(seat) => t(seat.god)}
+        show={(seat) => t(seat.god)}
+        least={1}
+        most={GODS.length}
+        onChange={setSeats}
+        onAdd={() =>
+          setSeats([
+            ...seats,
+            ...GODS.filter((each) => !seats.some((seat) => seat.god === each))
+              .slice(0, 1)
+              .map((each) => ({ god: each, bot: true })),
+          ])
+        }
       />
     ),
     ToggleGroup: (

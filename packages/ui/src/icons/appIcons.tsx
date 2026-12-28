@@ -1,22 +1,32 @@
 import type { ReactNode } from 'react';
 import type { AppId } from '@colosseum/core/apps';
 
-/** Scan returns around a person-shaped void. Integer maths keeps server and browser identical. */
-const EREBUS_DOTS = (() => {
+/** Scan returns around a void. Integer maths keeps server and browser identical. */
+function scan(count: number, isVoid: (x: number, y: number) => boolean) {
   const dots: { x: number; y: number; bright: boolean }[] = [];
   let seed = 7;
   const next = () => (seed = (seed * 16807) % 2147483647);
-  for (let i = 0; i < 620; i++) {
+  for (let i = 0; i < count; i++) {
     const x = 4 + (next() % 88);
     const y = 4 + (next() % 88);
-    const head = (x - 48) ** 2 + (y - 32) ** 2 < 90;
-    const neck = Math.abs(x - 48) < 4 && y >= 38 && y < 48;
-    const shoulders = y >= 45 && y < 56 && Math.abs(x - 48) < 8 + (y - 45);
-    const body = y >= 56 && Math.abs(x - 48) < 18 - Math.floor((y - 56) / 8);
-    if (!(head || neck || shoulders || body)) dots.push({ x, y, bright: next() % 3 === 0 });
+    if (!isVoid(x, y)) dots.push({ x, y, bright: next() % 3 === 0 });
   }
   return dots;
-})();
+}
+
+const EREBUS_DOTS = scan(620, (x, y) => {
+  const head = (x - 48) ** 2 + (y - 32) ** 2 < 90;
+  const neck = Math.abs(x - 48) < 4 && y >= 38 && y < 48;
+  const shoulders = y >= 45 && y < 56 && Math.abs(x - 48) < 8 + (y - 45);
+  const body = y >= 56 && Math.abs(x - 48) < 18 - Math.floor((y - 56) / 8);
+  return head || neck || shoulders || body;
+});
+
+const EREBUS_FACE_DOTS = scan(200, (x, y) => {
+  const head = (x - 48) ** 2 + (y - 44) ** 2 < 1000;
+  const shoulders = y >= 70 && Math.abs(x - 48) < 14 + (y - 70) * 1.5;
+  return head || shoulders;
+});
 
 function ErebusArt() {
   return (
@@ -33,6 +43,26 @@ function ErebusArt() {
       ))}
       <circle cx="44.5" cy="31" r="1.7" fill="#ff2a2a" />
       <circle cx="51.5" cy="31" r="1.7" fill="#ff2a2a" />
+    </>
+  );
+}
+
+/** The same figure from close by, since from afar its eyes are lost in a browser tab. */
+function ErebusFace() {
+  return (
+    <>
+      <rect width="96" height="96" fill="#000" />
+      {EREBUS_FACE_DOTS.map(({ x, y, bright }, index) => (
+        <circle
+          key={index}
+          cx={x}
+          cy={y}
+          r={bright ? 3 : 2.4}
+          fill={bright ? '#eaf0ff' : '#5c86e6'}
+        />
+      ))}
+      <circle cx="35" cy="43" r="9" fill="#ff2a2a" />
+      <circle cx="61" cy="43" r="9" fill="#ff2a2a" />
     </>
   );
 }
@@ -248,8 +278,9 @@ const ART: Record<AppId, () => ReactNode> = {
   trivia: TriviaArt,
 };
 
-export function AppArt({ app }: { app: AppId }) {
-  const Art = ART[app];
+/** With `tab`, it is drawn to be told apart at the size of a browser tab. */
+export function AppArt({ app, tab = false }: { app: AppId; tab?: boolean }) {
+  const Art = tab && app === 'erebus' ? ErebusFace : ART[app];
   return (
     <svg width="100%" height="100%" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
       <Art />

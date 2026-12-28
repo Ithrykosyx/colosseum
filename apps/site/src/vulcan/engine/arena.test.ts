@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Arena, loadPhysics, type Happening } from '@/vulcan/engine/arena';
 import { block, type Block, type Kind, type Vec } from '@/vulcan/engine/blocks';
-import { arch, crib } from '@/vulcan/engine/build';
+import { arch, crib, set } from '@/vulcan/engine/build';
 import { duel } from '@/vulcan/engine/castles';
 import { LEVEL_IDS, LEVELS, stack } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
@@ -198,6 +198,58 @@ describe('falling', () => {
   it('is reported once for anything else', () => {
     expect(drop('eagle').filter((type) => type === 'fell')).toHaveLength(1);
     expect(drop('gorgon')).toEqual(['fell']);
+  });
+
+  it('is over for a drum that goes on rolling on its side', () => {
+    const drum = block('marble', [0, 2.6, 0], [1.7, 1.2, 1.7], { shape: 'drum' });
+    const arena = new Arena([block('adamant', [20, 0.5, 0], [1, 1, 1]), drum], true);
+    const rolling = nth(arena.pieces, 1);
+    rolling.turn = [Math.SQRT1_2, 0, 0, Math.SQRT1_2];
+    const trial = arena.fork([0, 0, 0]);
+    trial.pull(1, [0, 0, 1]);
+    const types = new Set<string>();
+    for (let tick = 0; tick < 120; tick++) for (const { type } of trial.step()) types.add(type);
+    expect([...types]).toEqual(['fell', 'crumbled']);
+  });
+
+  it('keeps nobody waiting for a hammer that only rolls about on the ground', () => {
+    const arena = new Arena([FLOOR, cube('iron')]);
+    arena.throw({ weapon: 'hammer', from: [12, 3, 13], to: [12, 0, 0], heat: 1 });
+    let ticks = 0;
+    while (!arena.calm && ticks < 1000) {
+      arena.step();
+      ticks++;
+    }
+    expect(arena.flying).toHaveLength(1);
+    expect(ticks).toBeLessThan(90);
+  });
+
+  it('keeps nobody waiting for a hammer that bounces away behind everything', () => {
+    const arena = new Arena([FLOOR, cube('iron')]);
+    arena.throw({ weapon: 'hammer', from: [0, 7, -10], to: [0, 7, 0], heat: 0.3 });
+    while (!arena.calm) arena.step();
+    const calm: boolean[] = [];
+    for (let tick = 0; tick < 100; tick++) {
+      arena.step();
+      calm.push(arena.calm);
+    }
+    expect(arena.flying).toHaveLength(1);
+    expect(calm).not.toContain(false);
+  });
+
+  it('comes to rest for a drum that rolls on a level floor', () => {
+    const drum = block('timber', [0, 2.85, 0], [1.7, 1.2, 1.7], { shape: 'drum' });
+    const arena = new Arena([FLOOR, drum], true);
+    nth(arena.pieces, 1).turn = [Math.SQRT1_2, 0, 0, Math.SQRT1_2];
+    const trial = arena.fork([0, 0, 0]);
+    trial.pull(1, [0.3, 0, 0]);
+    for (let tick = 0; tick < 20; tick++) trial.step();
+    trial.release();
+    for (let tick = 0; tick < 400; tick++) trial.step();
+    const { at } = nth(trial.pieces, 1);
+    for (let tick = 0; tick < 120; tick++) trial.step();
+    expect(nth(trial.pieces, 1).fallen).toBe(false);
+    expect(Math.abs(nth(trial.pieces, 1).at[0] - at[0])).toBeLessThan(0.05);
   });
 
   it('ends in dust soon after, so that nothing is left lying around', () => {
@@ -468,4 +520,39 @@ it('sees the nearest block on a line and nothing beside it', () => {
   const arena = new Arena([FLOOR, cube('timber'), cube('marble', [0, 2.6, -3])]);
   expect(arena.look([0, 2.6, 10], [0, 0, -1])?.id).toBe(1);
   expect(arena.look([20, 2.6, 10], [0, 0, -1])).toBeNull();
+});
+
+describe('a vase', () => {
+  const vase = set('fire', [0, 2, 0], 1.2);
+
+  it('lets gold slide off its shoulder, as nothing holds it up beside the mouth', () => {
+    const arena = new Arena([FLOOR, vase, block('gold', [0.5, 3.6, 0], [0.8, 0.8, 0.8])], true);
+    settle(arena);
+    expect(nth(arena.pieces, 2).at[1]).toBeLessThan(3);
+  });
+
+  it('is only in the way where it is seen', () => {
+    const arena = new Arena([FLOOR, vase, cube('iron', [0, 2.6, -2])]);
+    const seen = (x: number, y: number) => arena.look([x, y, 9], [0, 0, -1])?.id;
+    expect(seen(0.45, 2.7)).toBe(1);
+    expect(seen(0.45, 3.1)).toBe(2);
+    expect(seen(0.45, 2.1)).toBe(2);
+  });
+
+  describe('goes off', () => {
+    const bursts = (blocks: Block[]) =>
+      settle(new Arena(blocks, true)).some(({ type }) => type === 'burst');
+
+    it('when a block crashes down on it, but not when one is set down on it', () => {
+      const above = (gap: number) => block('timber', [0, 3.5 + gap, 0], [1.2, 0.6, 1.2]);
+      expect(bursts([FLOOR, vase, above(2)])).toBe(true);
+      expect(bursts([FLOOR, vase, above(0.02)])).toBe(false);
+    });
+
+    it('when it crashes down itself', () => {
+      const dropped = (gap: number) => set('fire', [0, 2 + gap, 0], 1.2);
+      expect(bursts([FLOOR, dropped(2)])).toBe(true);
+      expect(bursts([FLOOR, dropped(0.02)])).toBe(false);
+    });
+  });
 });

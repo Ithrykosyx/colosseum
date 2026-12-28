@@ -1,11 +1,20 @@
 import { Color } from 'three';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { seeded } from '@colosseum/core/random';
 import { newGame } from '@/pallas/engine/game';
 import type { Game } from '@/pallas/engine/state';
 import type { Tile } from '@/pallas/engine/tiles';
 import type { Crowd } from '@/pallas/scene/crowd';
 import { Life, REACH } from '@/pallas/scene/life';
 import { felled } from '@/pallas/scene/shapes';
+
+// Whether an animal crosses over in time is up to chance, which has to fall the same way every time.
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockImplementation(seeded(1));
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const meadow = (count: number): Tile[] =>
   Array.from({ length: count }, (_, q) => ({

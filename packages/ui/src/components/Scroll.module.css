@@ -57,7 +57,10 @@
   bottom: -0.55rem;
 }
 
-.scroll > h3 {
+.scroll > .title {
+  margin: 0;
+  padding: 0;
+  border: 0;
   color: var(--clay);
   font-size: 1.7rem;
   text-align: center;

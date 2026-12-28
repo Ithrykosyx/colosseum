@@ -44,7 +44,7 @@ it('keeps a level open that came in before one with a medal', () => {
 
 describe('what has yet to be explained', () => {
   const campaign = { mode: 'campaign', level: 0 } as const;
-  const chaos = { mode: 'chaos', hardness: 'ember', people: 1, computers: 0 } as const;
+  const chaos = { mode: 'chaos', hardness: 'ember', seats: [] } as const;
 
   it('is the hammer at first, and each power the first time it is lent', () => {
     expect(strangers(campaign, [])).toEqual(['hammer']);

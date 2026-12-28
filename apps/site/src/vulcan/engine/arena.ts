@@ -21,6 +21,7 @@ import {
   reachOf,
   rotate,
   scaled,
+  turnedParts,
   turnOf,
   type Turn,
 } from '@/vulcan/engine/shapes';
@@ -62,6 +63,9 @@ const BALLAST = { low: 5, heart: 1.8, high: 0.8 };
 /** How much harder the lowest blocks are to break. It fades to nothing at the heart. */
 const FOOTING = 2;
 
+/** Greek fire goes off when it and another block meet at this speed, in meters a second. */
+const CRASH = 5;
+
 const MISSILE_LIFE = 260;
 /** Arrows are gone sooner, because the next ones are waiting. */
 const ARROW_LIFE = 110;
@@ -85,6 +89,8 @@ const TREMBLE = { spell: 60, stray: 0.004, creep: 0.02, faster: 1.1 };
 const ROCKING = { after: 120, spot: 0.5, drag: { speed: 0.3, spin: 3 } };
 /** What lies on the ground stays there instead of rolling about. */
 const LYING = { speed: 1.6, spin: 3 };
+/** What a drum on its side loses to the floor each second, in meters a second. */
+const ROLLING = 0.5;
 const TUG_SPEED = 1.5;
 /** What has fallen lies there for so many ticks, and then crumbles away. */
 const LYING_FOR = 34;
@@ -159,6 +165,7 @@ interface Body {
   rigid: Rapier.RigidBody;
   mass: number;
   velocity: Vec;
+  spin: Vec;
 }
 
 interface Thrown extends Flying {
@@ -289,17 +296,36 @@ export class Arena {
     return this.thrown;
   }
 
-  /** Whether a turn may end. Something may still be about to give way, slowly. */
-  get settled(): boolean {
+  /**
+   * Whether a turn may end, although something may still be about to give way, slowly. What was
+   * thrown and rolls about on the ground changes nothing any more, and neither does rubble.
+   */
+  get calm(): boolean {
     return (
-      !this.thrown.length &&
+      this.thrown.every((each) => each.struck && this.isPast(each)) &&
       !this.quake &&
       !this.abyss &&
       !this.buried &&
-      !this.lying.size &&
       !this.burning.size &&
       (this.quiet >= STILL.ticks || this.restless > STILL.longest)
     );
+  }
+
+  /** Whether something thrown lies too low to hit anything, or has all that stands behind it. */
+  private isPast({ at, velocity: [vx, , vz], weapon }: Thrown): boolean {
+    const { radius } = MISSILES[weapon as keyof typeof MISSILES];
+    if (at[1] - radius < this.deck - 1.9) return true;
+    return this.pieces.every(
+      (piece) =>
+        piece.state === 'gone' ||
+        piece.fallen ||
+        (piece.at[0] - at[0]) * vx + (piece.at[2] - at[2]) * vz < -Math.hypot(vx, vz),
+    );
+  }
+
+  /** Whether the ground is clear again, too. */
+  get settled(): boolean {
+    return !this.thrown.length && !this.lying.size && this.calm;
   }
 
   /** Whether nothing moves at all any more, so that time makes no difference. */
@@ -380,9 +406,10 @@ export class Arena {
       this.follow(piece, body);
       if (strayOf(nth(this.rests, id), piece) > STILL.stray) {
         this.rests[id] = { at: piece.at, turn: piece.turn };
-        strays++;
+        if (!piece.fallen) strays++;
       }
       this.steady(piece, body);
+      if (piece.block.shape === 'drum') brake(piece, body);
       this.judge(piece, body, blow);
     });
     this.track();
@@ -460,6 +487,17 @@ export class Arena {
     });
   }
 
+  /** What a shape is made of, with each part's share of its weight. */
+  private partsOf(shape: Shape, size: Vec): { desc: Rapier.ColliderDesc; share: number }[] {
+    if (shape !== 'vase' && shape !== 'brazier') {
+      return [{ desc: this.shapeOf(shape, size), share: 1 }];
+    }
+    return turnedParts(shape, size).flatMap(({ corners, share }) => {
+      const desc = this.engine.ColliderDesc.convexHull(corners);
+      return desc ? [{ desc, share }] : [];
+    });
+  }
+
   private shapeOf(shape: Shape, size: Vec): Rapier.ColliderDesc {
     const { ColliderDesc } = this.engine;
     const [w, h, d] = size;
@@ -495,16 +533,24 @@ export class Arena {
         .setCanSleep(false)
         .setSleeping(!awake && !fixed),
     );
-    const collider = this.world.createCollider(
-      this.shapeOf(block.shape, block.size)
-        .setMass(mass * (fallen ? 1 : this.ballast(block.at[1])))
-        .setFriction(frozen ? FROZEN.friction : MATTER[block.kind].friction)
-        .setRestitution(0),
-      rigid,
-    );
-    this.owners.set(collider.handle, id);
+    const weight = mass * (fallen ? 1 : this.ballast(block.at[1]));
+    for (const { desc, share } of this.partsOf(block.shape, block.size)) {
+      if (block.kind === 'fire') {
+        desc
+          .setActiveEvents(this.engine.ActiveEvents.CONTACT_FORCE_EVENTS)
+          .setContactForceEventThreshold(0);
+      }
+      const collider = this.world.createCollider(
+        desc
+          .setMass(weight * share)
+          .setFriction(frozen ? FROZEN.friction : MATTER[block.kind].friction)
+          .setRestitution(0),
+        rigid,
+      );
+      this.owners.set(collider.handle, id);
+    }
     drag(rigid, fallen ? LYING : DRAG);
-    return { rigid, mass, velocity: [0, 0, 0] };
+    return { rigid, mass, velocity: [0, 0, 0], spin: [0, 0, 0] };
   }
 
   private bind(blocks: readonly Block[]): Bond[] {
@@ -556,7 +602,7 @@ export class Arena {
     const lighter = Math.min(a.mass, b.mass);
     const most = bond.cap * (this.quake ? 0.1 : 1) * (fades ? 1 - distance / reach : 1);
     // It gives like a spring, and swallows some of the swing as anything real does.
-    const apart = minus(paceAt(b, two.at, onB), paceAt(a, one.at, onA));
+    const apart = minus(paceNow(b, two.at, onB), paceNow(a, one.at, onA));
     const pull = plus(scaled(gap, stiffness * lighter), scaled(apart, GIVE * lighter));
     const strength = lengthOf(pull) || 1;
     const share = (Math.min(most, strength) / strength) * TICK;
@@ -879,7 +925,7 @@ export class Arena {
     if (!body || piece.frozen) return;
     piece.frozen = true;
     this.burning.delete(piece.id);
-    body.rigid.collider(0).setFriction(FROZEN.friction);
+    for (const part of collidersOf(body.rigid)) part.setFriction(FROZEN.friction);
     this.letGo(piece.id);
     this.happenings.push({ type: 'froze', id: piece.id, at: piece.at });
   }
@@ -1007,7 +1053,10 @@ export class Arena {
         const own = rigid.collider(0).handle;
         return own === one || own === two;
       });
-      if (!thrown) return;
+      if (!thrown) {
+        this.collide(event, blows);
+        return;
+      }
       if (thrown.weapon === 'winter') landed.add(thrown);
       if (id === undefined) {
         thrown.struck = true;
@@ -1034,6 +1083,25 @@ export class Arena {
     return blows;
   }
 
+  /** Sets off Greek fire that another block crashed into, or that crashed into another block. */
+  private collide(event: Rapier.TempContactForceEvent, blows: Map<number, number>): void {
+    const ids = [this.owners.get(event.collider1()), this.owners.get(event.collider2())];
+    const [one, two] = ids.map((id) => (id === undefined ? null : this.bodies[id]));
+    const fires = ids.filter((id) => id !== undefined && this.pieces[id]?.block.kind === 'fire');
+    const [fire] = fires;
+    if (!one || !two || fire === undefined) return;
+    const { at } = nth(this.pieces, fire);
+    // The step has already stopped them, so what counts is how fast they were before it.
+    const [paceOne, paceTwo] = [one, two].map((body, i) =>
+      paceAt(body.velocity, body.spin, minus(at, nth(this.pieces, nth(ids, i) ?? 0).at)),
+    );
+    if (!paceOne || !paceTwo) return;
+    const [x, y, z] = minus(paceOne, paceTwo);
+    const way = event.maxForceDirection();
+    if (Math.abs(x * way.x + y * way.y + z * way.z) < CRASH) return;
+    for (const id of fires) if (id !== undefined) blows.set(id, Infinity);
+  }
+
   /** Brings a piece up to date with its body. */
   private follow(piece: Piece, body: Body): void {
     const { x, y, z, w } = body.rigid.rotation();
@@ -1047,6 +1115,7 @@ export class Arena {
     const velocity = from(body.rigid.linvel());
     const jolt = minus(velocity, body.velocity);
     body.velocity = velocity;
+    body.spin = from(body.rigid.angvel());
     const knock = Math.max(0, Math.hypot(jolt[0], jolt[1] + GRAVITY * TICK, jolt[2])) * body.mass;
     const footing = Math.max(0, 1 - 2 * this.rise(block.at[1]));
     const limit = this.hardness(piece) * (1 + (FOOTING - 1) * footing);
@@ -1060,7 +1129,7 @@ export class Arena {
     else if (this.cracksAt(piece, blow)) this.crack(piece);
 
     if (piece.fallen || !this.bodies[piece.id]) return;
-    const low = piece.at[1] - Math.min(...block.size) / 2;
+    const low = piece.at[1] - halfHeight(piece);
     const resting = lengthOf(velocity) < 0.6 && piece.at[1] < this.deck - 0.1;
     if (low > 0.2 && !resting) return;
     piece.fallen = true;
@@ -1130,12 +1199,12 @@ export class Arena {
   ): void {
     const body = this.bodies[piece.id];
     if (!body) return;
-    this.owners.delete(body.rigid.collider(0).handle);
+    for (const { handle } of collidersOf(body.rigid)) this.owners.delete(handle);
     this.world.removeRigidBody(body.rigid);
     this.bodies[piece.id] = null;
     piece.state = 'gone';
     // Whatever stood on it is about to fall, however still it was until now.
-    this.quiet = 0;
+    if (as !== 'crumbled') this.quiet = 0;
     if (as) this.happenings.push({ type: as, id: piece.id, at: piece.at });
   }
 
@@ -1176,6 +1245,25 @@ function strayOf(before: Pose, now: Pose): number {
   return lengthOf(minus(now.at, before.at)) + 0.6 * Math.sqrt(Math.max(0, 1 - alike ** 2));
 }
 
+/** How far the middle of a piece is above the ground at least, once it lies there. */
+function halfHeight({ block: { shape, size }, turn }: Piece): number {
+  if (shape !== 'drum') return Math.min(...size) / 2;
+  // A drum on its side goes on rolling, and is as high as it is wide.
+  const upright = Math.min(1, Math.abs(rotate([0, 1, 0], turn)[1]));
+  return (size[1] * upright + Math.min(size[0], size[2]) * Math.sqrt(1 - upright ** 2)) / 2;
+}
+
+/** Slows a rolling drum down as any floor would. Without it, one never stops on a level deck. */
+function brake({ turn }: Piece, { rigid }: Body): void {
+  const { x, y, z } = rigid.linvel();
+  const pace = Math.hypot(x, z);
+  if (!pace || Math.abs(y) > 0.3 || Math.abs(rotate([0, 1, 0], turn)[1]) > 0.2) return;
+  const left = Math.max(0, 1 - (ROLLING * TICK) / pace);
+  const spin = rigid.angvel();
+  rigid.setLinvel({ x: x * left, y, z: z * left }, false);
+  rigid.setAngvel({ x: spin.x * left, y: spin.y * left, z: spin.z * left }, false);
+}
+
 /** The degrees between what was up for each of two pieces. */
 function leanOf(one: Pose, two: Pose): number {
   const [x, y, z] = rotate([0, 1, 0], one.turn);
@@ -1183,16 +1271,16 @@ function leanOf(one: Pose, two: Pose): number {
   return (Math.acos(Math.min(1, x * a + y * b + z * c)) * 180) / Math.PI;
 }
 
-/** How fast a body moves at one place on it. */
-function paceAt({ rigid }: Body, middle: Vec, at: Vec): Vec {
-  const spin = rigid.angvel();
-  const [x, y, z] = minus(at, middle);
-  return plus(from(rigid.linvel()), [
-    spin.y * z - spin.z * y,
-    spin.z * x - spin.x * z,
-    spin.x * y - spin.y * x,
-  ]);
+/** How fast a body moves at one place on it, so far from its middle. */
+function paceAt(velocity: Vec, [a, b, c]: Vec, [x, y, z]: Vec): Vec {
+  return plus(velocity, [b * z - c * y, c * x - a * z, a * y - b * x]);
 }
+
+const paceNow = ({ rigid }: Body, middle: Vec, at: Vec) =>
+  paceAt(from(rigid.linvel()), from(rigid.angvel()), minus(at, middle));
+
+const collidersOf = (rigid: Rapier.RigidBody) =>
+  Array.from({ length: rigid.numColliders() }, (_, i) => rigid.collider(i));
 
 const idle = ({ rigid }: Body) => rigid.isSleeping() || rigid.isFixed();
 

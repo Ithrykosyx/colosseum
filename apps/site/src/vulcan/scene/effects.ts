@@ -25,6 +25,7 @@ import { between } from '@colosseum/core/random';
 import type { Pose } from '@/vulcan/engine/arena';
 import type { Block, Vec } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
+import { profileOf } from '@/vulcan/engine/shapes';
 import { GRAVITY } from '@/vulcan/engine/weapons';
 import { coinsFor, snake, Swarm } from '@/vulcan/scene/debris';
 import { gain, spark } from '@/vulcan/scene/textures';
@@ -175,7 +176,7 @@ export class Effects {
       const off = step.map(
         (each, axis) => (each + 0.5) * nth(cell, axis) - nth(size, axis) / 2,
       ) as Triple;
-      const isRound = shape === 'drum' || shape === 'dome';
+      const isRound = shape !== 'box' && !profileOf(shape, size);
       if (isRound && Math.hypot(off[0] / size[0], off[2] / size[2]) > 0.5) continue;
       place.set(...off).applyQuaternion(pose);
       this.shards.add({

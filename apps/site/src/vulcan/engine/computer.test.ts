@@ -12,10 +12,11 @@ import {
   worthOf,
   type Plan,
 } from '@/vulcan/engine/computer';
+import { duel } from '@/vulcan/engine/castles';
 import { LEVELS, stack } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
 import { NOTHING } from '@/vulcan/engine/match';
-import { standAt } from '@/vulcan/engine/view';
+import { facing, standAt } from '@/vulcan/engine/view';
 
 const CENTER: Vec = [0, 0, 0];
 
@@ -29,7 +30,12 @@ function finish<T>(thought: Generator<undefined, T>): T {
 beforeAll(loadPhysics);
 
 it('strays by up to a tenth of the heat and three degrees, and hardly ever not at all', () => {
-  const plan: Plan = { view: { yaw: 40, height: 6 }, weapon: 'hammer', to: [1, 4, 0], heat: 0.8 };
+  const plan: Plan = {
+    view: { yaw: 40, height: 6, ring: 17 },
+    weapon: 'hammer',
+    to: [1, 4, 0],
+    heat: 0.8,
+  };
   const from = standAt(CENTER, plan.view);
   const anglesTo = ([x, y, z]: Vec) => {
     const [dx, dy, dz] = [x - from[0], y - from[1], z - from[2]];
@@ -57,7 +63,12 @@ it('strays by up to a tenth of the heat and three degrees, and hardly ever not a
 });
 
 it('never throws hotter than white', () => {
-  const plan: Plan = { view: { yaw: 0, height: 6 }, weapon: 'hammer', to: [0, 4, 0], heat: 1 };
+  const plan: Plan = {
+    view: { yaw: 0, height: 6, ring: 17 },
+    weapon: 'hammer',
+    to: [0, 4, 0],
+    heat: 1,
+  };
   const random = seeded(1);
   for (let i = 0; i < 50; i++) expect(waver(plan, CENTER, random).heat).toBeLessThanOrEqual(1);
 });
@@ -94,4 +105,15 @@ it('would rather lose gold than the sacred fire, and spares its own eagles', () 
   expect(worthOf({ ...gold, hearth: true }, 'vigil', 0)).toBeLessThan(0);
   expect(worthOf({ ...NOTHING, eagles: [0, 1] }, 'duel', 0)).toBeGreaterThan(0);
   expect(worthOf({ ...NOTHING, eagles: [0, 1] }, 'duel', 1)).toBeLessThan(0);
+});
+
+it('throws head-on in a duel, as a person has to', () => {
+  const arena = new Arena(duel(0, 'timber'));
+  const situation = { goal: 'duel', own: 0, center: [0, 0, 15], powers: [] } as const;
+  const { ring, swing, yaw } = facing(0);
+  for (const seed of [1, 2]) {
+    const plan = finish(consider(arena, situation, seeded(seed)));
+    expect(plan?.view.ring).toBe(ring);
+    expect(Math.abs((plan?.view.yaw ?? 0) - yaw)).toBeLessThanOrEqual(swing);
+  }
 });

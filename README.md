@@ -56,3 +56,7 @@ To join a game of Trivia from a phone on the same Wi-Fi, open `http://<this comp
 | `docs/adr`      | Why things are the way they are                                 |
 
 Before changing anything, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE): take the code and build on it as you like.

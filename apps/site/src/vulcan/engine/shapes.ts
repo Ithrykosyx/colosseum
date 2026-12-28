@@ -3,6 +3,9 @@ import type { Block, Shape, Vec } from '@/vulcan/engine/blocks';
 export type Turn = readonly [x: number, y: number, z: number, w: number];
 type Point = readonly [x: number, y: number];
 
+/** How many flat sides stand in for a round one. With more, a narrow foot rocks from one to the next. */
+const SIDES = 8;
+
 export const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const plus = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const scaled = ([x, y, z]: Vec, by: number): Vec => [x * by, y * by, z * by];
@@ -47,6 +50,64 @@ export function meeting(a: Block, b: Block): Vec | null {
 export const HAUNCH = { foot: 0.4, slope: 0.12, seat: 0.45 };
 /** How much narrower a keystone is below than above. */
 export const KEY_FOOT = 0.6;
+
+/** The outside of what is made on a potter's wheel, from its foot up, as shares of its size. */
+export const TURNED = {
+  vase: [
+    [0.24, -0.5],
+    [0.27, -0.44],
+    [0.46, -0.1],
+    [0.5, 0.1],
+    [0.42, 0.27],
+    [0.24, 0.35],
+    [0.24, 0.42],
+    [0.3, 0.45],
+    [0.28, 0.5],
+  ],
+  brazier: [
+    [0.42, -0.5],
+    [0.42, -0.42],
+    [0.14, -0.3],
+    [0.14, -0.1],
+    [0.5, 0.18],
+    [0.5, 0.3],
+  ],
+} as const satisfies Partial<Record<Shape, readonly Point[]>>;
+
+/** What a turned shape is made of, cut wherever it narrows inward, with each part's share of it. */
+export function turnedParts(shape: keyof typeof TURNED, [w, h, d]: Vec) {
+  const parts: Point[][] = [];
+  for (const point of TURNED[shape]) {
+    const part = parts.at(-1);
+    const [before, last] = part?.slice(-2) ?? [];
+    if (!part) parts.push([point]);
+    else if (
+      before &&
+      last &&
+      (last[0] - before[0]) * (point[1] - last[1]) < (last[1] - before[1]) * (point[0] - last[0])
+    ) {
+      parts.push([last, point]);
+    } else part.push(point);
+  }
+  const volumes = parts.map((part) =>
+    part.slice(1).reduce((sum, [x, y], i) => {
+      const [was, from] = part[i] ?? [x, y];
+      return sum + (y - from) * (x * x + x * was + was * was);
+    }, 0),
+  );
+  const whole = volumes.reduce((sum, each) => sum + each, 0);
+  return parts.map((part, i) => ({
+    share: (volumes[i] ?? 0) / whole,
+    corners: new Float32Array(
+      part.flatMap(([x, y]) =>
+        Array.from({ length: SIDES }, (_, side) => {
+          const around = (side / SIDES) * Math.PI * 2;
+          return [Math.cos(around) * x * w, y * h, Math.sin(around) * x * d];
+        }).flat(),
+      ),
+    ),
+  }));
+}
 
 /** What is seen of a shape from the front, if it is the same all the way through. */
 export function profileOf(shape: Shape, [w, h]: Vec): Point[] | null {
@@ -108,7 +169,10 @@ export function shareOf(shape: Shape): number {
   switch (shape) {
     case 'box':
       return 1;
+    // What is turned counts as the drum around it, which is what its weight and its blast go by.
     case 'drum':
+    case 'vase':
+    case 'brazier':
       return Math.PI / 4;
     case 'dome':
       return Math.PI / 6;

@@ -36,6 +36,7 @@ export function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>) {
           checked={each === value}
           disabled={disabled}
           onChange={() => onChange(each)}
+          pictureAt={layout === 'list' ? 'start' : 'top'}
           {...option}
         />
       ))}

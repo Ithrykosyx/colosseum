@@ -108,8 +108,23 @@
   margin-top: 0.5rem;
 }
 
-.sides,
-.seats {
+.party {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 27rem);
+  align-items: start;
+  gap: 1.25rem 2rem;
+}
+
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.sides {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: 1rem;
@@ -467,19 +482,19 @@
   font-weight: 800;
 }
 
-.arena [data-player='0'] {
+:is(.arena, .party) [data-player='0'] {
   --own: #b93820;
 }
 
-.arena [data-player='1'] {
+:is(.arena, .party) [data-player='1'] {
   --own: #22699c;
 }
 
-.arena [data-player='2'] {
+:is(.arena, .party) [data-player='2'] {
   --own: #2f7148;
 }
 
-.arena [data-player='3'] {
+:is(.arena, .party) [data-player='3'] {
   --own: #7a4a9c;
 }
 
@@ -832,11 +847,58 @@
   font-size: clamp(1.5rem, 5vw, 2.2rem);
 }
 
+/* The same darkness and red whatever the theme, and slower than anything else that appears. */
+.defeat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.4rem;
+  background: linear-gradient(transparent 18%, rgb(0 0 0 / 86%) 36% 64%, transparent 82%);
+  text-align: center;
+  /* What lies under it can still be reached. */
+  pointer-events: none;
+  animation: darken 1.4s ease-out;
+}
+
+.defeat > .answers {
+  pointer-events: auto;
+}
+
+.defeat h2 {
+  color: #d9322b;
+  font-size: clamp(3.2rem, 13vw, 9rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: loom 2.4s ease-out;
+}
+
+@keyframes darken {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes loom {
+  from {
+    scale: 0.92;
+  }
+}
+
 .answers {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.6rem;
+}
+
+@media (max-width: 60rem) {
+  .party {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 52rem) {

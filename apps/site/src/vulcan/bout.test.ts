@@ -6,7 +6,7 @@ import { Arena, loadPhysics } from '@/vulcan/engine/arena';
 import { block } from '@/vulcan/engine/blocks';
 import { LEVEL_IDS } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
-import { HEIGHTS, MOON_HEIGHTS } from '@/vulcan/engine/view';
+import { HIGHEST, MOON_HEIGHTS } from '@/vulcan/engine/view';
 
 const FRAME = 1 / 60;
 const levelOf = (id: (typeof LEVEL_IDS)[number]) => LEVEL_IDS.indexOf(id);
@@ -185,7 +185,7 @@ describe('when things go on falling', () => {
       seed: 1,
     });
     until(bout, () => phaseOf(bout) === 'aiming');
-    vi.spyOn(Arena.prototype, 'settled', 'get').mockReturnValue(false);
+    vi.spyOn(Arena.prototype, 'calm', 'get').mockReturnValue(false);
     vi.spyOn(bout.arena, 'step').mockReturnValue([]);
     bout.begin();
     bout.release();
@@ -224,7 +224,7 @@ describe('when things go on falling', () => {
   it('lets things fall for as long as anyone cares to wait', () => {
     const bout = restless(5);
     pass(bout, 5.1);
-    vi.spyOn(Arena.prototype, 'settled', 'get').mockReturnValue(true);
+    vi.spyOn(Arena.prototype, 'calm', 'get').mockReturnValue(true);
     vi.spyOn(Arena.prototype, 'asleep', 'get').mockReturnValue(false);
     pass(bout, 60);
     expect(phaseOf(bout)).toBe('aiming');
@@ -238,7 +238,7 @@ describe('when things go on falling', () => {
     const bout = restless(1);
     pass(bout, 8);
     expect(phaseOf(bout)).toBe('flying');
-    vi.spyOn(Arena.prototype, 'settled', 'get').mockReturnValue(true);
+    vi.spyOn(Arena.prototype, 'calm', 'get').mockReturnValue(true);
     pass(bout, 1);
     expect(phaseOf(bout)).toBe('over');
   });
@@ -298,7 +298,7 @@ describe('the ember', () => {
 it('keeps the view and the mark within the arena', () => {
   const bout = start({ mode: 'campaign', level: 0 });
   bout.turnView(400, 100);
-  expect(bout.view.height).toBe(HEIGHTS.max);
+  expect(bout.view.height).toBe(HIGHEST);
   bout.aimAt([500, 500, 0]);
   expect(Math.hypot(bout.aim[0], bout.aim[2])).toBeLessThanOrEqual(9.001);
   expect(bout.aim[1]).toBeLessThan(30);
@@ -315,6 +315,30 @@ it('looks at the other castle from either side of a duel', () => {
   expect(bout.center[2]).toBeLessThan(0);
 });
 
+it('has a computer think while the turn is passed on to it', () => {
+  const players = [
+    { bot: false, powers: [] },
+    { bot: true, powers: [] },
+  ] as const;
+  const bout = start({ mode: 'duel', plan: 0, stuff: 'timber', players });
+  const fork = vi.spyOn(Arena.prototype, 'fork');
+  bout.begin();
+  bout.release();
+  until(bout, () => phaseOf(bout) === 'passing');
+  expect(fork).not.toHaveBeenCalled();
+  until(bout, () => phaseOf(bout) === 'thinking');
+  expect(fork).toHaveBeenCalled();
+});
+
+it('has whoever plays a duel throw head-on', () => {
+  const person = { bot: false, powers: [] };
+  const bout = start({ mode: 'duel', plan: 0, stuff: 'timber', players: [person, person] });
+  bout.turnView(300, 0);
+  expect(bout.view.yaw).toBe(202.5);
+  bout.turnView(-300, 0);
+  expect(bout.view.yaw).toBe(157.5);
+});
+
 it('lets a computer think and throw by itself, and nobody throw for it', () => {
   const bot = { bot: true, powers: [] };
   const bout = start({ mode: 'duel', plan: 0, stuff: 'timber', players: [bot, bot] }, 'thinking');
@@ -329,7 +353,7 @@ it('lets a computer think and throw by itself, and nobody throw for it', () => {
 });
 
 it('gives the turn back when the tongs are opened too soon', () => {
-  const bout = start({ mode: 'games', contest: 'tongs', people: 1, computers: 0 });
+  const bout = start({ mode: 'games', contest: 'tongs', seats: [{ cyclops: 0, bot: false }] });
   const block = bout.arena.pieces.find(
     ({ id, block: { at, size } }) =>
       bout.arena.isPullable(id) && size[2] > size[0] && Math.abs(at[0]) < 0.1,

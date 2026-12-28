@@ -3,7 +3,7 @@ import { BLOCK_ICONS, MedalIcon } from '@colosseum/ui/icons/vulcanIcons';
 import type { Snapshot } from '@/vulcan/bout';
 import { EAGLES } from '@/vulcan/engine/castles';
 import { nth } from '@/vulcan/engine/lists';
-import type { Medal } from '@/vulcan/engine/match';
+import { cyclopsOf, type Medal } from '@/vulcan/engine/match';
 import { NUMERALS } from '@/vulcan/signs';
 import styles from '@/vulcan/Vulcan.module.css';
 
@@ -12,7 +12,6 @@ export function Scoreboard({ state: { match, standing } }: { state: Snapshot }) 
   const t = useTranslations('vulcan');
   const { rules, players, turn, taken, scores, out } = match;
   const { goal, medals, rounds } = rules;
-  const names = players.map((_, index) => t(`players.${index as 0}`));
 
   if (goal === 'gold') {
     return (
@@ -47,18 +46,20 @@ export function Scoreboard({ state: { match, standing } }: { state: Snapshot }) 
   return (
     <section className={styles.board}>
       <ol className={styles.players}>
-        {names.map((name, index) => {
+        {players.map((_, index) => {
+          const cyclops = cyclopsOf(match, index);
+          const name = t(`players.${cyclops}`);
           // A duel is about what each still has, and the rest about what each has won.
           const eagles = standing.eagles[index === 0 ? 0 : 1];
           return (
             <li
-              key={name}
-              data-player={index}
+              key={cyclops}
+              data-player={cyclops}
               data-out={out[index]}
               aria-current={index === turn && !match.result ? 'step' : undefined}
             >
               <span className={styles.crest} aria-hidden="true">
-                {NUMERALS[index]}
+                {NUMERALS[cyclops]}
               </span>
               <span className={styles.name} aria-hidden="true">
                 {name}

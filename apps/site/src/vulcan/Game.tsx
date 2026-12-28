@@ -26,6 +26,7 @@ import { Reticle } from '@/vulcan/Reticle';
 import { Scoreboard } from '@/vulcan/Scoreboard';
 import { newsOf } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
+import { cyclopsOf } from '@/vulcan/engine/match';
 import { Stage } from '@/vulcan/scene/stage';
 import { Verdict } from '@/vulcan/Verdict';
 import styles from '@/vulcan/Vulcan.module.css';
@@ -146,7 +147,7 @@ function Arena(props: GameProps & { bout: Bout }) {
   const passing = useLinger(
     phase === 'passing' || (phase === 'opening' && match.players.length > 1),
   );
-  const name = t(`players.${match.turn as 0}`);
+  const name = t(`players.${cyclopsOf(match, match.turn)}`);
 
   /** Goes on to the next thing to learn, once this one has been done. */
   const learn = (done: Lesson) => {

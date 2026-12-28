@@ -27,33 +27,12 @@
   margin-top: 2rem;
 }
 
-.seats,
 .score,
 .contests,
 .chronicle {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.seats {
-  display: grid;
-  gap: 1rem;
-}
-
-.seats li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.seats li > div {
-  flex: 1 1 11rem;
-}
-
-.seats li > fieldset {
-  flex: 0 1 22rem;
 }
 
 .page [role='combobox'] .crest,

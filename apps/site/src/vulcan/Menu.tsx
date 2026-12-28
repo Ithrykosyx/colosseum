@@ -4,16 +4,17 @@ import { AppHeader } from '@colosseum/ui/components/AppHeader';
 import { Button } from '@colosseum/ui/components/Button';
 import { Card } from '@colosseum/ui/components/Card';
 import { ChoiceGroup } from '@colosseum/ui/components/ChoiceGroup';
+import { Seats } from '@colosseum/ui/components/Seats';
 import { SelectField } from '@colosseum/ui/components/SelectField';
 import { LockIcon } from '@colosseum/ui/icons/icons';
 import { FORGE_ICONS, MedalIcon } from '@colosseum/ui/icons/vulcanIcons';
-import { MOST_PLAYERS, type Challenge } from '@/vulcan/challenge';
+import type { Challenge, Seat } from '@/vulcan/challenge';
 import type { Block } from '@/vulcan/engine/blocks';
 import { castle, PLANS, STUFFS, type Stuff } from '@/vulcan/engine/castles';
 import { HARDNESSES, sketch, type Hardness } from '@/vulcan/engine/chaos';
 import { CHAPTERS, LEVELS, sanctuary, stack, treasury } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
-import type { Medal } from '@/vulcan/engine/match';
+import { CYCLOPES, type Medal } from '@/vulcan/engine/match';
 import { POWERS, type Power } from '@/vulcan/engine/weapons';
 import { Elevation } from '@/vulcan/Elevation';
 import { Mountain } from '@/vulcan/Mountain';
@@ -115,7 +116,9 @@ function Chapter({ place, first, ids, onPlay }: ChapterProps) {
   const t = useTranslations('vulcan');
   const id = useId();
   const honors = honorsStore.useValue();
-  const won = (medal: Medal) => ids.filter((each) => honors.medals[each] === medal).length;
+  // A better medal counts as every lesser one, too.
+  const won = (medal: Medal) => ids.filter((each) => (honors.medals[each] ?? 0) >= medal).length;
+  const counted = ([1, 2, 3] as const).filter((medal) => medal === 3 || won(medal) < ids.length);
   return (
     <section className={styles.chapter} aria-labelledby={id}>
       <header>
@@ -124,7 +127,7 @@ function Chapter({ place, first, ids, onPlay }: ChapterProps) {
           {t(`chapters.${place}`)}
         </h2>
         <ul className={styles.won}>
-          {([1, 2, 3] as const).map((medal) => (
+          {counted.map((medal) => (
             <li key={medal}>
               <MedalIcon place={medal} size={26} />
               {t('medalCount', {
@@ -214,6 +217,7 @@ const ANY = 'any';
 
 function Duel({ onPlay }: { onPlay: Play }) {
   const t = useTranslations('vulcan');
+  const tSeats = useTranslations('seats');
   const [bots, setBots] = useState<readonly [boolean, boolean]>([false, true]);
   const [powers, setPowers] = useState<readonly [Power, Power]>(['bolt', 'moon']);
   const [stuff, setStuff] = useState<Stuff>('timber');
@@ -231,11 +235,11 @@ function Duel({ onPlay }: { onPlay: Play }) {
             <Card key={index} title={name}>
               <ChoiceGroup
                 hideLegend
-                legend={t('playedBy')}
+                legend={tSeats('playedBy', { name })}
                 layout="columns"
                 options={(['person', 'computer'] as const).map((value) => ({
                   value,
-                  label: t(value),
+                  label: tSeats(value),
                 }))}
                 value={bots[index] ? 'computer' : 'person'}
                 onChange={(kind) => setBots(swap(bots, index, kind === 'computer'))}
@@ -309,49 +313,68 @@ function Duel({ onPlay }: { onPlay: Play }) {
   );
 }
 
-/** How many people and computers, with room for four in all. */
-function useSeats() {
+interface PartyProps {
+  seats: readonly Seat[];
+  onSeats: (seats: Seat[]) => void;
+  onBegin: () => void;
+  /** What there is to choose besides. */
+  children: ReactNode;
+}
+
+/** Who takes part, beside what they are going to play. */
+function Party({ seats, onSeats, onBegin, children }: PartyProps) {
   const t = useTranslations('vulcan');
-  const [people, setPeople] = useState(1);
-  const [computers, setComputers] = useState(0);
-  const numbers = (from: number, to: number) =>
-    Array.from({ length: to - from + 1 }, (_, index) => {
-      const value = String(from + index);
-      return { value, label: value };
-    });
-  const fields = (
-    <div className={styles.seats}>
-      <SelectField
-        label={t('people')}
-        value={String(people)}
-        options={numbers(1, MOST_PLAYERS)}
-        onChange={(value) => {
-          setPeople(Number(value));
-          setComputers(Math.min(computers, MOST_PLAYERS - Number(value)));
-        }}
+  const nameOf = ({ cyclops }: Seat) => t(`players.${cyclops}`);
+
+  function add() {
+    const cyclops = CYCLOPES.find((each) => !seats.some((seat) => seat.cyclops === each));
+    if (cyclops !== undefined) onSeats([...seats, { cyclops, bot: true }]);
+  }
+
+  return (
+    <div className={styles.party}>
+      <Seats
+        seats={seats}
+        keyOf={({ cyclops }) => cyclops}
+        nameOf={nameOf}
+        show={(seat) => (
+          <span className={styles.seat} data-player={seat.cyclops}>
+            <span className={styles.crest} aria-hidden="true">
+              {NUMERALS[seat.cyclops]}
+            </span>
+            {nameOf(seat)}
+          </span>
+        )}
+        least={1}
+        most={CYCLOPES.length}
+        onChange={onSeats}
+        onAdd={add}
       />
-      <SelectField
-        label={t('computers')}
-        value={String(computers)}
-        options={numbers(0, MOST_PLAYERS - people)}
-        onChange={(value) => setComputers(Number(value))}
-      />
+      <div className={styles.form}>
+        {children}
+        <Begin onBegin={onBegin} />
+      </div>
     </div>
   );
-  return { people, computers, fields };
 }
+
+const ALONE: readonly Seat[] = [{ cyclops: 0, bot: false }];
 
 function Contests({ onPlay }: { onPlay: Play }) {
   const t = useTranslations('vulcan');
   const { best } = honorsStore.useValue();
   const [contest, setContest] = useState<Contest>('spoils');
-  const { people, computers, fields } = useSeats();
+  const [seats, setSeats] = useState(ALONE);
   const most = best[contest];
+  const isAlone = seats.length === 1 && !nth(seats, 0).bot;
   return (
-    <div className={styles.form}>
+    <Party
+      seats={seats}
+      onSeats={setSeats}
+      onBegin={() => onPlay({ mode: 'games', contest, seats })}
+    >
       <ChoiceGroup
         legend={t('game')}
-        layout="columns"
         options={CONTESTS.map((value) => ({
           value,
           label: t(`games.${value}`),
@@ -361,22 +384,23 @@ function Contests({ onPlay }: { onPlay: Play }) {
         value={contest}
         onChange={setContest}
       />
-      {fields}
-      {most !== undefined && people + computers === 1 && <p>{t('best', { count: most })}</p>}
-      <Begin onBegin={() => onPlay({ mode: 'games', contest, people, computers })} />
-    </div>
+      {most !== undefined && isAlone && <p>{t('best', { count: most })}</p>}
+    </Party>
   );
 }
 
 function Chaos({ onPlay }: { onPlay: Play }) {
   const t = useTranslations('vulcan');
   const [hardness, setHardness] = useState<Hardness>('ember');
-  const { people, computers, fields } = useSeats();
+  const [seats, setSeats] = useState(ALONE);
   return (
-    <div className={styles.form}>
+    <Party
+      seats={seats}
+      onSeats={setSeats}
+      onBegin={() => onPlay({ mode: 'chaos', hardness, seats })}
+    >
       <ChoiceGroup
         legend={t('hardness')}
-        layout="columns"
         options={HARDNESSES.map((value) => ({
           value,
           label: t(`hardnesses.${value}`),
@@ -386,8 +410,6 @@ function Chaos({ onPlay }: { onPlay: Play }) {
         value={hardness}
         onChange={setHardness}
       />
-      {fields}
-      <Begin onBegin={() => onPlay({ mode: 'chaos', hardness, people, computers })} />
-    </div>
+    </Party>
   );
 }

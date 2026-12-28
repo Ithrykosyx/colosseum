@@ -23,7 +23,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Block, Kind, Shape as BlockShape, Vec } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
-import { profileOf } from '@/vulcan/engine/shapes';
+import { profileOf, TURNED } from '@/vulcan/engine/shapes';
 import { split } from '@/vulcan/scene/cracks';
 import * as textures from '@/vulcan/scene/textures';
 
@@ -396,21 +396,7 @@ export class Workshop {
     );
     const made = new Group();
     const body = mesh(
-      this.shape('pot', () =>
-        lathe([
-          [0, -0.5],
-          [0.24, -0.5],
-          [0.27, -0.44],
-          [0.46, -0.1],
-          [0.5, 0.1],
-          [0.42, 0.27],
-          [0.24, 0.35],
-          [0.24, 0.42],
-          [0.3, 0.45],
-          [0.28, 0.5],
-          [0, 0.44],
-        ]),
-      ),
+      this.shape('pot', () => lathe([[0, -0.5], ...TURNED.vase, [0, 0.44]])),
       clay,
     );
     const stripe = mesh(
@@ -505,18 +491,7 @@ export class Workshop {
     const made = new Group();
     const bowl = mesh(
       this.shape('bowl', () =>
-        lathe([
-          [0, -0.5],
-          [0.42, -0.5],
-          [0.42, -0.42],
-          [0.14, -0.3],
-          [0.14, -0.1],
-          [0.5, 0.18],
-          [0.5, 0.3],
-          [0.42, 0.3],
-          [0.1, 0.05],
-          [0, 0.05],
-        ]),
+        lathe([[0, -0.5], ...TURNED.brazier, [0.42, 0.3], [0.1, 0.05], [0, 0.05]]),
       ),
       this.metal('#d9a24a'),
     );

@@ -12,8 +12,14 @@ import type { Power, Weapon } from '@/vulcan/engine/weapons';
  */
 export type Goal = 'gold' | 'duel' | 'spoils' | 'vigil' | 'tongs';
 
+/** The Cyclopes that players go by, each with a name, a color and a numeral. */
+export const CYCLOPES = [0, 1, 2, 3] as const;
+export type Cyclops = (typeof CYCLOPES)[number];
+
 export interface Player {
   bot: boolean;
+  /** Who they go by. Left out, it is the one that belongs to their place. */
+  cyclops?: Cyclops;
   /** Each can be used once. */
   powers: readonly Power[];
 }
@@ -50,6 +56,9 @@ export interface Result {
   /** Whether it ended because the sacred fire fell. */
   hearth: boolean;
 }
+
+export const cyclopsOf = ({ players }: Match, index: number): Cyclops =>
+  nth(players, index).cyclops ?? nth(CYCLOPES, index);
 
 /** What came of a turn. */
 export interface Tally {

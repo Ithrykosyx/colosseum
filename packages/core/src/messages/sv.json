@@ -16,6 +16,13 @@
     "search": "Sök",
     "none": "Inget matchar."
   },
+  "seats": {
+    "playedBy": "{name} spelas av",
+    "person": "Människa",
+    "computer": "Dator",
+    "remove": "Ta bort {name}",
+    "add": "Lägg till"
+  },
   "console": {
     "title": "Konsol",
     "command": "Kommando",
@@ -58,7 +65,9 @@
     "planned": "Planerad",
     "workshop": "Verkstaden",
     "workshopTitle": "Komponentbibliotek",
-    "workshopText": "Varje knapp, ikon och panel som används i Colosseum, byggd för hand.",
+    "workshopText": "Varje knapp, ikon och panel som används i Colosseum.",
+    "disclaimer": "Om användningen av AI",
+    "disclaimerText": "Artificiell intelligens (Claude Opus 5.6+) har använts i utvecklingen av alla appar i det här kodförrådet. Alla är till för att jag ska lära mig nya begrepp eller ha roligt med familjen. De är idéer som jag eller min familj har haft, blandade med verkliga begrepp och andra spel för att nå det avsedda resultatet. Jag har varken planer på eller lust att marknadsföra något av detta, och om jag gjorde det skulle jag hålla mig inom lagens gränser för skälig användning och anlita riktiga konstnärer för att skapa riktiga produkter. Jag varken tror på eller stöder marknadsföring av AI-genererade produkter. Generativ AI är ett gissel för den kreativa världen. Jag kan koda, jag saknar bara tiden att koda allt detta för hand. In från vänster ... AI. Allt jag skapar, med eller utan AI, är tänkt att vara öppen källkod (GitHub nedan) och skälig användning. Om du gillar mina idéer får du gärna ta koden och bygga vidare på dem själv. Jag skulle älska om någon av mina idéer blev ett helt projekt, med eller utan min medverkan.",
     "footprint": "På andra håll",
     "github": "GitHub",
     "githubText": "Källkod och andra projekt"
@@ -740,11 +749,6 @@
   "pallas": {
     "intro": "Lägg ut landet, gör anspråk på det och bygg i fred. När allt är utlagt kan ni sluta där eller gå i krig om det.",
     "nameOf": "Spelare {number}",
-    "playedBy": "Spelas av",
-    "person": "Människa",
-    "computer": "Dator",
-    "remove": "Ta bort {name}",
-    "add": "Lägg till",
     "length": "Längd",
     "lengths": {
       "short": "Kort",
@@ -1249,11 +1253,6 @@
       "3": "Guld"
     },
     "noMedal": "Ingen medalj än",
-    "people": "Människor",
-    "computers": "Datorer",
-    "playedBy": "Spelas av",
-    "person": "Människa",
-    "computer": "Dator",
     "castle": "Borg",
     "anyCastle": "Vilken som helst",
     "castleNumber": "Ritning {number}",
@@ -1393,6 +1392,7 @@
     "failed": "Står fortfarande",
     "failedHint": "Inga kast kvar. Leta efter det som håller upp resten.",
     "hearthFell": "Den heliga elden föll",
+    "youLose": "Du förlorade",
     "wins": "{name} vinner",
     "draw": "Ingen vinner ensam",
     "collected": "{count, plural, one {# guld} other {# guld}}",

@@ -8,7 +8,8 @@ import { Forge } from '@/vulcan/Forge';
 import { Gift } from '@/vulcan/Gift';
 import { LEVEL_IDS } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
-import { startMatch, type Result } from '@/vulcan/engine/match';
+import { startMatch, type Player, type Result } from '@/vulcan/engine/match';
+import { Menu } from '@/vulcan/Menu';
 import { honorsStore, keepBest, keepMedal, meet, metStore, strangers } from '@/vulcan/save';
 import { Verdict } from '@/vulcan/Verdict';
 import { Vulcan } from '@/vulcan/Vulcan';
@@ -62,10 +63,10 @@ it('opens the next level once there is a medal', () => {
   expect(screen.getByRole<HTMLButtonElement>('button', { name: /Kindling.*Silver/ }).disabled).toBe(
     false,
   );
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: /The colonnade/ }).disabled).toBe(
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: /The Colonnade/ }).disabled).toBe(
     false,
   );
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: /Greek fire/ }).disabled).toBe(true);
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: /Greek Fire/ }).disabled).toBe(true);
 });
 
 it('starts from nothing when the app is restarted', async () => {
@@ -77,7 +78,7 @@ it('starts from nothing when the app is restarted', async () => {
       <Vulcan />
     </AppShell>,
   );
-  const second = () => screen.getByRole<HTMLButtonElement>('button', { name: /The colonnade/ });
+  const second = () => screen.getByRole<HTMLButtonElement>('button', { name: /The Colonnade/ });
   expect(second().disabled).toBe(false);
   await user.click(screen.getByRole('button', { name: 'Open quick access' }));
   await user.click(screen.getByRole('button', { name: 'Restart this app' }));
@@ -88,7 +89,7 @@ it('starts from nothing when the app is restarted', async () => {
 
 it('keeps what a god lends a secret until the level is open', () => {
   open();
-  const vault = () => screen.getByRole('button', { name: /The vault/ }).textContent;
+  const vault = () => screen.getByRole('button', { name: /The Vault/ }).textContent;
   expect(vault()).toContain('still a secret');
   expect(vault()).not.toContain('Zeus');
   cleanup();
@@ -98,14 +99,30 @@ it('keeps what a god lends a secret until the level is open', () => {
   expect(vault()).not.toContain('still a secret');
 });
 
-it('counts the medals of each kind in a chapter', () => {
+it('counts a better medal as every lesser one in a chapter', () => {
   keepMedal('kindling', 3);
   keepMedal('colonnade', 3);
   keepMedal('steps', 1);
   open();
   const greece = within(screen.getByRole('region', { name: 'Chapter I Greece' }));
-  for (const count of ['1/15 Bronze', '0/15 Silver', '2/15 Gold']) greece.getByText(count);
+  for (const count of ['3/15 Bronze', '2/15 Silver', '2/15 Gold']) greece.getByText(count);
   within(screen.getByRole('region', { name: 'Chapter II Rome' })).getByText('0/15 Gold');
+});
+
+it('drops the count of a medal once every level has it, but never that of gold', () => {
+  const greece = LEVEL_IDS.slice(0, 15);
+  const counts = () => {
+    cleanup();
+    open();
+    const chapter = within(screen.getByRole('region', { name: 'Chapter I Greece' }));
+    return chapter.getAllByText(/^\d+\/15 /).map(({ textContent }) => textContent);
+  };
+  for (const id of greece) keepMedal(id, 1);
+  expect(counts()).toEqual(['0/15 Silver', '0/15 Gold']);
+  for (const id of greece) keepMedal(id, id === 'steps' ? 2 : 3);
+  expect(counts()).toEqual(['14/15 Gold']);
+  keepMedal('steps', 3);
+  expect(counts()).toEqual(['15/15 Gold']);
 });
 
 describe('the ways out of a level', () => {
@@ -150,6 +167,41 @@ it('shows each way to play', async () => {
   screen.getByRole('radio', { name: /Tongs/ });
   await user.click(modes.getByRole('button', { name: 'Chaos' }));
   screen.getByRole('radio', { name: /Inferno/ });
+});
+
+describe.each(['games', 'chaos'] as const)('who takes part in %s', (tab) => {
+  const names = () =>
+    screen.getAllByRole('button', { name: /^Remove/ }).map((each) => each.ariaLabel);
+
+  it('is one person at first, and everyone keeps their name when another leaves', async () => {
+    const onPlay = vi.fn();
+    render(
+      <I18nProvider>
+        <Menu tab={tab} onTab={vi.fn()} onPlay={onPlay} />
+      </I18nProvider>,
+    );
+    const last = screen.getByRole<HTMLButtonElement>('button', { name: 'Remove Brontes' });
+    expect(last.disabled).toBe(true);
+    const add = screen.getByRole<HTMLButtonElement>('button', { name: 'Add' });
+    for (let count = 0; count < 3; count++) await user.click(add);
+    expect(add.disabled).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Remove Steropes' }));
+    expect(names()).toEqual(['Remove Brontes', 'Remove Arges', 'Remove Pyracmon']);
+
+    const arges = screen.getByRole('group', { name: 'Arges is played by' });
+    await user.click(within(arges).getByRole('radio', { name: 'Person' }));
+    await user.click(screen.getByRole('button', { name: 'Begin' }));
+    expect(onPlay).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: tab,
+        seats: [
+          { cyclops: 0, bot: false },
+          { cyclops: 2, bot: false },
+          { cyclops: 3, bot: true },
+        ],
+      }),
+    );
+  });
 });
 
 it('says which god lends what, and which blocks are new', async () => {
@@ -239,4 +291,37 @@ it('keeps nothing of a level that was lost', () => {
   screen.getByText('Still standing');
   expect(honorsStore.get().medals).toEqual({});
   expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+});
+
+describe('the end of a duel', () => {
+  const person = { bot: false, powers: [] };
+  const bot = { bot: true, powers: [] };
+  const end = (players: readonly [Player, Player], winners: number[]) => {
+    const match = {
+      ...startMatch({ goal: 'duel', rounds: 20 }, players),
+      result: { winners, medal: null, hearth: false },
+    };
+    render(
+      <I18nProvider>
+        <Verdict
+          challenge={{ mode: 'duel', plan: 0, stuff: 'timber', players }}
+          match={match}
+          onAgain={vi.fn()}
+          onPlay={vi.fn()}
+          onLeave={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    return screen.getByRole('heading').textContent;
+  };
+
+  it.each([
+    ['a person beaten by a computer', [person, bot], [1], 'You Lose'],
+    ['a person who beat a computer', [person, bot], [0], 'Brontes wins'],
+    ['two people', [person, person], [1], 'Steropes wins'],
+    ['a winner who goes by another name', [person, { ...person, cyclops: 2 }], [1], 'Arges wins'],
+    ['nobody winning', [person, bot], [], 'Nobody wins alone'],
+  ] as const)('is called right for %s', (_, players, winners, title) => {
+    expect(end(players, [...winners])).toBe(title);
+  });
 });

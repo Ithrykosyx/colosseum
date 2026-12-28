@@ -7,6 +7,7 @@ import { AppIcon } from '@colosseum/ui/components/AppIcon';
 import { Badge } from '@colosseum/ui/components/Badge';
 import { ListRow } from '@colosseum/ui/components/ListRow';
 import { Meander } from '@colosseum/ui/components/Meander';
+import { Scroll } from '@colosseum/ui/components/Scroll';
 import { ChevronIcon, ColumnIcon, ICONS, LaurelIcon } from '@colosseum/ui/icons/icons';
 import { ArenaArt } from '@/hub/ArenaArt';
 import styles from '@/hub/Hub.module.css';
@@ -75,6 +76,12 @@ export function Hub() {
               ))}
             </span>
           </Link>
+        </section>
+
+        <section aria-label={t('disclaimer')}>
+          <Scroll title={t('disclaimer')} heading="h2">
+            <p className={styles.disclaimer}>{t('disclaimerText')}</p>
+          </Scroll>
         </section>
 
         <section aria-labelledby="footprint">

@@ -81,7 +81,7 @@ export function set(kind: Kind, at: Vec, size: Vec | number = 0.9, worth = 1): B
   const [w, h, d] = typeof size === 'number' ? [size, size, size] : size;
   return block(kind, [at[0], at[1] + h / 2, at[2]], [w, h, d], {
     worth,
-    shape: kind === 'fire' || kind === 'hearth' ? 'drum' : 'box',
+    shape: kind === 'fire' ? 'vase' : kind === 'hearth' ? 'brazier' : 'box',
   });
 }
 

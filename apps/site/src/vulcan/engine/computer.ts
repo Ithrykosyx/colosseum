@@ -4,7 +4,7 @@ import type { Vec } from '@/vulcan/engine/blocks';
 import { nth, pick } from '@/vulcan/engine/lists';
 import { tallyOf, type Goal, type Tally } from '@/vulcan/engine/match';
 import { minus } from '@/vulcan/engine/shapes';
-import { MOON_HEIGHTS, standAt, type View } from '@/vulcan/engine/view';
+import { MOON_HEIGHTS, postOf, standAt, within, type View } from '@/vulcan/engine/view';
 import { isCharged, type Power, type Shot, type Weapon } from '@/vulcan/engine/weapons';
 
 /** How far a computer's hand strays from the best throw it found, either way. */
@@ -31,6 +31,7 @@ export interface Plan {
   heat: number;
 }
 
+/** Which ways it tries where it may throw from anywhere. */
 const YAWS = [0, 30, -30, 60, -60, 110, -110, 150, -150, 180];
 
 /** What a turn is worth to whoever takes it. */
@@ -67,20 +68,25 @@ function* ideas(arena: Arena, situation: Situation, random: Random): Generator<P
   marks.push(...standing.filter((piece) => piece.block.kind === 'fire' && near(piece)));
   if (!marks.length) return;
 
+  const post = postOf(situation.goal, situation.own);
+  const yaws =
+    post.swing < 180 ? [0, -0.5, 0.5, -1, 1].map((share) => post.yaw + share * post.swing) : YAWS;
   for (let i = 0; ; i++) {
     const mark = pick(marks, random);
     const power =
       situation.drawn ??
       (i % 5 === 4 ? situation.powers[Math.floor(random() * situation.powers.length)] : undefined);
+    const weapon = power ?? 'hammer';
+    const view = {
+      yaw: pick(yaws, random),
+      height:
+        power === 'moon'
+          ? between(random, MOON_HEIGHTS.min, MOON_HEIGHTS.max)
+          : mark.at[1] + between(random, -1, 5),
+    };
     yield {
-      weapon: power ?? 'hammer',
-      view: {
-        yaw: pick(YAWS, random),
-        height:
-          power === 'moon'
-            ? between(random, MOON_HEIGHTS.min, MOON_HEIGHTS.max)
-            : mark.at[1] + between(random, -1, 5),
-      },
+      weapon,
+      view: within(post, view, weapon),
       to: mark.at,
       heat: (power && !isCharged(power)) || random() < 0.6 ? 1 : between(random, 0.55, 1),
     };

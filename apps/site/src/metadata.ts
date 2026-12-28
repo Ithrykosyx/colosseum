@@ -12,8 +12,12 @@ export const HIDDEN: Metadata['robots'] = {
 
 export const manifestName = (app: ShellApp) => `${app}.webmanifest`;
 
+/** Where the icons of an app are: the hub has the logo, and every app its own picture. */
+export const iconsOf = (app: ShellApp) => (app === 'hub' ? '/brand' : `/brand/${app}`);
+
 /** What the pages of an app say about themselves. `/brand` is the same on every subdomain. */
 export function describeApp(app: ShellApp, title: string, description: string): Metadata {
+  const icons = iconsOf(app);
   return {
     title,
     description,
@@ -21,10 +25,10 @@ export function describeApp(app: ShellApp, title: string, description: string): 
     manifest: `/brand/${manifestName(app)}`,
     icons: {
       icon: [
-        { url: '/brand/icon.svg', type: 'image/svg+xml' },
-        { url: '/brand/icon-192.png', type: 'image/png', sizes: '192x192' },
+        { url: `${icons}/icon.svg`, type: 'image/svg+xml' },
+        { url: `${icons}/icon-192.png`, type: 'image/png', sizes: '192x192' },
       ],
-      apple: '/brand/icon-180.png',
+      apple: `${icons}/icon-180.png`,
     },
   };
 }

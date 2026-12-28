@@ -14,8 +14,8 @@ import {
   type Standing,
 } from '@/vulcan/engine/match';
 import { lengthOf, minus } from '@/vulcan/engine/shapes';
-import { clampHeight, standAt, START, type View } from '@/vulcan/engine/view';
-import { isCharged, volleysOf, type Weapon } from '@/vulcan/engine/weapons';
+import { postOf, standAt, START, within, type View } from '@/vulcan/engine/view';
+import { isCharged, volleysOf, type Power, type Weapon } from '@/vulcan/engine/weapons';
 
 /**
  * - `opening`: a look around before the first turn, and `passing` between turns.
@@ -48,7 +48,7 @@ export interface Snapshot {
 
 /** Seconds from cold to white, and as long back again. */
 const HEATING = 1.5;
-const PAUSES = { opening: 1.6, passing: 1.4, settled: 0.7 };
+const PAUSES = { opening: 1.6, passing: 1.4, settled: 0.3 };
 /** Seconds after a throw until the next one may come, however much is still falling. */
 export const LONGEST = { alone: 5, together: 10 };
 /** Of each frame, for a computer to think in. */
@@ -80,8 +80,9 @@ export class Bout {
   private flown = 0;
   /** Whose throw it was that still has things falling. */
   private thrower = 0;
-  private thought: Generator<undefined, Plan | null> | null = null;
-  private pullThought: ReturnType<typeof choosePull> | null = null;
+  /** What a computer is thinking about, and then how it gets ready for what it came up with. */
+  private thought: Generator<undefined, () => void> | null = null;
+  private decided: (() => void) | null = null;
   private plan: Plan | null = null;
 
   constructor(setup: Setup) {
@@ -90,10 +91,10 @@ export class Bout {
     this.random = seeded(setup.seed);
     const top = Math.max(...setup.blocks.map(({ at, size }) => at[1] + size[1] / 2));
     this.middle = (this.arena.deck + top) / 2;
-    this.views = setup.players.map((_, index) => ({
-      yaw: setup.rules.goal === 'duel' ? (index === 0 ? 180 : 0) : 24,
-      height: clampHeight(this.middle + START),
-    }));
+    this.views = setup.players.map((_, player) => {
+      const post = postOf(setup.rules.goal, player);
+      return within(post, { yaw: post.yaw, height: this.middle + START });
+    });
     this.lastHeat = setup.players.map(() => null);
     this.aim = this.startingAim(0);
     this.current = {
@@ -122,8 +123,9 @@ export class Bout {
 
   /** The moon is only thrown from the sky, and whoever puts it down is back where they were. */
   get view(): View {
-    const { yaw, height } = nth(this.views, this.current.match.turn);
-    return { yaw, height: clampHeight(height, this.current.weapon) };
+    const { match, weapon } = this.current;
+    const view = nth(this.views, match.turn);
+    return within(postOf(match.rules.goal, match.turn), view, weapon);
   }
 
   /** Everywhere a throw would land, with the mark that is steered first. */
@@ -267,6 +269,7 @@ export class Bout {
     switch (phase) {
       case 'opening':
       case 'passing':
+        this.mull();
         if (this.clock > PAUSES[phase]) this.startTurn();
         return;
       case 'thinking':
@@ -284,7 +287,7 @@ export class Bout {
       }
       case 'flying':
         this.flown += passed;
-        if (!this.arena.settled) this.clock = 0;
+        if (!this.arena.calm) this.clock = 0;
         if (this.clock > PAUSES.settled || this.isLongEnough) this.finishTurn();
         return;
       case 'pulling':
@@ -317,17 +320,7 @@ export class Bout {
       this.change({ held: this.aimed() });
       return;
     }
-    if (match.rules.goal === 'tongs') this.pullThought = choosePull(this.arena, this.random);
-    else {
-      const situation = {
-        goal: match.rules.goal,
-        own: match.turn,
-        center: this.center,
-        powers: nth(match.left, match.turn),
-        drawn,
-      };
-      this.thought = consider(this.arena, situation, this.random);
-    }
+    if (!this.decided) this.thought ??= this.ponder(drawn);
     this.change({ phase: 'thinking', weapon: drawn ?? 'hammer', volley });
   }
 
@@ -338,36 +331,62 @@ export class Bout {
     return (isFirst ? nth(left, turn)[0] : undefined) ?? 'hammer';
   }
 
-  private think(): void {
-    const until = performance.now() + THINKING_MS;
-    while (performance.now() < until) {
-      if (this.pullThought) {
-        const next = this.pullThought.next();
-        if (!next.done) continue;
-        this.pullThought = null;
-        if (next.value) {
-          this.pulled = next.value.id;
-          this.look({ yaw: next.value.yaw, height: this.view.height });
-          this.aim = nth(this.arena.pieces, next.value.id).at;
-        }
-      } else if (this.thought) {
-        const next = this.thought.next();
-        if (!next.done) continue;
-        this.thought = null;
-        const best = next.value ?? {
+  /** Finds out what to throw or to pull, and gives back how to get ready for it. */
+  private *ponder(drawn?: Power): Generator<undefined, () => void> {
+    const { match } = this.current;
+    if (match.rules.goal === 'tongs') {
+      const pull = yield* choosePull(this.arena, this.random);
+      return () => {
+        if (!pull) return;
+        this.pulled = pull.id;
+        this.look({ yaw: pull.yaw, height: this.view.height });
+        this.aim = nth(this.arena.pieces, pull.id).at;
+      };
+    }
+    const situation = {
+      goal: match.rules.goal,
+      own: match.turn,
+      center: this.center,
+      powers: nth(match.left, match.turn),
+      drawn,
+    };
+    const best = yield* consider(this.arena, situation, this.random);
+    return () => {
+      this.plan = waver(
+        best ?? {
           view: this.view,
           weapon: this.current.weapon,
-          to: this.startingAim(this.current.match.turn),
+          to: this.startingAim(match.turn),
           heat: 1,
-        };
-        this.plan = waver(best, this.center, this.random);
-        this.change({ weapon: this.plan.weapon });
-        this.look(this.plan.view);
-        this.aim = this.plan.to;
-      } else break;
+        },
+        this.center,
+        this.random,
+      );
+      this.change({ weapon: this.plan.weapon });
+      this.look(this.plan.view);
+      this.aim = this.plan.to;
+    };
+  }
+
+  /** Thinks for a moment, if there is anything to think about. */
+  private mull(): void {
+    const until = performance.now() + THINKING_MS;
+    while (this.thought && performance.now() < until) {
+      const next = this.thought.next();
+      if (!next.done) continue;
+      this.thought = null;
+      this.decided = next.value;
+    }
+  }
+
+  private think(): void {
+    this.mull();
+    if (this.decided) {
+      this.decided();
+      this.decided = null;
       this.clock = 0;
     }
-    if (this.thought || this.pullThought || this.clock < LEAST_THOUGHT) return;
+    if (this.thought || this.clock < LEAST_THOUGHT) return;
     if (this.plan) {
       this.heatedFor = 0;
       this.change({ phase: 'heating' });
@@ -406,7 +425,7 @@ export class Bout {
     }
     const next = endTurn(match, this.spent, tally, this.standing());
     // A last throw is not lost while something may still fall.
-    if (next.result && !this.arena.settled && !tally.hearth && this.isAnythingUp) return;
+    if (next.result && !this.arena.calm && !tally.hearth && this.isAnythingUp) return;
     this.change({
       match: next,
       volley: 0,
@@ -415,6 +434,8 @@ export class Bout {
     if (next.result) return;
     this.aim = this.startingAim(next.turn);
     if (next.players.length === 1) this.startTurn();
+    // Nobody has to wait for a thought that can begin while the turn is passed on.
+    else if (nth(next.players, next.turn).bot) this.thought = this.ponder();
   }
 
   /** Whether another volley of the same throw could still bring something down. */
@@ -429,11 +450,9 @@ export class Bout {
       : standing.gold > 0;
   }
 
-  private look({ yaw, height }: View): void {
-    this.views[this.current.match.turn] = {
-      yaw,
-      height: clampHeight(height, this.current.weapon),
-    };
+  private look(view: Pick<View, 'yaw' | 'height'>): void {
+    const { match, weapon } = this.current;
+    this.views[match.turn] = within(postOf(match.rules.goal, match.turn), view, weapon);
   }
 
   private haul(): void {

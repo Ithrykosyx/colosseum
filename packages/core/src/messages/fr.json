@@ -16,6 +16,13 @@
     "search": "Rechercher",
     "none": "Aucun résultat."
   },
+  "seats": {
+    "playedBy": "Qui joue {name}",
+    "person": "Personne",
+    "computer": "Ordinateur",
+    "remove": "Retirer {name}",
+    "add": "Ajouter"
+  },
   "console": {
     "title": "Console",
     "command": "Commande",
@@ -58,7 +65,9 @@
     "planned": "Prévu",
     "workshop": "L’atelier",
     "workshopTitle": "Bibliothèque de composants",
-    "workshopText": "Chaque bouton, icône et panneau utilisé dans le Colisée, fait main.",
+    "workshopText": "Chaque bouton, icône et panneau utilisé dans le Colisée.",
+    "disclaimer": "Avertissement sur l’IA",
+    "disclaimerText": "L’intelligence artificielle (Claude Opus 5.6+) a servi au développement de toutes les applications de ce dépôt. Toutes sont destinées à me faire apprendre de nouveaux concepts ou à m’amuser en famille. Ce sont des idées de moi ou de ma famille, mêlées à des concepts réels et à d’autres jeux pour arriver au résultat voulu. Je n’ai ni le projet ni l’envie de commercialiser quoi que ce soit ici et, si je le faisais, je respecterais les limites légales de l’usage loyal et j’engagerais de vrais artistes pour créer de vrais produits. Je ne crois pas à la commercialisation de produits générés par l’IA, et je ne la cautionne pas. L’IA générative est un fléau pour le monde de la création. Je sais coder ; il me manque simplement le temps de coder tout cela à la main. Entre en scène... l’IA. Tout ce que je crée, avec ou sans IA, se veut open source (GitHub ci-dessous) et d’usage loyal. Si mes idées vous plaisent, n’hésitez pas à prendre le code et à les développer vous-même. J’adorerais que n’importe laquelle de mes idées devienne un projet à part entière, avec ou sans ma participation.",
     "footprint": "Ailleurs",
     "github": "GitHub",
     "githubText": "Code source et autres projets"
@@ -740,11 +749,6 @@
   "pallas": {
     "intro": "Posez les terres, revendiquez-les et bâtissez en paix. Une fois tout posé, arrêtez-vous là ou disputez-vous-les à la guerre.",
     "nameOf": "Joueur {number}",
-    "playedBy": "Joué par",
-    "person": "Personne",
-    "computer": "Ordinateur",
-    "remove": "Retirer {name}",
-    "add": "Ajouter",
     "length": "Durée",
     "lengths": {
       "short": "Courte",
@@ -1249,11 +1253,6 @@
       "3": "Or"
     },
     "noMedal": "Pas encore de médaille",
-    "people": "Personnes",
-    "computers": "Ordinateurs",
-    "playedBy": "Joué par",
-    "person": "Personne",
-    "computer": "Ordinateur",
     "castle": "Château",
     "anyCastle": "Au hasard",
     "castleNumber": "Plan {number}",
@@ -1393,6 +1392,7 @@
     "failed": "Toujours debout",
     "failedHint": "Plus de lancers. Cherchez ce qui soutient le reste.",
     "hearthFell": "Le feu sacré est tombé",
+    "youLose": "Vous avez perdu",
     "wins": "{name} l’emporte",
     "draw": "Personne ne l’emporte seul",
     "collected": "{count, plural, one {# d’or} other {# d’or}}",

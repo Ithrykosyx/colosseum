@@ -9,11 +9,18 @@ export function Scrolls({ children }: { children: ReactNode }) {
   return <div className={styles.scrolls}>{children}</div>;
 }
 
+interface ScrollProps {
+  title: string;
+  /** The level of its heading, which depends on what it lies under. */
+  heading?: 'h2' | 'h3';
+  children: ReactNode;
+}
+
 /** Parchment between two rods, the same in every theme. */
-export function Scroll({ title, children }: { title: string; children: ReactNode }) {
+export function Scroll({ title, heading: Heading = 'h3', children }: ScrollProps) {
   return (
     <section className={styles.scroll}>
-      <h3>{title}</h3>
+      <Heading className={styles.title}>{title}</Heading>
       {children}
     </section>
   );

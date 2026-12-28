@@ -39,7 +39,7 @@ import type { Theme } from '@colosseum/core/preferenceOptions';
 import type { Flying, Happening, Pose } from '@/vulcan/engine/arena';
 import { block, type Block, type Kind, type Vec } from '@/vulcan/engine/blocks';
 import { nth } from '@/vulcan/engine/lists';
-import { anvilHeight, EYE, HAND, lookedAt, RING, standAt } from '@/vulcan/engine/view';
+import { anvilHeight, EYE, HAND, lookedAt, standAt } from '@/vulcan/engine/view';
 import { MISSILES, QUAKE_RADIUS, type Weapon } from '@/vulcan/engine/weapons';
 import type { Bout } from '@/vulcan/bout';
 import { Armory, type Arm, type Flight } from '@/vulcan/scene/arms';
@@ -139,7 +139,7 @@ export class Stage {
   private readonly outline: LineSegments;
   /** Colors in what an ember would set on fire. */
   private readonly kindling: Mesh;
-  private readonly shown = { yaw: 0, height: 0, x: 0, z: 0, zoom: FOV.normal, moon: 0 };
+  private readonly shown = { yaw: 0, height: 0, ring: 0, x: 0, z: 0, zoom: FOV.normal, moon: 0 };
   /** How much lower the anvil stands than where things are really thrown from. */
   private sunk = 0;
   private zoom = FOV.normal;
@@ -225,12 +225,13 @@ export class Stage {
 
     this.rehearse(lent);
 
-    const { yaw, height } = bout.view;
+    const { yaw, height, ring } = bout.view;
     const [x, , z] = bout.center;
     // The first look sweeps in from the side.
     Object.assign(this.shown, {
       yaw: yaw + (calm ? 0 : 75),
       height: height + (calm ? 0 : 5),
+      ring,
       x,
       z,
     });
@@ -546,7 +547,7 @@ export class Stage {
     const angle = (shown.yaw * Math.PI) / 180;
     this.shake = Math.max(0, this.shake - seconds * 1.6);
     const jolt = this.calm ? 0 : this.shake ** 2 * 0.35;
-    const steep = Math.atan2(stand[1] - bout.middle, RING) + MOON_EYE.above;
+    const steep = Math.atan2(stand[1] - bout.middle, shown.ring) + MOON_EYE.above;
     const back = EYE.back + (Math.cos(steep) * MOON_EYE.away - EYE.back) * shown.moon;
     const up = EYE.up + (Math.sin(steep) * MOON_EYE.away - EYE.up) * shown.moon;
     camera.position.set(
@@ -567,7 +568,7 @@ export class Stage {
     const floats = !['hammer', 'moon'].includes(bout.snapshot().weapon);
     // The moon is looked at from further away, and hangs where it is thrown from.
     const rest = stand[1] - HAND;
-    this.sunk = (rest - anvilHeight(stand[1], bout.middle)) * (1 - shown.moon);
+    this.sunk = (rest - anvilHeight(stand[1], bout.middle, shown.ring)) * (1 - shown.moon);
     this.anvil.position.set(stand[0], rest - this.sunk + (floats ? LIFT : 0), stand[2]);
     this.anvil.rotation.y = angle;
     this.column.position.copy(this.anvil.position).y -= 1.5 * ANVIL_SCALE;
