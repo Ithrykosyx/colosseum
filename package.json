@@ -14,6 +14,7 @@
   "scripts": {
     "dev": "yarn workspace @colosseum/site dev",
     "build": "yarn workspace @colosseum/site build",
+    "deploy": "yarn build && yarn workspace @colosseum/site run deploy",
     "typecheck": "tsc --noEmit && yarn workspaces foreach --all --exclude colosseum run typecheck",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

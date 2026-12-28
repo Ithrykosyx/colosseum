@@ -20,6 +20,6 @@ DARkness uses Godot's Forward+ renderer, which [Godot cannot run in a browser](h
 
 ## Consequences
 
-- An export has no server, so the static host must route by hostname: `<id>.ithrykosyx.com/*` serves the export's `/<id>/*`, except `/_next/*` and `/brand/*` (the icons and manifests), which are the same on every hostname. The dev server does the same in `next.config.ts`. GitHub Pages cannot do this.
+- An export has no server, so the static host must route by hostname: `<id>.ithrykosyx.com/*` serves the export's `/<id>/*`, except `/_next/*` and `/brand/*` (the icons and manifests), which are the same on every hostname. The dev server does the same in `next.config.ts`. GitHub Pages cannot do this. [ADR 8](0008-hosting-on-cloudflare.md) says who does.
 - Local addresses mirror the real ones: `localhost:7777` for the hub and `<id>.localhost:7777` for each app. Browsers count these as separate sites, so preferences are saved per app locally, and the key vault has to ask for shared storage (see [ADR 2](0002-storage-and-api-keys.md)).
 - Two dependencies are held back until their lint plugins catch up. `.github/dependabot.yml` says which and why.

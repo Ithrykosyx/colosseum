@@ -52,5 +52,6 @@ Do not lower the baseline to get a change through. An `eslint-disable` needs a c
 1. Add it to `packages/core/src/apps.ts`, and to every message file under `apps`. Its `id` becomes its subdomain.
 2. Draw its icon in `packages/ui/src/icons/appIcons.tsx`.
 3. Put its code in `apps/site/src/<id>` and its pages in `apps/site/src/app/<id>`, following `erebus`. `RootDocument` supplies quick access, languages, themes and color vision modes.
+4. Add its address to `routes` in `apps/site/wrangler.json`, so that it can be reached online.
 
 Significant decisions are recorded in [`docs/adr`](docs/adr).

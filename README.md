@@ -2,7 +2,7 @@
 
 A home for my hobby projects: one interactive space where the things I've built over the years, and the things I want to build next, live together.
 
-Colosseum will eventually be hosted at `ithrykosyx.com`, where it will also link to the rest of my digital footprint.
+Colosseum is made to be hosted at `ithrykosyx.com`, where it will also link to the rest of my digital footprint.
 
 ## Intent
 
@@ -24,7 +24,7 @@ Colosseum will eventually be hosted at `ithrykosyx.com`, where it will also link
 
 ## Status
 
-Early days, and not hosted yet. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas, the demolition game Vulcan and the quiz Trivia work locally. This is the immediate intent, and I expect it to grow and change over time.
+Early days. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas, the demolition game Vulcan and the quiz Trivia work locally. This is the immediate intent, and I expect it to grow and change over time.
 
 ## Running it
 
@@ -54,6 +54,14 @@ To join a game of Trivia from a phone on the same Wi-Fi, open `http://<this comp
 | `packages/ui`   | Components, icons, themes and the quick-access bar              |
 | `packages/core` | App list, storage, preferences, AI keys and translations        |
 | `docs/adr`      | Why things are the way they are                                 |
+
+## Putting it online
+
+```sh
+yarn deploy
+```
+
+This builds the site and publishes it to Cloudflare, for whoever is signed in with `yarn workspace @colosseum/site wrangler login`. [ADR 8](docs/adr/0008-hosting-on-cloudflare.md) says how it is hosted.
 
 Before changing anything, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
