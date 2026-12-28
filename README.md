@@ -2,7 +2,7 @@
 
 A home for my hobby projects: one interactive space where the things I've built over the years, and the things I want to build next, live together.
 
-Colosseum is made to be hosted at `ithrykosyx.com`, where it will also link to the rest of my digital footprint.
+Colosseum lives at [ithrykosyx.com](https://ithrykosyx.com), where it will also link to the rest of my digital footprint.
 
 ## Intent
 
@@ -24,7 +24,7 @@ Colosseum is made to be hosted at `ithrykosyx.com`, where it will also link to t
 
 ## Status
 
-Early days. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas, the demolition game Vulcan and the quiz Trivia work locally. This is the immediate intent, and I expect it to grow and change over time.
+Early days. The hub, the shared component library, the horror game Erebus, the wallpaper maker Prometheus, the word game Mnemosyne, the journal Sophrosyne, the strategy game Pallas, the demolition game Vulcan and the quiz Trivia are online. This is the immediate intent, and I expect it to grow and change over time.
 
 ## Running it
 
