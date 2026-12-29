@@ -322,7 +322,7 @@ pallas.endings.conquest d5170e0a9a98
 pallas.endings.grey bf8819325f40
 pallas.endings.peace a58a7157a211
 pallas.exchange d60a318dd8a0
-pallas.fast a7a1a968a518
+pallas.fast 04247883aebb
 pallas.favorsHeld a030aa9608f1
 pallas.fewer b7e7722089ae
 pallas.fought a2df6437159e
@@ -377,6 +377,7 @@ pallas.help.city ed0cd7c1f4e7
 pallas.help.draw 7367ff179624
 pallas.help.field ef2ead972e7a
 pallas.help.hoplite 47ee09df599d
+pallas.help.market 9332b1802b61
 pallas.help.nobody 24de9252c100
 pallas.help.road 89ff37b090e7
 pallas.help.temple c18bf0121a79
@@ -389,7 +390,6 @@ pallas.hoplitesLeft 383ea1c97e03
 pallas.hoplitesOf 9e83689c0432
 pallas.howMany e2a6ff2c78fd
 pallas.idleRoad a670c1ae8d9e
-pallas.intro c42348c8a022
 pallas.itsNumber ffae6fe23454
 pallas.keepPlaying b0b47d01a067
 pallas.lands.farm 3457b1617fe5
@@ -406,8 +406,6 @@ pallas.march ce34c03b3212
 pallas.market 5238d9bd03d5
 pallas.missing 2352e1d83c65
 pallas.mode 4da22a362d38
-pallas.modeHints.chaos 30fcaaab9071
-pallas.modeHints.standard 774820d0b7e0
 pallas.modes.chaos 7a85303a3ef2
 pallas.modes.standard ef6691545d2c
 pallas.more 4da9ce812768
@@ -484,7 +482,9 @@ pallas.peace.soldiers.text 1bb70551c808
 pallas.peace.soldiers.title ce50afff5cb6
 pallas.peace.temples.text 76f39de091af
 pallas.peace.temples.title 68732f7b3f77
-pallas.peace.trade.text d69f7b9cccbd
+pallas.peace.together.text 7f30bf370aea
+pallas.peace.together.title 546e8434afa3
+pallas.peace.trade.text 85cb04097ae6
 pallas.peace.trade.title 9709653fc80c
 pallas.pieces.arms f826baa05bef
 pallas.pieces.city fc33f73246f4
@@ -492,7 +492,7 @@ pallas.pieces.hoplite e21111ff82af
 pallas.pieces.road a22e0b1fc3cc
 pallas.pieces.town 390f25134ba0
 pallas.placeSoldiers e77335ebe48c
-pallas.playing f47462f944e3
+pallas.playing 9613305c15e0
 pallas.points 6d050f0e7268
 pallas.propose 1cbd9e713d93
 pallas.protect bc213a363c2d
@@ -509,12 +509,12 @@ pallas.room.asked c882e9ff3bf6
 pallas.room.decides 78d733e0f99f
 pallas.room.isAway 0a5d1b2ad40d
 pallas.room.joined 69318b0c6a92
-pallas.room.online a1123b4b1b23
+pallas.room.online 2c69177b31a4
 pallas.room.onlineHint f1dbc0d77536
-pallas.room.openSeats ae79af03a8e2
+pallas.room.openSeats 7392cebbd4f4
 pallas.room.outdated bc1daaef90eb
-pallas.room.standIn 0913179b4391
-pallas.room.standsIn 332a25206aff
+pallas.room.standIn b293aa0d685f
+pallas.room.standsIn bd8ff4426ab2
 pallas.room.summary 063f28d2cd3b
 pallas.room.waitForStart 741ac8f4c21a
 pallas.rotate c3613b1704f5
@@ -531,6 +531,7 @@ pallas.someGoods 714f6de8a186
 pallas.spots.mine 8aa8c16ce3db
 pallas.spots.nobody 132a4d160082
 pallas.spots.theirs 2ac59530581b
+pallas.standardTiles 774820d0b7e0
 pallas.standings 01a7d04f79c5
 pallas.steps.build bdd254b65baa
 pallas.steps.claim 4ca41db02825
@@ -555,6 +556,7 @@ pallas.truce.refused 8597bf1778cd
 pallas.truce.until 807703317560
 pallas.turnLeft 7519d664e55a
 pallas.turnRight 9571b92b8877
+pallas.upTo 23adaa8fbc01
 pallas.upcoming c62fd1d6ec51
 pallas.verdict 6355e64a6fd8
 pallas.war.back.text daa9768e30e0
@@ -843,7 +845,7 @@ rooms.copied d12860c21e78
 rooms.elsewhere 65d67ed47e92
 rooms.endGame 8e3a81fe1b0c
 rooms.endGameSure 515c2a4011d9
-rooms.enter dc8659db6d41
+rooms.enter fd30fe681b4b
 rooms.full 022f19cbd323
 rooms.invitation d02f834fc6c1
 rooms.invite 6dc4bc80e87b
@@ -860,10 +862,11 @@ rooms.resume a2b3672f0b71
 rooms.started 38a6037c504b
 rooms.stay 08fd1de4b04d
 seats.add 9fd728c66c9a
-seats.computer 76ed42d22129
+seats.homunculus ed4daa1d7ec1
 seats.person 6007db63e18e
 seats.playedBy 42bacfdda6a9
 seats.remove e6a3c4a1250a
+seats.title efaab7cdf994
 select.none 32ab4da69c2b
 select.search 49c266baaaa7
 sophrosyne.add 9fd728c66c9a

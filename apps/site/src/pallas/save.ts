@@ -6,7 +6,7 @@ import { MODES } from '@/pallas/engine/tiles';
 import { lengthSchema, roomShape, type RoomGame } from '@/pallas/room/messages';
 
 /** Raise it when a rule changes, because an older game would no longer play out the same way. */
-export const RULES = 17;
+export const RULES = 18;
 
 export interface Saved {
   rules: typeof RULES;

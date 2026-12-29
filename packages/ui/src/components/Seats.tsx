@@ -7,7 +7,7 @@ import { IconButton } from '@colosseum/ui/components/IconButton';
 import styles from '@colosseum/ui/components/Seats.module.css';
 import { AddIcon, RemoveIcon } from '@colosseum/ui/icons/icons';
 
-const KINDS = ['person', 'computer'] as const;
+const KINDS = ['person', 'homunculus'] as const;
 
 interface SeatsProps<T extends { bot: boolean }> {
   seats: readonly T[];
@@ -27,15 +27,15 @@ interface SeatsProps<T extends { bot: boolean }> {
   onAdd?: () => void;
 }
 
-/** Who takes part in a game, and whether a person or the computer plays them. */
+/** Who takes part in a game, and whether a person or a homunculus plays them. */
 export function Seats<T extends { bot: boolean }>(props: SeatsProps<T>) {
   const { seats, keyOf, nameOf, show, noteOf, isKept, least, most, onChange, onAdd } = props;
   const t = useTranslations('seats');
   return (
-    <Card>
+    <Card title={t('title')}>
       <ul className={styles.seats}>
         {seats.map((seat, index) => {
-          const note = noteOf?.(seat) ?? (onChange ? null : t(seat.bot ? 'computer' : 'person'));
+          const note = noteOf?.(seat) ?? (onChange ? null : t(seat.bot ? 'homunculus' : 'person'));
           return (
             <li key={keyOf(seat)} data-motion="shown">
               <div>{show(seat, index)}</div>
@@ -45,11 +45,11 @@ export function Seats<T extends { bot: boolean }>(props: SeatsProps<T>) {
                   legend={t('playedBy', { name: nameOf(seat) })}
                   layout="columns"
                   options={KINDS.map((value) => ({ value, label: t(value) }))}
-                  value={seat.bot ? 'computer' : 'person'}
+                  value={seat.bot ? 'homunculus' : 'person'}
                   onChange={(kind) =>
                     onChange?.(
                       seats.map((each) =>
-                        each === seat ? { ...each, bot: kind === 'computer' } : each,
+                        each === seat ? { ...each, bot: kind === 'homunculus' } : each,
                       ),
                     )
                   }

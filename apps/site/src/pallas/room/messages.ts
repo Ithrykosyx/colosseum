@@ -54,7 +54,8 @@ const viewSchema = z.object({
   hostId: z.string(),
   /** The rules that the host plays by. A page of another version would see another game. */
   rules: z.number(),
-  offer: offerSchema.nullable(),
+  /** The latest of each player who has made any. */
+  offers: z.array(offerSchema),
   /** Some of the moves: all from `from` on, or as many as go into one message. */
   log: z.object({
     count: z.number().int().min(0),

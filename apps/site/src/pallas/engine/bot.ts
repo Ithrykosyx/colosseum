@@ -1,8 +1,9 @@
-import { areaOf, Board, boardOf, edgesAt, endsOf, lastLaid, turned } from '@/pallas/engine/board';
+import { areaOf, Board, boardOf, edgesAt, endsOf, turned } from '@/pallas/engine/board';
 import { play } from '@/pallas/engine/game';
 import {
   add,
   canRecruit,
+  canDeal,
   canTrade,
   citySites,
   claims,
@@ -148,7 +149,7 @@ function stake(game: Game): Action | null {
 
 function claim(game: Game): Action {
   const board = boardOf(game.tiles);
-  const last = lastLaid(game.tiles);
+  const last = game.laid ?? 0;
   const hoplites = hoplitesLeft(game, game.turn);
   const turnsLeft = game.deck.length / game.players.length;
   const worthOf = (side: number | 'temple') => {
@@ -260,7 +261,7 @@ function wishOf(game: Game, player: number): { give: Good; get: Good; spare: num
 
 /** One good for one that a computer would like from a person. It never deals with another computer. */
 export function proposal(game: Game): ActionOf<'barter'> | null {
-  if (game.phase !== 'build' || !canTrade(game)) return null;
+  if (game.phase !== 'build' || !canDeal(game) || !canTrade(game)) return null;
   const wish = wishOf(game, game.turn);
   if (!wish) return null;
   const partner = best(

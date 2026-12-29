@@ -5,6 +5,7 @@ import { NikeIcon } from '@colosseum/ui/icons/icons';
 import { Crest } from '@/pallas/Crest';
 import { hoplitesLeft } from '@/pallas/engine/peace';
 import { patronOf, total, type Game } from '@/pallas/engine/state';
+import { turnsIn } from '@/pallas/engine/turns';
 import { heldBy, strengthOf, truceOf } from '@/pallas/engine/war';
 import { gainsIn, useNames } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
@@ -84,7 +85,7 @@ function Standing(props: { game: Game; player: number | null; online?: Online | 
   );
   return (
     <li
-      data-turn={(game.phase === 'raid' ? null : game.turn) === player}
+      data-turn={player === null ? game.phase === 'raid' : turnsIn(game).includes(player)}
       data-gone={seat?.gone}
       {...handlers}
     >

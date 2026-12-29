@@ -74,7 +74,7 @@
   right: 200%;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (max-height: 30rem) {
   .drawer {
     --tab-height: 44px;
   }

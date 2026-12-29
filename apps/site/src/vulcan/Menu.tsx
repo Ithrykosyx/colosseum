@@ -237,12 +237,12 @@ function Duel({ onPlay }: { onPlay: Play }) {
                 hideLegend
                 legend={tSeats('playedBy', { name })}
                 layout="columns"
-                options={(['person', 'computer'] as const).map((value) => ({
+                options={(['person', 'homunculus'] as const).map((value) => ({
                   value,
                   label: tSeats(value),
                 }))}
-                value={bots[index] ? 'computer' : 'person'}
-                onChange={(kind) => setBots(swap(bots, index, kind === 'computer'))}
+                value={bots[index] ? 'homunculus' : 'person'}
+                onChange={(kind) => setBots(swap(bots, index, kind === 'homunculus'))}
               />
               <div className={styles.power}>
                 <WeaponIcon of={powers[index]} size={56} />
@@ -350,10 +350,12 @@ function Party({ seats, onSeats, onBegin, children }: PartyProps) {
         onChange={onSeats}
         onAdd={add}
       />
-      <div className={styles.form}>
-        {children}
-        <Begin onBegin={onBegin} />
-      </div>
+      <Card>
+        <div className={styles.form}>
+          {children}
+          <Begin onBegin={onBegin} />
+        </div>
+      </Card>
     </div>
   );
 }

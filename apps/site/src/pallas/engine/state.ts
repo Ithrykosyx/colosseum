@@ -11,10 +11,23 @@ import {
   type Tile,
 } from '@/pallas/engine/tiles';
 
-export const SEATS = { min: 2, max: 6 } as const;
+export const SEATS = { min: 2, max: 9 } as const;
 /** Tiles to draw. Any number would do; these make a short, a normal and a long game. */
 export const LENGTHS = { short: 36, standard: 54, long: 72 } as const;
 export type Length = keyof typeof LENGTHS;
+/** Chaos seats as many as there can be. Otherwise a short game has too few tiles for more than four. */
+export const mostSeats = (length: Length, mode: Mode): number =>
+  mode === 'chaos' ? SEATS.max : length === 'short' ? 4 : 6;
+/** What is left of the seats when there may be fewer: the last go first, but never a kept one. */
+export function trimSeats<T>(
+  seats: readonly T[],
+  most: number,
+  isKept: (seat: T) => boolean = () => false,
+): T[] {
+  const loose = seats.filter((seat) => !isKept(seat));
+  const lost = loose.slice(Math.max(0, loose.length - Math.max(0, seats.length - most)));
+  return seats.filter((seat) => !lost.includes(seat));
+}
 /** Hoplites that everyone has, and how many more can be won over. */
 export const PIECES = { hoplites: 7, extra: 3 } as const;
 /** How many of each a player has before the next costs double, and the one after that triple. */
@@ -33,7 +46,7 @@ export type Building = Exclude<keyof typeof PRICES, 'arms'>;
 export type Purchase = keyof typeof PRICES | 'hoplite';
 /** Of every good, for the first hoplite beyond those everyone has, the second and the third. */
 const RECRUITS = [3, 5, 7];
-/** Whoever plays later pays one less of these, by seat. */
+/** Whoever plays later pays one less of these, by seat. The last goes for all who come after. */
 const DISCOUNTS: readonly (readonly Good[])[] = [
   [],
   [],
@@ -46,7 +59,8 @@ const DISCOUNTS: readonly (readonly Good[])[] = [
 export function recruitPrice({ players }: Pick<Game, 'players'>, player: number): Hand | null {
   const each = RECRUITS[players[player]?.recruits ?? RECRUITS.length];
   if (each === undefined) return null;
-  const cost = (good: Good) => each - Number(DISCOUNTS[player]?.includes(good) ?? false);
+  const cost = (good: Good) =>
+    each - Number((DISCOUNTS[player] ?? DISCOUNTS.at(-1))?.includes(good) ?? false);
   return {
     wood: cost('wood'),
     stone: cost('stone'),
@@ -256,6 +270,17 @@ export interface Throw {
   rolls: [number, number][];
 }
 
+/** What someone is in the middle of, set aside while another player moves. */
+export interface Turn extends Pick<War, 'levy' | 'assault' | 'marched' | 'taken'> {
+  player: number;
+  phase: Phase;
+  drawn: Design | null;
+  laid: number | null;
+  asked: Deal[];
+  /** What came of their last move. */
+  news: News[];
+}
+
 export interface Game {
   /** In the order they play. */
   players: Player[];
@@ -268,11 +293,15 @@ export interface Game {
   deck: Design[];
   discs: number[];
   drawn: Design | null;
+  /** The tile that whoever's turn it is has laid in it. */
+  laid: number | null;
   roads: Record<string, number>;
   towns: Record<string, { player: number; city: boolean }>;
   hoplites: Hoplite[];
   deeds: Deed[];
   turn: number;
+  /** Turns that are played at the same time as that one. */
+  others: Turn[];
   /** Turns ended in peace, by anyone. */
   turns: number;
   phase: Phase;
@@ -306,40 +335,43 @@ const hex: z.ZodType<Hex> = z.object({
   r: z.number().int().min(-99).max(99),
 });
 
+/** `by` says whose move it is where several play at the same time. */
+const move = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) =>
+  z.object({ type: z.literal(type), by: seat.optional(), ...shape });
+
 /** Everything a player can do. A game is its set-up and a list of these, and nothing else. */
 export const actionSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('settle'), corner: key, edge: key }),
+  move('settle', { corner: key, edge: key }),
   /** `region` is closed land that nobody has. */
-  z.object({ type: z.literal('stake'), region: area }),
-  z.object({ type: z.literal('roll') }),
-  z.object({ type: z.literal('draw') }),
-  z.object({ type: z.literal('lay'), place: hex, turn: z.number().int().min(0).max(5) }),
+  move('stake', { region: area }),
+  move('roll', {}),
+  move('draw', {}),
+  move('lay', { place: hex, turn: z.number().int().min(0).max(5) }),
   /** `area` is a side of the tile just laid. */
-  z.object({
-    type: z.literal('claim'),
+  move('claim', {
     side: z.union([z.number().int().min(0).max(5), z.literal('temple')]).nullable(),
   }),
-  z.object({ type: z.literal('road'), edge: key }),
-  z.object({ type: z.literal('town'), corner: key }),
-  z.object({ type: z.literal('city'), corner: key }),
-  z.object({ type: z.literal('arm') }),
-  z.object({ type: z.literal('recruit') }),
-  z.object({ type: z.literal('exchange'), give: good, get: good }),
+  move('road', { edge: key }),
+  move('town', { corner: key }),
+  move('city', { corner: key }),
+  move('arm', {}),
+  move('recruit', {}),
+  move('exchange', { give: good, get: good }),
   /** Agreed by both before it is played. */
-  z.object({ type: z.literal('barter'), with: seat, give: hand, get: hand }),
+  move('barter', { with: seat, give: hand, get: hand }),
   /** The other player did not agree to that, and will not be asked again this turn. */
-  z.object({ type: z.literal('refuse'), with: seat, give: hand, get: hand }),
-  z.object({ type: z.literal('make-peace') }),
-  z.object({ type: z.literal('march-to-war') }),
-  z.object({ type: z.literal('levy'), region: area, count }),
-  z.object({ type: z.literal('invoke'), god: z.enum(GODS), regions: z.array(area).max(9) }),
-  z.object({ type: z.literal('strike'), from: area, to: area }),
-  z.object({ type: z.literal('occupy'), count }),
-  z.object({ type: z.literal('march'), from: area, to: area, count }),
+  move('refuse', { with: seat, give: hand, get: hand }),
+  move('make-peace', {}),
+  move('march-to-war', {}),
+  move('levy', { region: area, count }),
+  move('invoke', { god: z.enum(GODS), regions: z.array(area).max(9) }),
+  move('strike', { from: area, to: area }),
+  move('occupy', { count }),
+  move('march', { from: area, to: area, count }),
   /** Agreed by both before it is played. */
-  z.object({ type: z.literal('truce'), with: seat }),
-  z.object({ type: z.literal('raid') }),
-  z.object({ type: z.literal('end') }),
+  move('truce', { with: seat }),
+  move('raid', {}),
+  move('end', {}),
 ]);
 export type Action = z.infer<typeof actionSchema>;
 export type ActionOf<T extends Action['type']> = Extract<Action, { type: T }>;

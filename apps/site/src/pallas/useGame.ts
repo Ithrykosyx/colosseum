@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { play, replay } from '@/pallas/engine/game';
+import { seenBy } from '@/pallas/engine/turns';
 import { gainsIn, type Gain } from '@/pallas/news';
 import type { Action, Game, News } from '@/pallas/engine/state';
 import type { Saved } from '@/pallas/save';
@@ -30,7 +31,7 @@ export function useGame({ setup, actions }: Saved, keep: (actions: Action[]) => 
   });
 
   /** Plays moves in order, and stops at one the rules do not allow. Returns the game after them. */
-  function act(...moves: Action[]): Game {
+  function playAll(...moves: Action[]): Game {
     let { game } = table;
     const news: News[] = [];
     const played: Action[] = [];
@@ -55,5 +56,9 @@ export function useGame({ setup, actions }: Saved, keep: (actions: Action[]) => 
     return game;
   }
 
-  return { ...table, act };
+  return { ...table, playAll };
 }
+
+/** The game as one of those who play sees it, and the same one for as long as nothing happens. */
+export const useView = (game: Game, player: number): Game =>
+  useMemo(() => seenBy(game, player), [game, player]);

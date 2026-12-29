@@ -10,6 +10,7 @@ interface ChoiceGroupProps<T extends string> {
     hint?: string;
     lang?: string;
     picture?: ReactNode;
+    disabled?: boolean;
   }[];
   /** Null while nothing has been chosen. */
   value: T | null;
@@ -34,10 +35,10 @@ export function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>) {
           type="radio"
           name={name}
           checked={each === value}
-          disabled={disabled}
           onChange={() => onChange(each)}
           pictureAt={layout === 'list' ? 'start' : 'top'}
           {...option}
+          disabled={disabled || option.disabled}
         />
       ))}
     </fieldset>

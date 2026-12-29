@@ -17,9 +17,10 @@
     "none": "Nothing matches."
   },
   "seats": {
+    "title": "Contestants",
     "playedBy": "{name} is played by",
     "person": "Person",
-    "computer": "Computer",
+    "homunculus": "Homunculus",
     "remove": "Remove {name}",
     "add": "Add"
   },
@@ -28,7 +29,7 @@
     "opening": "Lighting the torches…",
     "join": "Join a room",
     "code": "Room code",
-    "enter": "Enter",
+    "enter": "Join",
     "badCode": "That is not a room code. It has six letters and digits.",
     "invite": "Send an invitation",
     "copied": "Link copied",
@@ -775,7 +776,6 @@
     "example": "such as {time}"
   },
   "pallas": {
-    "intro": "Lay the land, claim it, and build on it in peace. Once it has all been laid, stop there or go to war over it.",
     "nameOf": "Player {number}",
     "length": "Length",
     "lengths": {
@@ -784,6 +784,7 @@
       "long": "Long"
     },
     "tilesToLay": "About {count} tiles to lay",
+    "upTo": "For up to {count} players",
     "begin": "Begin",
     "map": "Map of the land",
     "turnLeft": "Turn the map left",
@@ -817,13 +818,13 @@
     "notKept": "Your browser would not save the game. It will be lost when you close this page.",
     "pass": "Pass the device to {name}.",
     "ready": "I am {name}",
-    "playing": "{name} is playing…",
+    "playing": "{count, plural, one {{name} is playing…} other {{name} are playing…}}",
     "actions": "Your move",
     "score": "Score",
     "scorePeace": "Points so far",
     "scoreWar": "Worth of the land held, out of {all}. Whoever holds all of it wins.",
     "chronicle": "Chronicle",
-    "fast": "Faster computer players",
+    "fast": "Faster homunculi",
     "newGame": "New game",
     "newGameSure": "Give up this game?",
     "keepPlaying": "Keep playing",
@@ -961,7 +962,7 @@
       },
       "trade": {
         "title": "Trade",
-        "text": "From your second turn, three of a good buy any other at the market, or two if you have led closed land that gives it. Players may trade as they agree, but the same offer can be made to a player only once a turn."
+        "text": "From your second turn, three of a good buy any other at the market, or two if you have led closed land that gives it. On Standard tiles players may also trade as they agree, but the same offer can be made to a player only once a turn."
       },
       "numbers": {
         "title": "Numbers",
@@ -978,6 +979,10 @@
       "soldiers": {
         "title": "Soldiers and hoplites",
         "text": "Soldiers wait for the war. On each of your rolls every one of them may learn something, and after {drill} lessons counts as two. You can also win over up to {extra} more hoplites. Later players pay a little less for those."
+      },
+      "together": {
+        "title": "Playing together",
+        "text": "With seven players or more on Chaos tiles, every second player takes their turn at the same time. With nine it is every third."
       },
       "last": {
         "title": "The last round",
@@ -1120,6 +1125,7 @@
       "city": "{city} points more, twice the goods of a town, and twice the soldiers in war. It takes the place of one of your towns.",
       "arms": "Kept back until war, when it joins your army on your first turn. Each time you roll it may learn something, and the higher the roll, the likelier. One who has learned all there is counts as two.",
       "trade": "Three of a good buy one of any other, or two if you have closed land that gives it. You can also deal with another player.",
+      "market": "Three of a good buy one of any other, or two if you have closed land that gives it.",
       "theirs": "This helps a rival and none of your own land.",
       "hoplite": "Another hoplite to claim land with, for good. There are three to be had, and each costs more than the last. Whoever plays later pays a little less.",
       "tradeLocked": "Trade opens on your second turn."
@@ -1157,10 +1163,7 @@
       "standard": "Standard",
       "chaos": "Chaos"
     },
-    "modeHints": {
-      "standard": "Lands in thirds, which fit together easily",
-      "chaos": "Lands down to sixths, which often fit nowhere"
-    },
+    "standardTiles": "Lands in thirds, which fit together easily",
     "grey": "the Grey",
     "opening": "Who goes first?",
     "openingTie": "A tie! They roll again.",
@@ -1217,15 +1220,15 @@
     "chance": "{chance, number, percent} to win",
     "dice": "{count, plural, one {# die} other {# dice}} +{bonus}",
     "room": {
-      "online": "Play Online",
+      "online": "Summon Rivals",
       "onlineHint": "People you invite join from their own phone or computer.",
-      "openSeats": "{count, plural, one {A seat is} other {# seats are}} waiting for someone to join. You can also let a computer play.",
+      "openSeats": "{count, plural, one {A seat is} other {# seats are}} waiting for someone to join. You can also let a homunculus play.",
       "joined": "Joined",
       "waitForStart": "The host begins the game.",
       "outdated": "This page and the host’s are of different versions. Reload both.",
       "isAway": "{name} is away. The game waits for them.",
-      "standIn": "Let a Computer Play",
-      "standsIn": "A computer plays until they return",
+      "standIn": "Let a Homunculus Play",
+      "standsIn": "A homunculus plays until they return",
       "asked": "Waiting for {name} to answer…",
       "summary": "Length: {length} · Tiles: {mode}",
       "decides": "{name} decides between war and peace."

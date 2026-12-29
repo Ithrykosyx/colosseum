@@ -184,7 +184,7 @@ it('builds only what can be paid for', () => {
 });
 
 it('trades only what both have', () => {
-  const ready: Game = { ...game(), phase: 'build', turns: 2 };
+  const ready: Game = { ...game(), mode: 'standard', phase: 'build', turns: 2 };
   const give = { ...EMPTY_HAND, wood: 1 };
   expect(
     play(ready, { type: 'barter', with: 1, give, get: { ...EMPTY_HAND, stone: 9 } }),
@@ -198,7 +198,7 @@ it('trades only what both have', () => {
 });
 
 it('lets the same offer be made to a player only once a turn', () => {
-  const ready: Game = { ...game(3), phase: 'last', turns: 3 };
+  const ready: Game = { ...game(3), mode: 'standard', phase: 'last', turns: 3 };
   for (const player of ready.players) player.hand = { ...EMPTY_HAND, food: 3, wool: 3 };
   const [food, wool] = [
     { ...EMPTY_HAND, food: 1 },
@@ -220,6 +220,28 @@ it('lets the same offer be made to a player only once a turn', () => {
   }
   const refused = must(ready, { type: 'refuse', ...deal });
   expect(refused.players).toEqual(ready.players);
+});
+
+it('leaves only the market to trade with on chaos tiles', () => {
+  const ready: Game = { ...rich({ stone: 4 }, { turns: 2 }), mode: 'chaos' };
+  const [give, get] = [
+    { ...EMPTY_HAND, stone: 1 },
+    { ...EMPTY_HAND, wood: 1 },
+  ];
+  ready.players = ready.players.map((player, index) =>
+    index === 0 ? { ...player, bot: true } : { ...player, bot: false, hand: get },
+  );
+  for (const phase of ['build', 'last'] as const) {
+    for (const type of ['barter', 'refuse'] as const) {
+      const deal = { type, with: 1, give, get };
+      expect(play({ ...ready, phase }, deal)).toBeNull();
+      expect(play({ ...ready, phase, mode: 'standard' }, deal)).not.toBeNull();
+    }
+    must({ ...ready, phase }, { type: 'exchange', give: 'stone', get: 'wood' });
+  }
+  // Nor does a computer player ask for anything.
+  expect(proposal({ ...ready, mode: 'standard' })).not.toBeNull();
+  expect(proposal(ready)).toBeNull();
 });
 
 it('pays land with a two for a twelve, and the other way around', () => {
@@ -469,6 +491,10 @@ it('sells three more hoplites for more each time, and for a little less to whoev
   expect(play(now, { type: 'recruit' })).toBeNull();
   expect(play(rich({ ...plenty, food: 2 }), { type: 'recruit' })).toBeNull();
 
+  // Nobody after the sixth pays more than they do.
+  const nine = game(9);
+  expect(recruitPrice(nine, 8)).toEqual(recruitPrice(nine, 5));
+
   const six = game(6);
   const goods = PATRONS.slice(0, 6).map((_, seat) => recruitPrice(six, seat));
   expect(goods.map((price) => [price?.gold, price?.food, price?.wool])).toEqual([
@@ -574,7 +600,7 @@ it('counts a soldier who has learned everything as two', () => {
 
 it('lets a computer player ask a person for a good, but never another computer', () => {
   const table = (isPerson: boolean): Game => {
-    const ready = rich({ stone: 4 }, { players: game(3).players, turns: 3 });
+    const ready = rich({ stone: 4 }, { mode: 'standard', players: game(3).players, turns: 3 });
     const hand = { ...EMPTY_HAND, wood: 3 };
     ready.players = ready.players.map((player, index) =>
       index === 0 ? { ...player, bot: true } : { ...player, hand, bot: index === 1 || !isPerson },

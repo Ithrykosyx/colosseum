@@ -50,7 +50,7 @@ export function Crossroads() {
         d="M346 260 384 206 0 236V224L388 196 392 172H408L412 196 800 224V236L416 206 454 260Z"
         fill="#8b7650"
       />
-      {[262, 538].map((x) => (
+      {[240, 560].map((x) => (
         <g key={x} transform={`translate(${x} 0)`}>
           <circle cy="148" r="74" fill={`url(#${id}-glow)`} />
           <path d="M-4 168H4L3 232H-3Z" fill="#6d4526" />

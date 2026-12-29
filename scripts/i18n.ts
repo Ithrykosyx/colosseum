@@ -22,12 +22,10 @@ export function flatten(tree: Tree, prefix = ''): Flat {
   ) as Flat;
 }
 
-/** Skips the text inside plural branches, which also follows an opening brace. */
+/** Each once, as languages differ in how many plural branches repeat it. Skips the text inside those. */
 function placeholders(message: string): string {
-  return [...message.matchAll(/\{\s*(\w+)\s*[,}]/g)]
-    .map((match) => match[1])
-    .sort()
-    .join();
+  const names = [...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1]);
+  return [...new Set(names)].sort().join();
 }
 
 /** What stops `translation` from being a complete, usable copy of `source`. */

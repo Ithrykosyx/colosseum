@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import { Board, isSliver } from '@/pallas/engine/board';
+import { neighbour, SIDES } from '@/pallas/engine/hex';
 import { homeland } from '@/pallas/engine/homeland';
 import { MODES } from '@/pallas/engine/tiles';
 
 const deal = { standard: 3, chaos: 4 };
 const landsOf = (mode: (typeof MODES)[number]) =>
-  Array.from({ length: 40 }, (_, seed) => homeland({ seed }, mode));
+  Array.from({ length: 40 }, (_, seed) => homeland({ seed }, mode, 6));
 
 it.each(MODES)('lays every %s homeland by the rules, all around its middle', (mode) => {
   for (const tiles of landsOf(mode)) {
@@ -38,6 +39,23 @@ it.each(MODES)('never closes land on a single tile of a %s homeland', (mode) => 
 
 it('is the same for the same seed, and another for each other one', () => {
   const lands = landsOf('standard');
-  expect(homeland({ seed: 3 }, 'standard')).toEqual(lands[3]);
+  expect(homeland({ seed: 3 }, 'standard', 6)).toEqual(lands[3]);
   expect(new Set(lands.map((tiles) => JSON.stringify(tiles))).size).toBe(lands.length);
+});
+
+it.each([7, 8, 9])('is larger for %i players, and lies by the same rules', (players) => {
+  for (let seed = 0; seed < 20; seed++) {
+    const tiles = homeland({ seed }, 'chaos', players);
+    expect(tiles).toHaveLength(players + 1);
+    const board = new Board(tiles);
+    expect(board.regions.filter(isSliver)).toEqual([]);
+    for (const tile of tiles) {
+      const beside = SIDES.map((side) => neighbour(tile, side));
+      const same = tiles.filter(
+        ({ q, r, number }) =>
+          number === tile.number && beside.some((each) => each.q === q && each.r === r),
+      );
+      expect(same).toEqual([]);
+    }
+  }
 });

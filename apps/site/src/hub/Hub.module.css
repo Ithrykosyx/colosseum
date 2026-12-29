@@ -20,10 +20,15 @@
   letter-spacing: 0.04em;
 }
 
+.heading p,
+.tag {
+  font-family: var(--font-display);
+  font-weight: 550;
+}
+
 .eyebrow {
   color: var(--accent);
   font-size: 0.85rem;
-  font-weight: 650;
 }
 
 .main {

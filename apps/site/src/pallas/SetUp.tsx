@@ -3,15 +3,23 @@ import { useTranslations } from 'use-intl';
 import { newCode } from '@colosseum/core/rooms';
 import { AppHeader } from '@colosseum/ui/components/AppHeader';
 import { Button } from '@colosseum/ui/components/Button';
+import { Card } from '@colosseum/ui/components/Card';
 import { Console } from '@colosseum/ui/components/Console';
 import { RoomEntry } from '@colosseum/ui/components/RoomEntry';
 import { Seats } from '@colosseum/ui/components/Seats';
-import { InviteIcon } from '@colosseum/ui/icons/icons';
+import { HeraldIcon } from '@colosseum/ui/icons/icons';
 import { RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { skipCommands } from '@/pallas/commands';
 import { skipPeace } from '@/pallas/engine/bot';
 import { newGame } from '@/pallas/engine/game';
-import { PATRONS, SEATS, type Length, type Patron } from '@/pallas/engine/state';
+import {
+  mostSeats,
+  PATRONS,
+  SEATS,
+  trimSeats,
+  type Length,
+  type Patron,
+} from '@/pallas/engine/state';
 import type { Mode } from '@/pallas/engine/tiles';
 import { Options } from '@/pallas/Options';
 import styles from '@/pallas/Pallas.module.css';
@@ -53,6 +61,12 @@ export function SetUp() {
     setSeats([...seats, { id, patron, bot: true }]);
   }
 
+  function resize(nextLength: Length, nextMode: Mode) {
+    setLength(nextLength);
+    setMode(nextMode);
+    setSeats(trimSeats(seats, mostSeats(nextLength, nextMode)));
+  }
+
   function begin(atWar: boolean) {
     const players = seats.map(({ patron, bot }) => ({ patron, bot }));
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
@@ -79,13 +93,7 @@ export function SetUp() {
     <div className={styles.page}>
       <AppHeader app="pallas" />
       <main>
-        <form
-          className={styles.setUp}
-          onSubmit={(event) => {
-            event.preventDefault();
-            begin(false);
-          }}
-        >
+        <div className={styles.setUp}>
           <div className={styles.options}>
             <Seats
               seats={seats}
@@ -104,20 +112,36 @@ export function SetUp() {
                 />
               )}
               least={SEATS.min}
-              most={SEATS.max}
+              most={mostSeats(length, mode)}
               onChange={setSeats}
               onAdd={add}
             />
           </div>
           <div className={styles.brief}>
-            <p>{t('intro')}</p>
-            <Options length={length} mode={mode} onLength={setLength} onMode={setMode} />
-            <Button type="submit" variant="grand" icon={<RULE_ICONS.helmet />}>
-              {t('begin')}
-            </Button>
+            <Card>
+              <form
+                className={styles.options}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  begin(false);
+                }}
+              >
+                <Options
+                  length={length}
+                  mode={mode}
+                  onLength={(next) => resize(next, mode)}
+                  onMode={(next) => resize(length, next)}
+                />
+                <Button type="submit" variant="grand" icon={<RULE_ICONS.helmet />}>
+                  {t('begin')}
+                </Button>
+              </form>
+            </Card>
+          </div>
+          <div className={styles.online}>
             <Button
               variant="quiet"
-              icon={<InviteIcon size={20} />}
+              icon={<HeraldIcon size={24} colored />}
               help={t('room.onlineHint')}
               onClick={openRoom}
             >
@@ -128,10 +152,8 @@ export function SetUp() {
                 {tRooms('resume', { code: own })}
               </Button>
             )}
+            <RoomEntry onEnter={setRoomCode} />
           </div>
-        </form>
-        <div className={styles.join}>
-          <RoomEntry onEnter={setRoomCode} />
         </div>
         <section className={styles.rules} aria-label={t('rules')}>
           <Rules atWar={false} />

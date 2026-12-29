@@ -7,13 +7,8 @@
 html {
   background: var(--bg);
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    'Hiragino Sans',
-    'Noto Sans JP',
-    sans-serif;
+  --font-text: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-family: var(--font-text);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   /* The edge of anything that can be used. Thinner, it breaks up around curves. */
@@ -42,7 +37,9 @@ p {
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5 {
   font-family: var(--font-display);
   line-height: 1.2;
   text-wrap: balance;
@@ -57,6 +54,22 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+/*
+ * Whatever is named, chosen or pressed looks carved. Whole sentences do not: this face has no
+ * lowercase, which makes them slow to read.
+ */
+button,
+label,
+legend,
+summary,
+output,
+th,
+dt,
+[role='option'] {
+  font-family: var(--font-display);
+  font-weight: 550;
 }
 
 :focus-visible {

@@ -17,9 +17,10 @@
     "none": "Inget matchar."
   },
   "seats": {
+    "title": "Tävlande",
     "playedBy": "{name} spelas av",
     "person": "Människa",
-    "computer": "Dator",
+    "homunculus": "Homunkulus",
     "remove": "Ta bort {name}",
     "add": "Lägg till"
   },
@@ -28,7 +29,7 @@
     "opening": "Tänder facklorna…",
     "join": "Gå med i ett rum",
     "code": "Rumskod",
-    "enter": "Gå in",
+    "enter": "Gå med",
     "badCode": "Det är ingen rumskod. Den har sex bokstäver och siffror.",
     "invite": "Skicka en inbjudan",
     "copied": "Länken är kopierad",
@@ -775,7 +776,6 @@
     "example": "till exempel {time}"
   },
   "pallas": {
-    "intro": "Lägg ut landet, gör anspråk på det och bygg i fred. När allt är utlagt kan ni sluta där eller gå i krig om det.",
     "nameOf": "Spelare {number}",
     "length": "Längd",
     "lengths": {
@@ -784,6 +784,7 @@
       "long": "Lång"
     },
     "tilesToLay": "Omkring {count} brickor att lägga",
+    "upTo": "För högst {count} spelare",
     "begin": "Börja",
     "map": "Karta över landet",
     "turnLeft": "Vrid kartan åt vänster",
@@ -817,13 +818,13 @@
     "notKept": "Webbläsaren kunde inte spara spelet. Det försvinner när du stänger sidan.",
     "pass": "Lämna över enheten till {name}.",
     "ready": "Jag är {name}",
-    "playing": "{name} spelar …",
+    "playing": "{count, plural, other {{name} spelar …}}",
     "actions": "Ditt drag",
     "score": "Poäng",
     "scorePeace": "Poäng hittills",
     "scoreWar": "Värdet av landet var och en håller, av {all}. Den som håller allt vinner.",
     "chronicle": "Krönika",
-    "fast": "Snabbare datorspelare",
+    "fast": "Snabbare homunkler",
     "newGame": "Nytt spel",
     "newGameSure": "Ge upp det här spelet?",
     "keepPlaying": "Fortsätt spela",
@@ -961,7 +962,7 @@
       },
       "trade": {
         "title": "Handel",
-        "text": "Från din andra tur köper tre av en vara vilken annan som helst på marknaden, eller två om du har lett slutet land som ger den. Spelare får byta som de vill. Samma erbjudande kan bara ges till en spelare en gång per drag."
+        "text": "Från din andra tur köper tre av en vara vilken annan som helst på marknaden, eller två om du har lett slutet land som ger den. På normala brickor får spelare också byta som de vill. Samma erbjudande kan bara ges till en spelare en gång per drag."
       },
       "numbers": {
         "title": "Nummer",
@@ -978,6 +979,10 @@
       "soldiers": {
         "title": "Soldater och hopliter",
         "text": "Soldater väntar på kriget. Vid varje slag du gör kan var och en lära sig något, och efter {drill} lärdomar räknas den som två. Du kan också värva upp till {extra} hopliter till. De som spelar senare betalar lite mindre."
+      },
+      "together": {
+        "title": "Spela samtidigt",
+        "text": "Är ni sju eller fler på Kaos-brickor har varannan spelare sin tur samtidigt. Är ni nio är det var tredje."
       },
       "last": {
         "title": "Sista rundan",
@@ -1120,6 +1125,7 @@
       "city": "{city} poäng till, dubbelt så mycket varor som en by och dubbelt så många soldater i krig. Den ersätter en av dina byar.",
       "arms": "Sparas till kriget, då den ansluter till din armé under din första tur. Varje gång du slår kan den lära sig något, och ju högre slag desto troligare. Den som lärt sig allt räknas som två.",
       "trade": "Tre av en vara köper en annan, eller två om du har slutit land som ger den. Du kan också göra upp med en annan spelare.",
+      "market": "Tre av en vara köper en annan, eller två om du har slutit land som ger den.",
       "theirs": "Det här hjälper en rival och inget av ditt eget land.",
       "hoplite": "En hoplit till att göra anspråk med, för gott. Det finns tre, och varje kostar mer än den förra. Den som spelar senare betalar lite mindre.",
       "tradeLocked": "Handeln öppnar på din andra tur."
@@ -1157,10 +1163,7 @@
       "standard": "Normal",
       "chaos": "Kaos"
     },
-    "modeHints": {
-      "standard": "Land i tredjedelar, som är lätta att passa ihop",
-      "chaos": "Land ner till sjättedelar, som ofta inte passar någonstans"
-    },
+    "standardTiles": "Land i tredjedelar, som är lätta att passa ihop",
     "grey": "de Grå",
     "opening": "Vem börjar?",
     "openingTie": "Lika! De slår igen.",
@@ -1217,15 +1220,15 @@
     "chance": "{chance, number, percent} chans att vinna",
     "dice": "{count, plural, one {# tärning} other {# tärningar}} +{bonus}",
     "room": {
-      "online": "Spela online",
+      "online": "Kalla på rivaler",
       "onlineHint": "De du bjuder in är med från sin egen mobil eller dator.",
-      "openSeats": "{count, plural, one {En plats väntar} other {# platser väntar}} på att någon ska gå med. En dator kan också spela.",
+      "openSeats": "{count, plural, one {En plats väntar} other {# platser väntar}} på att någon ska gå med. En homunkulus kan också spela.",
       "joined": "Här",
       "waitForStart": "Värden startar spelet.",
       "outdated": "Den här sidan och värdens är olika versioner. Ladda om båda.",
       "isAway": "{name} är borta. Spelet väntar.",
-      "standIn": "Låt en dator spela",
-      "standsIn": "En dator spelar tills de är tillbaka",
+      "standIn": "Låt en homunkulus spela",
+      "standsIn": "En homunkulus spelar tills de är tillbaka",
       "asked": "Väntar på svar från {name}…",
       "summary": "Längd: {length} · Brickor: {mode}",
       "decides": "{name} väljer mellan krig och fred."

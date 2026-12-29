@@ -1,12 +1,13 @@
 import { useTranslations } from 'use-intl';
 import { Button } from '@colosseum/ui/components/Button';
+import { Card } from '@colosseum/ui/components/Card';
 import { ConfirmButton } from '@colosseum/ui/components/ConfirmButton';
 import { Invitation } from '@colosseum/ui/components/Invitation';
 import { Seats } from '@colosseum/ui/components/Seats';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
 import { RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { Crest } from '@/pallas/Crest';
-import { PATRONS, SEATS } from '@/pallas/engine/state';
+import { mostSeats, PATRONS, SEATS } from '@/pallas/engine/state';
 import { Options } from '@/pallas/Options';
 import styles from '@/pallas/Pallas.module.css';
 import { PatronField } from '@/pallas/PatronField';
@@ -77,46 +78,53 @@ export function Lobby({ code, table, me, room, onLeave }: LobbyProps) {
           noteOf={noteOf}
           isKept={({ player }) => player === me}
           least={SEATS.min}
-          most={SEATS.max}
+          most={mostSeats(length, mode)}
           {...(host && { onChange: (next: Seat[]) => host.arrange({ seats: next }), onAdd: add })}
         />
+        <Invitation app="pallas" code={code} url={() => roomUrl(code)} art={<Shore />} />
       </div>
       <div className={styles.brief}>
-        <Invitation app="pallas" code={code} url={() => roomUrl(code)} art={<Shore />} />
-        {host ? (
-          <>
-            <Options
-              length={length}
-              mode={mode}
-              onLength={(next) => host.arrange({ length: next })}
-              onMode={(next) => host.arrange({ mode: next })}
-            />
-            {open > 0 && (
-              <StatusMessage tone="info">{t('room.openSeats', { count: open })}</StatusMessage>
+        <Card>
+          <div className={styles.options}>
+            {host ? (
+              <>
+                <Options
+                  length={length}
+                  mode={mode}
+                  people={seats.filter(({ player }) => player !== null).length}
+                  onLength={(next) => host.arrange({ length: next })}
+                  onMode={(next) => host.arrange({ mode: next })}
+                />
+                {open > 0 && (
+                  <StatusMessage tone="info">{t('room.openSeats', { count: open })}</StatusMessage>
+                )}
+                <Button
+                  variant="grand"
+                  icon={<RULE_ICONS.helmet />}
+                  disabled={open > 0}
+                  onClick={host.start}
+                >
+                  {t('begin')}
+                </Button>
+              </>
+            ) : (
+              <>
+                <p>
+                  {t('room.summary', { length: t(`lengths.${length}`), mode: t(`modes.${mode}`) })}
+                </p>
+                <StatusMessage tone="info">{t('room.waitForStart')}</StatusMessage>
+              </>
             )}
-            <Button
-              variant="grand"
-              icon={<RULE_ICONS.helmet />}
-              disabled={open > 0}
-              onClick={host.start}
-            >
-              {t('begin')}
-            </Button>
-          </>
-        ) : (
-          <>
-            <p>{t('room.summary', { length: t(`lengths.${length}`), mode: t(`modes.${mode}`) })}</p>
-            <StatusMessage tone="info">{t('room.waitForStart')}</StatusMessage>
-          </>
-        )}
-        <div className={styles.row}>
-          <ConfirmButton
-            label={tRooms(host ? 'closeRoom' : 'leave')}
-            question={tRooms(host ? 'closeRoomSure' : 'leaveSure')}
-            cancel={tRooms('stay')}
-            onConfirm={onLeave}
-          />
-        </div>
+            <div className={styles.row}>
+              <ConfirmButton
+                label={tRooms(host ? 'closeRoom' : 'leave')}
+                question={tRooms(host ? 'closeRoomSure' : 'leaveSure')}
+                cancel={tRooms('stay')}
+                onConfirm={onLeave}
+              />
+            </div>
+          </div>
+        </Card>
       </div>
     </div>
   );

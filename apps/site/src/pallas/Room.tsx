@@ -64,7 +64,7 @@ function Gathering({ code, table, onLeave }: GatheringProps) {
         // Moves that were taken back are not played backwards: the table is laid anew.
         key={`${room.seed} ${epoch}`}
         saved={{ rules: RULES, setup: setupOf(room, room.seed), actions: [...log] }}
-        online={{ table, me, link, seats: room.seats, offer: room.offer, log, kept }}
+        online={{ table, me, link, seats: room.seats, offers: room.offers, log, kept }}
         onLeave={onLeave}
       />
     );

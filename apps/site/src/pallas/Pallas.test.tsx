@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@colosseum/core/i18n';
@@ -15,6 +15,8 @@ import {
   type Action,
   type Game,
 } from '@/pallas/engine/state';
+import type { Mode } from '@/pallas/engine/tiles';
+import { seenBy, turnsIn } from '@/pallas/engine/turns';
 import { canTruce, heldBy, landOf, marches, targets, zoneOf } from '@/pallas/engine/war';
 import { Pallas } from '@/pallas/Pallas';
 import { gameStore, roomStore, saveGame } from '@/pallas/save';
@@ -39,14 +41,20 @@ function open() {
 }
 
 /** Saves a game that the computer has played, for everyone, up to some point. People go by turn. */
-function playUntil(isThere: (game: Game) => boolean, people: number[], count = 2, seed = 1) {
+function playUntil(
+  isThere: (game: Game) => boolean,
+  people: number[],
+  count = 2,
+  seed = 1,
+  mode: Mode = 'standard',
+) {
   const setup = {
     players: Array.from({ length: count }, (_, index) => ({
       patron: PATRONS[index] ?? 'pan',
       bot: true,
     })),
     length: 'short' as const,
-    mode: 'standard' as const,
+    mode,
     seed,
   };
   newGame(setup).opening.forEach(({ seat }, turn) => {
@@ -174,6 +182,34 @@ it('offers each player the patrons that nobody else has', async () => {
     { patron: 'persephone', bot: true },
     { patron: 'hestia', bot: true },
   ]);
+});
+
+it('seats as many as the length and the tiles allow, and takes the last ones away', async () => {
+  const { user } = open();
+  const add = screen.getByRole<HTMLButtonElement>('button', { name: 'Add' });
+  const choose = (name: RegExp) => user.click(screen.getByRole('radio', { name }));
+  const seated = () =>
+    screen.getAllByRole('combobox').map(({ textContent }) => textContent.toLowerCase());
+  const fill = async () => {
+    while (!add.disabled) await user.click(add);
+    return seated().length;
+  };
+  expect(await fill()).toBe(6);
+  const first = seated().slice(0, 4);
+  await choose(/^Short/);
+  expect(seated()).toEqual(first);
+  expect(add.disabled).toBe(true);
+  await choose(/^Chaos/);
+  expect(await fill()).toBe(9);
+  await choose(/^Long/);
+  expect(seated()).toHaveLength(9);
+  await choose(/^StandardLands/);
+  expect(seated()).toHaveLength(6);
+
+  await choose(/^Chaos/);
+  await fill();
+  await user.click(screen.getByRole('button', { name: 'Begin' }));
+  expect(gameStore.get()?.setup.players).toHaveLength(9);
 });
 
 it('has the rules at hand before the game begins', () => {
@@ -367,6 +403,45 @@ it('begins a trade with the best deal there is, for what is missing', () => {
     '3 Stone',
     'Food',
   ]);
+});
+
+it.each([
+  ['standard', 6],
+  ['chaos', 0],
+] as const)('keeps what is drawn on a turned tile upright on %s tiles only', (mode, count) => {
+  playUntil(({ phase }) => phase === 'explore', [0], 2, 1, mode);
+  const { container } = open();
+  expect(container.querySelector('[class*="spun"]')).not.toBeNull();
+  expect(container.querySelectorAll('[class*="spun"] [class*="upright"]')).toHaveLength(count);
+});
+
+it('titles the card of those who take part', () => {
+  open();
+  const card = within(screen.getByRole('region', { name: 'Contestants' }));
+  expect(card.getAllByRole('radio', { name: 'Person' }).length).toBeGreaterThan(1);
+});
+
+it('says nothing about chaos but its name', () => {
+  open();
+  const tiles = within(screen.getByRole('group', { name: 'Tiles' }));
+  expect(tiles.getByRole('radio', { name: /^Chaos/ }).closest('label')?.textContent).toBe('Chaos');
+});
+
+it('has nobody but the market to trade with on chaos tiles', async () => {
+  const at = ({ phase, turns }: Game) => phase === 'build' && turns === 2;
+  const game = playUntil(at, [0], 2, 1, 'chaos');
+  const [first] = game.players;
+  if (first) first.hand = { ...EMPTY_HAND, stone: 5 };
+  const act = vi.fn();
+  render(
+    <I18nProvider>
+      <Trade game={{ ...game, deeds: [] }} act={act} onBack={vi.fn()} />
+    </I18nProvider>,
+  );
+  expect(screen.queryByRole('combobox', { name: 'Trade with' })).toBeNull();
+  expect(shown('Offer')).toBe('3 Stone');
+  await userEvent.click(screen.getByRole('button', { name: 'Exchange' }));
+  expect(act).toHaveBeenCalledWith(expect.objectContaining({ type: 'exchange', give: 'stone' }));
 });
 
 it('keeps an offer for the next player, and makes it to each only once a turn', async () => {
@@ -653,7 +728,7 @@ class Silent {
 it('opens a room with the same seats, and leads back to it from its address', async () => {
   vi.stubGlobal('WebSocket', Silent);
   const { user, unmount } = open();
-  await user.click(screen.getByRole('button', { name: 'Play Online' }));
+  await user.click(screen.getByRole('button', { name: 'Summon Rivals' }));
   await screen.findByRole('region', { name: 'Invitation to Pallas' });
   const code = roomStore.get()?.code;
   expect(location.pathname).toBe(`/${code}`);
@@ -667,7 +742,7 @@ it('opens a room with the same seats, and leads back to it from its address', as
   const begin = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Begin' });
   await user.click(screen.getAllByRole('radio', { name: 'Person' })[0] ?? begin());
   expect(begin().disabled).toBe(true);
-  await user.click(screen.getAllByRole('radio', { name: 'Computer' })[0] ?? begin());
+  await user.click(screen.getAllByRole('radio', { name: 'Homunculus' })[0] ?? begin());
   await user.click(begin());
   await screen.findByRole('region', { name: 'Who goes first?' });
   // The game of the room is not the one on this device.
@@ -688,4 +763,77 @@ it('goes to a room whose code is typed, and back', async () => {
   await user.click(screen.getByRole('button', { name: 'Back' }));
   screen.getByRole('button', { name: 'Begin' });
   expect(location.pathname).toBe('/');
+});
+
+it('lets homunculi play while a person takes their time, each with a turn of their own', async () => {
+  const game = playUntil(({ phase }) => phase === 'roll', [0], 8, 5, 'chaos');
+  expect(turnsIn(game)).toEqual([0, 2, 4, 6]);
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  open();
+  const now = () => {
+    const saved = gameStore.get();
+    if (!saved) throw new Error('Nothing is saved');
+    return replay(saved.setup, saved.actions).game;
+  };
+  // All of them are named, and so is whoever comes after them.
+  expect(
+    within(screen.getByRole('list', { name: 'Next turns, in order' }))
+      .getAllByRole('listitem')
+      .map(({ textContent }) => textContent),
+  ).toEqual([1, 3, 5, 7].map((player) => nameIn(game, player)));
+  await act(() => vi.advanceTimersByTimeAsync(60_000));
+  // They have ended their turns, and wait for the person, who can still roll.
+  expect(turnsIn(now())).toEqual([0]);
+  expect(seenBy(now(), 0).phase).toBe('roll');
+  const [roll] = screen.getAllByRole('button', { name: 'Roll' });
+  if (roll) fireEvent.click(roll);
+  expect(gameStore.get()?.actions.at(-1)).toEqual({ type: 'roll', by: 0 });
+  vi.useRealTimers();
+});
+
+it('shows whose turn is on show, and not the tile that someone else has drawn', async () => {
+  const game = playUntil(({ phase }) => phase === 'roll', [0], 8, 5, 'chaos');
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const { container } = open();
+  // The name stands beside the crest it belongs to, before those of the others.
+  const name = screen
+    .getAllByText(nameIn(game, 0))
+    .find(({ tagName, parentElement }) => tagName === 'STRONG' && parentElement?.matches('header'));
+  expect(name?.previousElementSibling?.textContent).toBe(nameIn(game, 0));
+  expect(name?.nextElementSibling?.textContent).toBe(nameIn(game, 2));
+
+  const saved = () => {
+    const kept = gameStore.get();
+    return kept && replay(kept.setup, kept.actions).game;
+  };
+  for (let waited = 0; !saved()?.drawn && waited < 20_000; waited += 100) {
+    await act(() => vi.advanceTimersByTimeAsync(100));
+  }
+  expect(saved()?.drawn).toBeTruthy();
+  expect(container.querySelector('[class*="reveal"]')).toBeNull();
+  vi.useRealTimers();
+});
+
+it.each([
+  ['standard', /latestNews/],
+  ['chaos', /unseen/],
+] as const)('tells the latest news on %s tiles where it belongs', (mode, place) => {
+  playUntil(({ phase, turns }) => phase === 'roll' && turns > 3, [0], 2, 1, mode);
+  open();
+  const news = screen
+    .getAllByRole('status')
+    .find(({ parentElement }) => /latestNews|unseen/.test(parentElement?.className ?? ''));
+  // It is always there to be read out, but on chaos tiles it is not seen.
+  expect(news?.textContent).not.toBe('');
+  expect(news?.parentElement?.className).toMatch(place);
+});
+
+it('hands the device on between two people who play at the same time', async () => {
+  const game = playUntil(({ phase }) => phase === 'roll', [0, 2], 8, 5, 'chaos');
+  const { user } = open();
+  await user.click(screen.getByRole('button', { name: `I am ${nameIn(game, 0)}` }));
+  await user.click(screen.getAllByRole('button', { name: 'Roll' })[0] ?? document.body);
+  expect(gameStore.get()?.actions.some(({ type, by }) => type === 'roll' && by === 0)).toBe(true);
+  // The other one has their turn as soon as this one has ended theirs, and not before.
+  expect(screen.queryByRole('button', { name: `I am ${nameIn(game, 2)}` })).toBeNull();
 });

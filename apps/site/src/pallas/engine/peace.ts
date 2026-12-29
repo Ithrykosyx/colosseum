@@ -5,7 +5,6 @@ import {
   edgesAt,
   endsOf,
   isSliver,
-  lastLaid,
   tileOf,
   turned,
   type Region,
@@ -31,6 +30,7 @@ import {
   type News,
 } from '@/pallas/engine/state';
 import { hexKey, type Hex } from '@/pallas/engine/hex';
+import { beginTurns, groupOf, groupsOf, leaveTurn, turnTo } from '@/pallas/engine/turns';
 import {
   GOODS,
   isWalled,
@@ -175,21 +175,22 @@ export function isIdleRoad(game: Game, player: number, edge: string): boolean {
   );
 }
 
-const passTurn = (game: Game) => {
-  game.turn = (game.turn + 1) % game.players.length;
-};
+/** Begins the turns of those who play first, second or third in every round. */
+function openTurns(game: Game, group: number, phase: 'roll' | 'last'): void {
+  beginTurns(game, groupsOf(game)[group] ?? [], (player) =>
+    Object.assign(game, { turn: player, phase, drawn: null, laid: null, asked: [] }),
+  );
+}
 
 export function settle(game: Game, { corner, edge }: ActionOf<'settle'>): boolean {
   if (!isFree(game, corner) || !edgesAt(corner).includes(edge)) return false;
   if (boardOf(game.tiles).beside(edge).length === 0 || game.roads[edge] !== undefined) return false;
   game.towns[corner] = { player: game.turn, city: false };
   game.roads[edge] = game.turn;
-  passTurn(game);
-  if (Object.keys(game.towns).length < game.players.length) return true;
-  const isStaked = canStake(game);
-  game.phase = isStaked ? 'stake' : 'roll';
+  if (game.turn < game.players.length - 1) game.turn++;
   // Whoever chose last for their town now chooses first.
-  if (isStaked) game.turn = game.players.length - 1;
+  else if (canStake(game)) game.phase = 'stake';
+  else openTurns(game, 0, 'roll');
   return true;
 }
 
@@ -205,7 +206,7 @@ export function stake(game: Game, { region }: ActionOf<'stake'>): boolean {
   if (!stakes(game).some(({ id }) => id === region)) return false;
   game.hoplites.push({ player: game.turn, area: region, priest: false });
   closeLand(game);
-  if (game.turn === 0) game.phase = 'roll';
+  if (game.turn === 0) openTurns(game, 0, 'roll');
   else game.turn--;
   return true;
 }
@@ -274,7 +275,8 @@ export function roll(game: Game): boolean {
     report(game, { kind: 'gained', player, goods });
   });
   drill(game, number);
-  game.phase = 'draw';
+  // Others may have drawn the last one by now.
+  game.phase = game.deck.length > 0 ? 'draw' : 'build';
   return true;
 }
 
@@ -319,14 +321,15 @@ const LAKE = { lands: [], temple: null, number: null };
  * would fit, and those with something on every side that no tile left in the pile fits.
  */
 export function lakesAfter(game: Game, place: Hex, turn: number): Hex[] {
-  const { drawn, tiles, deck, mode } = game;
+  const { drawn, tiles, mode, others } = game;
   if (!drawn) return [];
+  const left = [...game.deck, ...others.flatMap((each) => each.drawn ?? [])];
   const laid = [...tiles, asLaid(drawn, place, turn)];
   const lakes: Hex[] = [];
   for (;;) {
     const board = new Board([...laid, ...lakes.map((lake) => ({ ...lake, ...LAKE }))]);
     const lost = board.frontier().filter((gap) => {
-      const designs = board.crowd(gap) === 6 ? deck : DECKS[mode];
+      const designs = board.crowd(gap) === 6 ? left : DECKS[mode];
       return !designs.some((design) => board.hasRoom(design, gap, TURN_STEP[mode]));
     });
     // A lake can be what closes the last side of another place.
@@ -366,6 +369,7 @@ export function lay(game: Game, { place, turn }: ActionOf<'lay'>): boolean {
   if (!drawn || !spot?.turns.includes(turn)) return false;
   // Before anyone is asked to claim, so that they see which land the water has closed.
   const lakes = lakesAfter(game, place, turn);
+  game.laid = game.tiles.length;
   game.tiles = [
     ...game.tiles,
     asLaid(drawn, place, turn, game.discs.pop() ?? null),
@@ -390,39 +394,42 @@ export function sharesIn(game: Game, region: Region): number[] {
 }
 
 /**
- * The sides of the last tile that a hoplite may stand on, one for each region. Land that this tile
+ * The sides of the tile just laid that a hoplite may stand on, one for each region. Land that this tile
  * began and closed at once is not among them, or it would pay for the rest of the game for nothing.
  */
 export function claims(game: Game): (number | 'temple')[] {
-  if (hoplitesLeft(game, game.turn) === 0) return [];
+  const { laid } = game;
+  if (laid === null || hoplitesLeft(game, game.turn) === 0) return [];
   const board = boardOf(game.tiles);
-  const last = lastLaid(game.tiles);
+  const settled = new Set(game.deeds.map(({ region }) => region));
   const seen = new Set<number>();
   const sides: (number | 'temple')[] = [];
   for (let side = 0; side < 6; side++) {
-    const region = board.region(areaOf(last, side));
+    const region = board.region(areaOf(laid, side));
     if (seen.has(region.id)) continue;
     seen.add(region.id);
-    if (!isSliver(region) && sharesIn(game, region).every((share) => share === 0)) sides.push(side);
+    if (isSliver(region) || settled.has(region.id)) continue;
+    if (sharesIn(game, region).every((share) => share === 0)) sides.push(side);
   }
-  if (game.tiles[last]?.temple) sides.push('temple');
+  if (game.tiles[laid]?.temple) sides.push('temple');
   return sides;
 }
 
 export function claim(game: Game, { side }: ActionOf<'claim'>): boolean {
+  const { laid } = game;
   if (side !== null) {
+    if (laid === null) return false;
     const board = boardOf(game.tiles);
-    const last = lastLaid(game.tiles);
     const allowed = claims(game).some(
       (each) =>
         each === side ||
         (typeof each === 'number' &&
           typeof side === 'number' &&
-          board.region(areaOf(last, each)) === board.region(areaOf(last, side))),
+          board.region(areaOf(laid, each)) === board.region(areaOf(laid, side))),
     );
     if (!allowed) return false;
     const priest = side === 'temple';
-    game.hoplites.push({ player: game.turn, area: areaOf(last, priest ? 0 : side), priest });
+    game.hoplites.push({ player: game.turn, area: areaOf(laid, priest ? 0 : side), priest });
   }
   finishLaying(game);
   return true;
@@ -562,6 +569,9 @@ export function recruit(game: Game): boolean {
 /** Nobody trades on their first turn, before they know what their land gives. */
 export const canTrade = ({ turns, players }: Game) => turns >= players.length;
 
+/** Whether players may trade with each other. On chaos tiles there is only the market. */
+export const canDeal = ({ mode }: Pick<Game, 'mode'>) => mode !== 'chaos';
+
 /** How many of a good buy one of any other: fewer for whoever closed a region that yields it. */
 export function rateOf(game: Game, player: number, good: Good): number {
   const board = boardOf(game.tiles);
@@ -592,8 +602,8 @@ export const wasAsked = ({ asked }: Game, deal: Deal): boolean =>
 /** Takes note of an offer, which can be made to a player only once in a turn. */
 export function ask(game: Game, { with: other, give, get }: Deal): boolean {
   const [who, them] = [game.players[game.turn], game.players[other]];
-  if (!canTrade(game) || !who || !them || who === them || total(give) === 0 || total(get) === 0)
-    return false;
+  if (!canDeal(game) || !canTrade(game) || !who || !them || who === them) return false;
+  if (total(give) === 0 || total(get) === 0) return false;
   if (!covers(who.hand, give) || wasAsked(game, { with: other, give, get })) return false;
   game.asked.push({ with: other, give, get });
   return true;
@@ -610,15 +620,42 @@ export function barter(game: Game, deal: ActionOf<'barter'>): boolean {
 }
 
 export function endTurn(game: Game): boolean {
-  passTurn(game);
-  game.asked = [];
+  const next = groupOf(game, game.turn) + 1;
+  const isLast = next === groupsOf(game).length;
   game.turns++;
-  if (game.phase === 'build') game.phase = game.deck.length > 0 ? 'roll' : 'last';
-  else if (game.turn === 0) {
+  if (leaveTurn(game)) return true;
+  if (game.phase === 'build')
+    openTurns(game, isLast ? 0 : next, game.deck.length > 0 ? 'roll' : 'last');
+  else if (!isLast) openTurns(game, next, 'last');
+  else {
+    game.turn = 0;
+    game.asked = [];
     scoreTheRest(game);
     game.phase = 'verdict';
   }
   return true;
+}
+
+/** What others are in the middle of may no longer be possible, now that a tile was laid or claimed. */
+export function catchUp(game: Game): void {
+  const { turn, news } = game;
+  const told: News[] = [];
+  for (const { player } of [...game.others]) {
+    turnTo(game, player);
+    const before = game.news;
+    game.news = [];
+    if (game.phase === 'explore' && game.drawn && spotsOf(game).length === 0) {
+      game.deck = [game.drawn, ...game.deck];
+      game.drawn = null;
+      game.phase = 'draw';
+    }
+    if (game.phase === 'draw' && game.deck.length === 0) game.phase = 'build';
+    if (game.phase === 'claim' && claims(game).length === 0) finishLaying(game);
+    told.push(...game.news);
+    game.news = before;
+  }
+  turnTo(game, turn);
+  game.news = [...news, ...told];
 }
 
 /** What stands open still pays, and the fields pay for the first time. */

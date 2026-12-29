@@ -37,8 +37,9 @@ export interface RoomTable extends Place<Message> {
   play: (moves: readonly Action[]) => void;
   /** Asks a person, and says what they answered. Null if it was called off, or came to nothing. */
   propose: (action: Proposal) => Promise<boolean | null>;
+  /** Calls off what was asked last. */
   withdraw: () => void;
-  answer: (isAgreed: boolean) => void;
+  answer: (offerId: number, isAgreed: boolean) => void;
   /** Null for guests. */
   host: RoomHost | null;
 }
@@ -56,12 +57,11 @@ export function answerTo(
   return new Promise((resolve) => {
     let isKnown = false;
     const look = () => {
-      const offer = get().room?.offer;
-      const isThis = offer?.id === id;
-      isKnown ||= isThis;
-      if (!isKnown || (isThis && offer.answer === null)) return;
+      const offer = get().room?.offers.find((each) => each.id === id);
+      isKnown ||= offer !== undefined;
+      if (!isKnown || offer?.answer === null) return;
       stop();
-      resolve(isThis ? offer.answer : null);
+      resolve(offer?.answer ?? null);
     };
     const stop = subscribe(look);
     look();

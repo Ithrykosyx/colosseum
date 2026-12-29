@@ -24,6 +24,8 @@
 
 .seats li > p {
   color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 550;
 }
 
 /* In line with the rows that can be taken away. */
@@ -53,7 +55,14 @@
 
   .seats li > fieldset {
     flex: 1 1 100%;
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    /* The longer name gets the wider place. */
+    grid-template-columns: auto auto;
     order: 1;
+  }
+
+  .seats li > fieldset label {
+    gap: 0.4rem;
+    padding-inline: 0.5rem;
+    font-size: 0.93rem;
   }
 }

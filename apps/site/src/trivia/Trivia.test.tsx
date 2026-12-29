@@ -53,7 +53,7 @@ it('says so when what was typed cannot be a room code', async () => {
   show();
   await userEvent.type(screen.getByLabelText('Your name'), 'Ada');
   await userEvent.type(screen.getByLabelText('Room code'), 'hello');
-  await press('Enter');
+  await press('Join');
   expect(screen.getByRole('alert').textContent).toBe(en.rooms.badCode);
 });
 

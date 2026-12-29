@@ -1,6 +1,7 @@
 import { areaOf, boardOf, endsOf, type Region } from '@/pallas/engine/board';
 import { chance, chanceToBeat, die, type Cast } from '@/pallas/engine/dice';
 import { hexKey, neighbour, SIDES, type Hex } from '@/pallas/engine/hex';
+import { beginTurns, groupOf, groupsOf, leaveTurn } from '@/pallas/engine/turns';
 import {
   MOST_WORKS,
   mustered,
@@ -199,7 +200,9 @@ function grantTo(game: Game, war: War, player: number): Zone | null {
   if (free) return free;
   const holdings = game.players.map((_, other) => heldBy(war, other));
   const [richest = []] = holdings.sort((a, b) => b.length - a.length);
-  if (richest.length <= WAR.fewestZones) return null;
+  // Nobody gives up land they need themselves, unless someone would be out before the war began.
+  const spared = heldBy(war, player).length > 0 ? WAR.fewestZones : 1;
+  if (richest.length <= spared) return null;
   return [...richest].sort((a, b) => a.worth - b.worth)[0] ?? null;
 }
 
@@ -328,6 +331,10 @@ function supplyOf(game: Game, { region, owner }: Zone): number {
 /** Zones that can still be taken this turn: one in the first round, and one more in each after. */
 export const conquestsLeft = ({ round, taken }: War) => Math.max(round - taken, 0);
 
+/** Someone is still moving in from there, or to there. Until they have, nobody else can. */
+const isBusy = ({ others }: Game, region: number) =>
+  others.some(({ assault }) => assault?.from === region || assault?.to === region);
+
 /** Where a zone may strike: any neighbor, or along a channel unless Poseidon forbids it. */
 export function targets(game: Game, region: number): number[] {
   const { war } = game;
@@ -337,7 +344,8 @@ export function targets(game: Game, region: number): number[] {
   const { land, sea } = waysFrom(game, region);
   return [...land, ...(isStormy(war) ? [] : sea)].filter((to) => {
     const owner = zoneOf(game, to)?.owner ?? null;
-    return owner !== zone.owner && !isAtTruce(war, owner, zone.owner) && !isShielded(war, to);
+    const isKept = isAtTruce(war, owner, zone.owner) || isShielded(war, to) || isBusy(game, to);
+    return owner !== zone.owner && !isKept;
   });
 }
 
@@ -612,8 +620,23 @@ function rest(zone: Zone, isSupplied: boolean): void {
   zone.works = Math.min(MOST_WORKS, zone.works + 1);
 }
 
-/** Starts the war, or the next player's turn in it. */
-export function beginTurn(game: Game, player: number): void {
+/** Begins the turns of the next who have any land, from that group on. False if there are none. */
+export function openTurns(game: Game, from: number): boolean {
+  const { war } = game;
+  const next = groupsOf(game)
+    .slice(from)
+    .map((group) => group.filter((player) => war && heldBy(war, player).length > 0))
+    .find((group) => group.length > 0);
+  if (next) beginTurns(game, next, (player) => beginTurn(game, player));
+  return next !== undefined;
+}
+/** Whoever has just lost all their land has no turn left to finish. */
+export function dropFallen(game: Game): void {
+  const { war, others } = game;
+  if (war) game.others = others.filter(({ player }) => heldBy(war, player).length > 0);
+}
+
+function beginTurn(game: Game, player: number): void {
   const { war } = game;
   if (!war) return;
   game.turn = player;
@@ -636,22 +659,19 @@ export function endWarTurn(game: Game): boolean {
   if (!war) return false;
   if (war.grey === 'beaten') returnGrey(game, war);
   endTruces(game, war);
-  const next = war.order
-    .slice(war.order.indexOf(game.turn) + 1)
-    .find((player) => heldBy(war, player).length > 0);
-  if (next !== undefined) beginTurn(game, next);
-  else if (war.grey === 'here' && heldBy(war, null).length > 0) wakeGrey(game, war);
+  const next = groupOf(game, game.turn) + 1;
+  if (leaveTurn(game) || openTurns(game, next)) return true;
+  if (war.grey === 'here' && heldBy(war, null).length > 0) wakeGrey(game, war);
   else beginRound(game, war);
   return true;
 }
 
 function beginRound(game: Game, war: War): void {
-  const [first] = standingIn(war);
   // The Grey may have left only two who still keep one.
   endTruces(game, war);
   war.round++;
   war.grey = 'here';
-  if (first !== undefined) beginTurn(game, first);
+  openTurns(game, 0);
 }
 
 const isGrey = ({ owner }: Zone) => owner === null;
@@ -786,6 +806,7 @@ export function raid(game: Game): boolean {
 
 function finish(game: Game, reason: Outcome['reason'], winner: number | null): void {
   game.outcome = { reason, winner };
+  game.others = [];
   game.phase = 'over';
 }
 
@@ -813,6 +834,7 @@ export function blessable(game: Game, god: God): number[] | null {
       owner !== null &&
       owner !== game.turn &&
       near.has(region) &&
+      !isBusy(game, region) &&
       !isAtTruce(war, owner, game.turn),
   );
   const regions = (zones: readonly Zone[]) => zones.map(({ region }) => region);

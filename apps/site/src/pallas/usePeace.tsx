@@ -4,21 +4,15 @@ import { Button } from '@colosseum/ui/components/Button';
 import { useTip } from '@colosseum/ui/hooks/useTip';
 import { CheckIcon, EqualsIcon, LockIcon, RotateIcon } from '@colosseum/ui/icons/icons';
 import { GOOD_ICONS, HopliteIcon, PIECE_ICONS, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
-import {
-  areaOf,
-  boardOf,
-  edgesAt,
-  lastLaid,
-  tileOf,
-  turned,
-  type Region,
-} from '@/pallas/engine/board';
+import { areaOf, boardOf, edgesAt, tileOf, turned, type Region } from '@/pallas/engine/board';
 import { hexKey, wrap } from '@/pallas/engine/hex';
+import { groupOf, groupsOf, turnsIn } from '@/pallas/engine/turns';
 import {
   canRecruit,
   claims,
   countOf,
   hoplitesLeft,
+  canDeal,
   hoplitesOf,
   isIdleRoad,
   lakesAfter,
@@ -362,7 +356,7 @@ export function usePeace({ game, act, step, asking }: DockProps): Dock & {
   }
 
   if (game.phase === 'claim') {
-    const last = lastLaid(game.tiles);
+    const last = game.laid ?? 0;
     const options = claims(game).map((side) => {
       const about =
         side === 'temple'
@@ -594,9 +588,13 @@ interface TurnButtonsProps {
 export function TurnButtons(props: TurnButtonsProps) {
   const { game, player, isActive, pursuit, onPursue, onEnd } = props;
   const t = useTranslations('pallas');
-  const second = game.players.length + player;
-  const isBreaking = game.turns === second && isActive;
-  const isLocked = game.turns < second || (game.turns === second && !isActive);
+  const [groups, at] = [groupsOf(game), groupOf(game, player)];
+  /** Turns that have ended before the second one of this player, whose lock breaks as it begins. */
+  const second = game.players.length + groups.slice(0, at).flat().length;
+  const isSecond = game.turns >= second && game.turns < second + (groups[at]?.length ?? 0);
+  const isBreaking = isSecond && isActive;
+  const isWaiting = isSecond && !isActive && turnsIn(game).includes(player);
+  const isLocked = game.turns < second || isWaiting;
   return (
     <div className={styles.slots}>
       <Button
@@ -613,7 +611,7 @@ export function TurnButtons(props: TurnButtonsProps) {
             )}
           </span>
         }
-        help={t(isLocked ? 'help.tradeLocked' : 'help.trade')}
+        help={t(isLocked ? 'help.tradeLocked' : canDeal(game) ? 'help.trade' : 'help.market')}
         disabled={!isActive || isLocked}
         aria-pressed={pursuit === 'trade'}
         onClick={() => onPursue(pursuit === 'trade' ? null : 'trade')}

@@ -6,6 +6,9 @@ import { createGuestEnd } from '@/rooms/guest';
 import type { Act } from '@/rooms/messages';
 import { createState } from '@/rooms/state';
 
+/** Made while others move too, and so not necessarily after the moves that were seen here. */
+const isBeside = ({ by }: Action) => by !== undefined;
+
 /**
  * A seat in somebody else's room. What is played here is shown at once, and taken back in the
  * rare case that the host does not have it.
@@ -23,6 +26,8 @@ export function createGuest({ id, send }: { id: string; send: Send }): RoomTable
   let confirmed: readonly Action[] = [];
   /** How many of them what is shown was last compared with. */
   let compared = 0;
+  /** Where several play at once, whether the host has yet to hear of a move made here. */
+  let isMoving = false;
   /** The latest offer made here, which the host may not have heard of yet. */
   let proposed: number | null = null;
   const end = createGuestEnd<RoomView, Deed>({
@@ -38,6 +43,7 @@ export function createGuest({ id, send }: { id: string; send: Send }): RoomTable
     const { room: before, log: shown, epoch } = get();
     const isNew = before?.seed !== room.seed;
     if (isNew) [confirmed, compared] = [[], 0];
+    isMoving = waiting.some(({ action }) => action.do === 'play' && isBeside(action.move));
     if (room.seed === null || room.rules !== RULES) {
       set({ room, log: null });
       return;
@@ -53,7 +59,10 @@ export function createGuest({ id, send }: { id: string; send: Send }): RoomTable
     const next = [
       ...confirmed,
       ...waiting.flatMap(({ action }) =>
-        action.do === 'play' && action.seed === room.seed && action.at >= confirmed.length
+        action.do === 'play' &&
+        action.seed === room.seed &&
+        action.at >= confirmed.length &&
+        !isBeside(action.move)
           ? [action.move]
           : [],
       ),
@@ -74,9 +83,11 @@ export function createGuest({ id, send }: { id: string; send: Send }): RoomTable
     choose: (patron) => end.act({ do: 'patron', patron }),
     play(moves) {
       const { room, log } = get();
-      if (!log || !room || room.seed === null) return;
+      if (!log || !room || room.seed === null || isMoving) return;
       const played = moves.map(inOrder);
-      set({ log: [...log, ...played] });
+      isMoving = played.some(isBeside);
+      // Others may have moved by the time it arrives, so only the host knows what comes of it.
+      if (!isMoving) set({ log: [...log, ...played] });
       for (const [n, move] of played.entries())
         end.act({ do: 'play', seed: room.seed, at: log.length + n, move });
     },
@@ -89,11 +100,14 @@ export function createGuest({ id, send }: { id: string; send: Send }): RoomTable
     withdraw() {
       if (proposed !== null) end.act({ do: 'withdraw', id: proposed });
     },
-    answer(isAgreed) {
+    answer(offerId, isAgreed) {
       const { room } = get();
-      if (!room?.offer) return;
-      set({ room: { ...room, offer: { ...room.offer, answer: isAgreed } } });
-      end.act({ do: 'answer', id: room.offer.id, isAgreed });
+      if (!room) return;
+      const offers = room.offers.map((each) =>
+        each.id === offerId ? { ...each, answer: isAgreed } : each,
+      );
+      set({ room: { ...room, offers } });
+      end.act({ do: 'answer', id: offerId, isAgreed });
     },
     host: null,
   };

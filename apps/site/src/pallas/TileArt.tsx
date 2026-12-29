@@ -80,7 +80,14 @@ export function TempleMark() {
 }
 
 /** The ground of a tile, without anything that was put on it. */
-export const TileArt = memo(function TileArt({ lands }: { lands: readonly Land[] }) {
+export const TileArt = memo(function TileArt({
+  lands,
+  isUpright,
+}: {
+  lands: readonly Land[];
+  /** Whether what stands on it stays upright however the tile is turned. */
+  isUpright: boolean;
+}) {
   return (
     <g className={styles.tile}>
       {LANDS.map((land) => {
@@ -103,7 +110,7 @@ export const TileArt = memo(function TileArt({ lands }: { lands: readonly Land[]
         return (
           land && (
             <g key={side} transform={`translate(${x} ${y})`}>
-              {SYMBOLS[land]}
+              <g className={isUpright ? styles.upright : undefined}>{SYMBOLS[land]}</g>
             </g>
           )
         );

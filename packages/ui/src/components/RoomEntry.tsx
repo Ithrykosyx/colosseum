@@ -6,6 +6,7 @@ import { Card } from '@colosseum/ui/components/Card';
 import styles from '@colosseum/ui/components/RoomEntry.module.css';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
 import { TextField } from '@colosseum/ui/components/TextField';
+import { JoinIcon } from '@colosseum/ui/icons/icons';
 
 /** For whoever was told the code of a room, and has no link to it. */
 export function RoomEntry(props: { disabled?: boolean; onEnter: (code: string) => void }) {
@@ -34,7 +35,7 @@ export function RoomEntry(props: { disabled?: boolean; onEnter: (code: string) =
             setBad(false);
           }}
         />
-        <Button type="submit" disabled={disabled}>
+        <Button type="submit" icon={<JoinIcon size={22} />} disabled={disabled}>
           {t('enter')}
         </Button>
       </form>

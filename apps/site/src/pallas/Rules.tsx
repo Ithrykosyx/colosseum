@@ -40,8 +40,8 @@ const PEACE = {
     limits: RULE_ICONS.ramp,
     trade: RULE_ICONS.scales,
     soldiers: HopliteIcon,
-    last: RULE_ICONS.hourglass,
   },
+  turn: { together: RULE_ICONS.tile, last: RULE_ICONS.hourglass },
 } as const satisfies Record<string, Record<string, Icon>>;
 const WAGED = {
   before: {

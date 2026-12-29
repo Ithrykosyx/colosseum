@@ -17,9 +17,10 @@
     "none": "No hay coincidencias."
   },
   "seats": {
+    "title": "Contendientes",
     "playedBy": "Quién juega con {name}",
     "person": "Persona",
-    "computer": "Ordenador",
+    "homunculus": "Homúnculo",
     "remove": "Quitar a {name}",
     "add": "Añadir"
   },
@@ -28,7 +29,7 @@
     "opening": "Encendiendo las antorchas…",
     "join": "Unirse a una sala",
     "code": "Código de la sala",
-    "enter": "Entrar",
+    "enter": "Unirse",
     "badCode": "Eso no es un código de sala. Tiene seis letras y cifras.",
     "invite": "Enviar una invitación",
     "copied": "Enlace copiado",
@@ -775,7 +776,6 @@
     "example": "por ejemplo, {time}"
   },
   "pallas": {
-    "intro": "Coloca el terreno, reclámalo y construye en paz. Cuando esté todo colocado, dejadlo ahí o id a la guerra por él.",
     "nameOf": "Jugador {number}",
     "length": "Duración",
     "lengths": {
@@ -784,6 +784,7 @@
       "long": "Larga"
     },
     "tilesToLay": "Unas {count} losetas por colocar",
+    "upTo": "Para {count} jugadores como máximo",
     "begin": "Empezar",
     "map": "Mapa del territorio",
     "turnLeft": "Girar el mapa a la izquierda",
@@ -817,13 +818,13 @@
     "notKept": "El navegador no ha podido guardar la partida. Se perderá al cerrar esta página.",
     "pass": "Pasa el dispositivo a {name}.",
     "ready": "Soy {name}",
-    "playing": "{name} está jugando…",
+    "playing": "{count, plural, one {{name} está jugando…} other {{name} están jugando…}}",
     "actions": "Tu jugada",
     "score": "Puntuación",
     "scorePeace": "Puntos hasta ahora",
     "scoreWar": "Valor de las tierras que tiene cada uno, de {all}. Gana quien las tenga todas.",
     "chronicle": "Crónica",
-    "fast": "Ordenador más rápido",
+    "fast": "Homúnculos más rápidos",
     "newGame": "Partida nueva",
     "newGameSure": "¿Abandonar esta partida?",
     "keepPlaying": "Seguir jugando",
@@ -961,7 +962,7 @@
       },
       "trade": {
         "title": "Comercio",
-        "text": "Desde tu segundo turno, tres de un bien compran cualquier otro en el mercado, o dos si has liderado una tierra cerrada que lo da. Los jugadores pueden comerciar como acuerden. La misma oferta solo puede hacerse a un jugador una vez por turno."
+        "text": "Desde tu segundo turno, tres de un bien compran cualquier otro en el mercado, o dos si has liderado una tierra cerrada que lo da. Con losetas normales, los jugadores también pueden comerciar como acuerden. La misma oferta solo puede hacerse a un jugador una vez por turno."
       },
       "numbers": {
         "title": "Números",
@@ -978,6 +979,10 @@
       "soldiers": {
         "title": "Soldados y hoplitas",
         "text": "Los soldados esperan a la guerra. En cada tirada tuya cada uno puede aprender algo, y tras {drill} lecciones cuenta por dos. También puedes ganarte hasta {extra} hoplitas más. Quienes juegan después pagan un poco menos."
+      },
+      "together": {
+        "title": "Jugar a la vez",
+        "text": "Con siete jugadores o más y losetas Caos, uno de cada dos juega su turno a la vez. Con nueve, uno de cada tres."
       },
       "last": {
         "title": "La última ronda",
@@ -1120,6 +1125,7 @@
       "city": "{city} puntos más, el doble de bienes que un pueblo y el doble de soldados en la guerra. Sustituye a uno de tus pueblos.",
       "arms": "Queda en reserva hasta la guerra, cuando se une a tu ejército en tu primer turno. Cada vez que tiras puede aprender algo, y más cuanto más alta la tirada. Quien lo ha aprendido todo cuenta por dos.",
       "trade": "Tres de un bien compran uno de otro, o dos si has cerrado una tierra que lo da. También puedes negociar con otro jugador.",
+      "market": "Tres de un bien compran uno de otro, o dos si has cerrado una tierra que lo da.",
       "theirs": "Esto ayuda a un rival y a ninguna tierra tuya.",
       "hoplite": "Otro hoplita para reclamar tierras, para siempre. Hay tres, y cada uno cuesta más que el anterior. Quien juega después paga un poco menos.",
       "tradeLocked": "El comercio se abre en tu segundo turno."
@@ -1157,10 +1163,7 @@
       "standard": "Normal",
       "chaos": "Caos"
     },
-    "modeHints": {
-      "standard": "Tierras en tercios, que encajan con facilidad",
-      "chaos": "Tierras de hasta un sexto, que a menudo no encajan"
-    },
+    "standardTiles": "Tierras en tercios, que encajan con facilidad",
     "grey": "los Grises",
     "opening": "¿Quién empieza?",
     "openingTie": "¡Empate! Tiran otra vez.",
@@ -1217,15 +1220,15 @@
     "chance": "{chance, number, percent} de ganar",
     "dice": "{count, plural, one {# dado} other {# dados}} +{bonus}",
     "room": {
-      "online": "Jugar en línea",
+      "online": "Convocar rivales",
       "onlineHint": "Quienes invites se unen desde su propio teléfono u ordenador.",
-      "openSeats": "{count, plural, one {Un puesto espera} other {# puestos esperan}} a que alguien se una. También puede jugar un ordenador.",
+      "openSeats": "{count, plural, one {Un puesto espera} other {# puestos esperan}} a que alguien se una. También puede jugar un homúnculo.",
       "joined": "Dentro",
       "waitForStart": "El anfitrión empieza la partida.",
       "outdated": "Esta página y la del anfitrión son de versiones distintas. Recargad las dos.",
       "isAway": "{name} no está. La partida espera.",
-      "standIn": "Que juegue un ordenador",
-      "standsIn": "Juega un ordenador hasta que vuelva",
+      "standIn": "Que juegue un homúnculo",
+      "standsIn": "Juega un homúnculo hasta que vuelva",
       "asked": "Esperando la respuesta de {name}…",
       "summary": "Duración: {length} · Losetas: {mode}",
       "decides": "{name} decide entre la guerra y la paz."

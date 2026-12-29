@@ -110,6 +110,8 @@
 
 .rank {
   justify-content: space-between;
+  font-family: var(--font-display);
+  font-weight: 550;
 }
 
 .drops {

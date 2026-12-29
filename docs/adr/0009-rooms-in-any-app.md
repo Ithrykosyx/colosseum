@@ -4,7 +4,7 @@
 
 ## Decision
 
-What let people play Trivia together ([ADR 7](0007-trivia-rooms-and-judging.md)) now belongs to no single app. Pallas uses it as well, so it can be played by up to six people, each on their own device.
+What let people play Trivia together ([ADR 7](0007-trivia-rooms-and-judging.md)) now belongs to no single app. Pallas uses it as well, so it can be played by up to nine people, each on their own device.
 
 ## Rooms
 
@@ -15,9 +15,9 @@ What let people play Trivia together ([ADR 7](0007-trivia-rooms-and-judging.md))
 ## Pallas
 
 - **Everyone follows one list of moves.** A game of Pallas is what it began with and every move since ([ADR 5](0005-pallas-rules-and-replay.md)), so that is all that is sent. The host's browser alone adds to the list. It checks that a move is by whoever's turn it is and that the rules allow it.
-- **A guest sees their own moves at once,** without waiting for the host. In the rare case that the host does not have a move, it is taken back.
+- **A guest sees their own moves at once,** without waiting for the host. In the rare case that the host does not have a move, it is taken back. Where several play at once ([ADR 5](0005-pallas-rules-and-replay.md)), a move is shown once the host has it, because others may have moved before it. Several offers can then be open at once too.
 - **Little is sent.** Each message repeats the last 24 moves, so a lost one is seldom missed. Whoever lacks more asks for them, and gets 200 at a time. In a simulation that lost three messages in ten, everyone still ended every game with the same moves.
-- **Trades and truces are asked on the other person's screen.** The host plays them only once that person has agreed. Nobody waits for an answer from someone who has gone.
+- **Trades and truces are asked on the other person's screen.** On Chaos tiles there are only truces. The host plays them only once that person has agreed. Nobody waits for an answer from someone who has gone.
 - **The person closest behind the leader decides whether there is war.** On one device people settle that by talking. If only the leader is a person, it is up to them.
 - **The host's browser plays for the computers.** If someone is away, the game waits, and the host can let a computer play for them until they are back.
 - **Nobody types a name.** Each goes by a god, as on one device, and following a link is all it takes to sit down.

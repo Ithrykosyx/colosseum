@@ -1,5 +1,6 @@
 import { DECKS, DISCS, type Mode } from '@/pallas/engine/tiles';
 import { die, shuffle } from '@/pallas/engine/dice';
+import { groupOf, groupsOf, turnsIn, turnTo } from '@/pallas/engine/turns';
 import { homeland } from '@/pallas/engine/homeland';
 import {
   arm,
@@ -7,6 +8,7 @@ import {
   barter,
   build,
   canStake,
+  catchUp,
   claim,
   draw,
   endTurn,
@@ -29,7 +31,7 @@ import {
   type Throw,
 } from '@/pallas/engine/state';
 import {
-  beginTurn,
+  dropFallen,
   endWarTurn,
   invoke,
   judge,
@@ -37,6 +39,7 @@ import {
   makePeace,
   march,
   occupy,
+  openTurns,
   raid,
   standingIn,
   strike,
@@ -106,16 +109,18 @@ export function newGame({ players, length, mode, seed }: Setup): Game {
       })),
     opening,
     mode,
-    tiles: homeland(dice, mode),
+    tiles: homeland(dice, mode, players.length),
     deck,
     discs: shuffle(dice, DISCS).slice(0, deck.length),
     seed: dice.seed,
     drawn: null,
+    laid: null,
     roads: {},
     towns: {},
     hoplites: [],
     deeds: [],
     turn: 0,
+    others: [],
     turns: 0,
     phase: 'settle',
     dice: null,
@@ -186,8 +191,7 @@ function perform(game: Game, action: Action): boolean {
     case 'make-peace':
       return makePeace(game);
     case 'march-to-war':
-      beginTurn(game, game.war?.order[0] ?? 0);
-      return true;
+      return openTurns(game, 0);
     case 'levy':
       return levy(game, action);
     case 'invoke':
@@ -211,11 +215,15 @@ function perform(game: Game, action: Action): boolean {
 
 /** The game after a move, or null if the rules do not allow it. The game given is left alone. */
 export function play(game: Game, action: Action): Game | null {
-  if (!ALLOWED[action.type].includes(game.phase)) return null;
   // Tiles are replaced and never changed, and what is known about them is kept by identity.
   const { tiles, ...rest } = game;
-  const next: Game = { ...structuredClone(rest), tiles, news: [] };
-  return perform(next, action) ? next : null;
+  const next: Game = { ...structuredClone(rest), tiles };
+  if (action.by !== undefined && !turnTo(next, action.by)) return null;
+  next.news = [];
+  if (!ALLOWED[action.type].includes(next.phase) || !perform(next, action)) return null;
+  if (next.war) dropFallen(next);
+  else if (next.others.length > 0) catchUp(next);
+  return next;
 }
 
 /** Whose turns come after this one, in order, and each of them once. */
@@ -225,14 +233,24 @@ export function upcoming(game: Game): number[] {
   const alive = war && standingIn(war);
   // The Grey come between two rounds.
   if (alive && phase === 'raid') return alive;
-  const order = alive ?? [...players.keys()];
-  const now = order.indexOf(turn);
-  const later = order.slice(now + 1);
-  const earlier = order.slice(0, now);
-  // Closed land is chosen in reverse, and then the first player rolls.
-  if (phase === 'stake') return [...earlier.reverse(), ...later];
-  if (phase === 'settle' && canStake(game)) return [...later, ...earlier.reverse()];
-  return phase === 'last' ? later : [...later, ...earlier];
+  const groups = groupsOf(game).map((group) =>
+    alive ? group.filter((player) => alive.includes(player)) : group,
+  );
+  if (phase === 'settle' || phase === 'stake') {
+    const order = groups.flat();
+    const later = [...players.keys()].slice(turn + 1);
+    const earlier = order.filter((player) => player < turn);
+    // Closed land is chosen in reverse, and then the first players roll.
+    if (phase === 'stake')
+      return [...earlier.sort((a, b) => b - a), ...order.filter((player) => player > turn)];
+    return [...later, ...(canStake(game) ? earlier.sort((a, b) => b - a) : earlier)];
+  }
+  const now = groupOf(game, turn);
+  const later = groups.slice(now + 1).flat();
+  if (phase === 'last') return later;
+  // Those who have ended their turn before the rest of their group come last.
+  const done = (groups[now] ?? []).filter((player) => !turnsIn(game).includes(player));
+  return [...later, ...groups.slice(0, now).flat(), ...done];
 }
 
 /** Plays a list of moves, and stops at the first that is not allowed. */

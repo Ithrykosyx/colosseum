@@ -17,9 +17,10 @@
     "none": "Aucun résultat."
   },
   "seats": {
+    "title": "Concurrents",
     "playedBy": "Qui joue {name}",
     "person": "Personne",
-    "computer": "Ordinateur",
+    "homunculus": "Homoncule",
     "remove": "Retirer {name}",
     "add": "Ajouter"
   },
@@ -28,7 +29,7 @@
     "opening": "On allume les torches…",
     "join": "Rejoindre une salle",
     "code": "Code de la salle",
-    "enter": "Entrer",
+    "enter": "Rejoindre",
     "badCode": "Ce n’est pas un code de salle. Il compte six lettres et chiffres.",
     "invite": "Envoyer une invitation",
     "copied": "Lien copié",
@@ -775,7 +776,6 @@
     "example": "par exemple {time}"
   },
   "pallas": {
-    "intro": "Posez les terres, revendiquez-les et bâtissez en paix. Une fois tout posé, arrêtez-vous là ou disputez-vous-les à la guerre.",
     "nameOf": "Joueur {number}",
     "length": "Durée",
     "lengths": {
@@ -784,6 +784,7 @@
       "long": "Longue"
     },
     "tilesToLay": "Environ {count} tuiles à poser",
+    "upTo": "Pour {count} joueurs au plus",
     "begin": "Commencer",
     "map": "Carte des terres",
     "turnLeft": "Tourner la carte à gauche",
@@ -817,13 +818,13 @@
     "notKept": "Votre navigateur n’a pas pu enregistrer la partie. Elle sera perdue à la fermeture de cette page.",
     "pass": "Passez l’appareil à {name}.",
     "ready": "Je suis {name}",
-    "playing": "{name} joue…",
+    "playing": "{count, plural, one {{name} joue…} other {{name} jouent…}}",
     "actions": "À vous de jouer",
     "score": "Score",
     "scorePeace": "Points pour l’instant",
     "scoreWar": "Valeur des terres tenues, sur {all}. Qui les tient toutes gagne.",
     "chronicle": "Chronique",
-    "fast": "Ordinateur plus rapide",
+    "fast": "Homoncules plus rapides",
     "newGame": "Nouvelle partie",
     "newGameSure": "Abandonner cette partie ?",
     "keepPlaying": "Continuer",
@@ -961,7 +962,7 @@
       },
       "trade": {
         "title": "Commerce",
-        "text": "Dès votre deuxième tour, trois exemplaires d’un bien en achètent un autre au marché, ou deux si vous avez dominé une terre fermée qui le donne. Les joueurs échangent comme ils l’entendent. Une même offre ne peut être faite à un joueur qu’une fois par tour."
+        "text": "Dès votre deuxième tour, trois exemplaires d’un bien en achètent un autre au marché, ou deux si vous avez dominé une terre fermée qui le donne. Avec les tuiles normales, les joueurs échangent aussi comme ils l’entendent. Une même offre ne peut être faite à un joueur qu’une fois par tour."
       },
       "numbers": {
         "title": "Numéros",
@@ -978,6 +979,10 @@
       "soldiers": {
         "title": "Soldats et hoplites",
         "text": "Les soldats attendent la guerre. À chacun de vos lancers, chacun peut apprendre ; après {drill} leçons, il compte pour deux. Vous pouvez aussi rallier jusqu’à {extra} hoplites de plus. Les derniers à jouer les paient un peu moins."
+      },
+      "together": {
+        "title": "Jouer ensemble",
+        "text": "À sept joueurs ou plus avec les tuiles Chaos, un joueur sur deux joue son tour en même temps. À neuf, un sur trois."
       },
       "last": {
         "title": "Le dernier tour",
@@ -1120,6 +1125,7 @@
       "city": "{city} points de plus, deux fois les biens d’un village et deux fois ses soldats en guerre. Elle remplace un de vos villages.",
       "arms": "Gardé en réserve jusqu’à la guerre, où il rejoint votre armée à votre premier tour. À chacun de vos lancers il peut apprendre, surtout si le résultat est élevé. Qui a tout appris compte pour deux.",
       "trade": "Trois exemplaires d’un bien en achètent un autre, ou deux si vous avez fermé une terre qui le donne. Vous pouvez aussi traiter avec un autre joueur.",
+      "market": "Trois exemplaires d’un bien en achètent un autre, ou deux si vous avez fermé une terre qui le donne.",
       "theirs": "Cela aide un rival, et aucune de vos terres.",
       "hoplite": "Un hoplite de plus pour revendiquer des terres, définitivement. Il y en a trois, chacun plus cher que le précédent. Qui joue plus tard paie un peu moins.",
       "tradeLocked": "Le commerce s’ouvre à votre deuxième tour."
@@ -1157,10 +1163,7 @@
       "standard": "Normales",
       "chaos": "Chaos"
     },
-    "modeHints": {
-      "standard": "Des terres en tiers, faciles à assembler",
-      "chaos": "Des terres jusqu’au sixième, souvent impossibles à caser"
-    },
+    "standardTiles": "Des terres en tiers, faciles à assembler",
     "grey": "les Gris",
     "opening": "Qui commence ?",
     "openingTie": "Égalité ! On relance.",
@@ -1217,15 +1220,15 @@
     "chance": "{chance, number, percent} de gagner",
     "dice": "{count, plural, one {# dé} other {# dés}} +{bonus}",
     "room": {
-      "online": "Jouer en ligne",
+      "online": "Convoquer des rivaux",
       "onlineHint": "Vos invités jouent depuis leur propre téléphone ou ordinateur.",
-      "openSeats": "{count, plural, one {Une place attend} other {# places attendent}} quelqu’un. Un ordinateur peut aussi jouer.",
+      "openSeats": "{count, plural, one {Une place attend} other {# places attendent}} quelqu’un. Un homoncule peut aussi jouer.",
       "joined": "Présent",
       "waitForStart": "L’hôte lance la partie.",
       "outdated": "Cette page et celle de l’hôte sont de versions différentes. Rechargez les deux.",
       "isAway": "{name} est absent. La partie attend.",
-      "standIn": "Laisser jouer un ordinateur",
-      "standsIn": "Un ordinateur joue jusqu’à son retour",
+      "standIn": "Laisser jouer un homoncule",
+      "standsIn": "Un homoncule joue jusqu’à son retour",
       "asked": "En attente de la réponse de {name}…",
       "summary": "Durée : {length} · Tuiles : {mode}",
       "decides": "{name} choisit entre la guerre et la paix."

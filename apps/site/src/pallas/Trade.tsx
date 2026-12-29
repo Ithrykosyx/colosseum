@@ -8,7 +8,7 @@ import { CheckIcon, CloseIcon, MinusIcon, PlusIcon } from '@colosseum/ui/icons/i
 import { GOOD_ICONS, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { Crest } from '@/pallas/Crest';
 import { wouldAccept } from '@/pallas/engine/bot';
-import { rateOf, wasAsked } from '@/pallas/engine/peace';
+import { canDeal, rateOf, wasAsked } from '@/pallas/engine/peace';
 import {
   covers,
   EMPTY_HAND,
@@ -110,30 +110,32 @@ export function Trade({ game, act, asking, onBack }: TradeProps) {
     );
   }
   return (
-    <div className={styles.trade} data-motion="shown">
-      <SelectField
-        label={t('tradeWith')}
-        value={partner}
-        options={[
-          { value: MARKET, label: t('market'), icon: <RULE_ICONS.market size={28} colored /> },
-          ...game.players.flatMap(({ patron }, player) =>
-            player === game.turn
-              ? []
-              : [
-                  {
-                    value: String(player),
-                    label: nameOf(player),
-                    icon: <Crest patron={patron} size={16} />,
-                  },
-                ],
-          ),
-        ]}
-        onChange={(value) => {
-          // What was put together stays, to be proposed to someone else.
-          setPartner(value);
-          setAnswer(null);
-        }}
-      />
+    <div className={styles.trade} data-motion="shown" data-players={canDeal(game) || undefined}>
+      {canDeal(game) && (
+        <SelectField
+          label={t('tradeWith')}
+          value={partner}
+          options={[
+            { value: MARKET, label: t('market'), icon: <RULE_ICONS.market size={28} colored /> },
+            ...game.players.flatMap(({ patron }, player) =>
+              player === game.turn
+                ? []
+                : [
+                    {
+                      value: String(player),
+                      label: nameOf(player),
+                      icon: <Crest patron={patron} size={16} />,
+                    },
+                  ],
+            ),
+          ]}
+          onChange={(value) => {
+            // What was put together stays, to be proposed to someone else.
+            setPartner(value);
+            setAnswer(null);
+          }}
+        />
+      )}
       {them ? (
         <>
           <GoodsPicker legend={t('give')} value={give} most={hand} onChange={change(setOffered)} />

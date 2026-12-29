@@ -146,6 +146,29 @@ export const InviteIcon = icon(
   </>,
 );
 
+/** The way into a temple. */
+export const JoinIcon = icon(
+  <>
+    <path d="M2.8 8.2 12 3l9.2 5.2ZM5.5 8.2v11.8M18.5 8.2v11.8M2.8 20.5h18.4" />
+    <path d="M12 20.5V12M8.8 15 12 11.8l3.2 3.2" />
+  </>,
+);
+
+const TRUMPET = 'M2.8 13.8 14.5 8 19 3l2.7 9.2-6.5-.7L3.6 15.8Z';
+const PENNANT = 'M6.5 14.7v7l2.8-1.9 2.8 1.9v-9';
+
+/** What a herald blows to call people together, with its pennant. */
+export const HeraldIcon = icon(
+  <>
+    <path d={TRUMPET} />
+    <path d={PENNANT} />
+  </>,
+  <>
+    <path d={PENNANT} fill="#c8402f" />
+    <path d={TRUMPET} fill="#f0c648" />
+  </>,
+);
+
 /** An arrow into a bowl. */
 export const SaveIcon = icon(
   <>
@@ -283,6 +306,8 @@ export const ICONS = {
   RemoveIcon,
   AddIcon,
   InviteIcon,
+  JoinIcon,
+  HeraldIcon,
   SaveIcon,
   ShuffleIcon,
   DropperIcon,

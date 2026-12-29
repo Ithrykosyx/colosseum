@@ -1,5 +1,5 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { useTranslations } from 'use-intl';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react';
+import { useFormatter, useTranslations } from 'use-intl';
 import type { LinkState } from '@colosseum/core/rooms';
 import { Button } from '@colosseum/ui/components/Button';
 import { Checkbox } from '@colosseum/ui/components/Checkbox';
@@ -24,6 +24,7 @@ import {
   type Phase,
 } from '@/pallas/engine/state';
 import { GOLDEN } from '@/pallas/engine/tiles';
+import { isShared, seenBy, turnsIn } from '@/pallas/engine/turns';
 import { LandMap } from '@/pallas/LandMap';
 import { numberName, useNames, useNews } from '@/pallas/news';
 import styles from '@/pallas/Pallas.module.css';
@@ -32,13 +33,14 @@ import { Pile } from '@/pallas/Pile';
 import { Rules } from '@/pallas/Rules';
 import type { RoomOffer, Seat } from '@/pallas/room/messages';
 import type { RoomTable } from '@/pallas/room/table';
-import { isComputer, moverOf, seatOf, turnOf } from '@/pallas/room/turns';
+import { isComputer, moversOf, seatOf, turnOf } from '@/pallas/room/turns';
 import { saveGame, type Saved } from '@/pallas/save';
 import { Score } from '@/pallas/Score';
 import { Standings } from '@/pallas/Standings';
 import { Rolled, ThrownDice, WaitingDice } from '@/pallas/ThrownDice';
 import { Offer } from '@/pallas/Trade';
-import { useGame } from '@/pallas/useGame';
+import { useGame, useView } from '@/pallas/useGame';
+import { usePace } from '@/pallas/usePace';
 import { isStill } from '@/pallas/useTally';
 import { HandView, Hoplites, TurnButtons, usePeace } from '@/pallas/usePeace';
 import { useWar, Verdict } from '@/pallas/useWar';
@@ -72,7 +74,7 @@ export interface Online {
   me: string;
   link: LinkState;
   seats: readonly Seat[];
-  offer: RoomOffer | null;
+  offers: readonly RoomOffer[];
   /** Every move so far. The table shows them as they come. */
   log: readonly Action[];
   kept: boolean;
@@ -88,7 +90,8 @@ export function Table({ saved, online, onLeave }: TableProps) {
   const t = useTranslations('pallas');
   const tRooms = useTranslations('rooms');
   const tApps = useTranslations('apps');
-  const { game, actions, news, chronicle, gains, kept, act } = useGame(
+  const format = useFormatter();
+  const { game, actions, news, chronicle, gains, kept, playAll } = useGame(
     saved,
     // In a room it is the host's own table that is kept.
     (all) => online !== undefined || saveGame(saved.setup, all),
@@ -98,7 +101,7 @@ export function Table({ saved, online, onLeave }: TableProps) {
   const [score, setScore] = useState(false);
   const [rules, setRules] = useState(false);
   /** Both drawers then come from the same side, and only one at a time. */
-  const isNarrow = useMedia('(max-width: 40rem)');
+  const isNarrow = useMedia('(max-width: 40rem), (max-height: 30rem)');
   const [fast, setFast] = useState(false);
   const [seated, setSeated] = useState<number | null>(null);
   const [throwing, setThrowing] = useState<Throwing | null>(null);
@@ -106,9 +109,10 @@ export function Table({ saved, online, onLeave }: TableProps) {
   const [stage, setStage] = useState<'opening' | 'arriving' | 'playing'>(
     saved.actions.length === 0 ? 'opening' : 'playing',
   );
-  const [offer, setOffer] = useState<ActionOf<'barter' | 'truce'> | null>(null);
-  /** The last turn in which a computer player made up its mind about asking for something. */
-  const considered = useRef(-1);
+  /** What a computer player has asked of a person on this device. */
+  const [wish, setWish] = useState<Pick<RoomOffer, 'by' | 'action'> | null>(null);
+  /** The last turn in which each computer player made up its mind about asking for something. */
+  const considered = useRef(new Map<number, number>());
   /** The round in which each computer player last offered a truce. */
   const offered = useRef(new Map<number, number>());
 
@@ -116,42 +120,58 @@ export function Table({ saved, online, onLeave }: TableProps) {
     online ? isComputer(game, online.seats, player) : (game.players[player]?.bot ?? false);
   const people = [...game.players.keys()].filter((player) => !isPlayedByComputer(player));
   const isOver = game.phase === 'over';
+  const me = online ? turnOf(game, online.seats, online.me) : null;
+  const playing = turnsIn(game);
+  /** Several turns at once: only the own ones are then waited for, and the rest is shown as it comes. */
+  const isTogether = isShared(game);
+  const awaited = online
+    ? moversOf(game, online.seats)
+    : playing.filter((player) => !isPlayedByComputer(player));
+  /** Whose turn is on show: the own one, or else someone's who may need a computer to stand in. */
+  const turn =
+    [me, seated].find((player) => player !== null && awaited.includes(player)) ??
+    awaited.find((player) => online && seatOf(game, online.seats, player)?.gone) ??
+    awaited[0] ??
+    playing[0] ??
+    game.turn;
+  const view = useView(game, turn);
   const isBotsMove =
     !isOver &&
     (game.phase === 'raid' ||
-      (game.phase === 'verdict' ? people.length === 0 : isPlayedByComputer(game.turn)));
-  const me = online ? turnOf(game, online.seats, online.me) : null;
+      (game.phase === 'verdict' ? people.length === 0 : isPlayedByComputer(turn)));
   /** Who is waited for in a room, when it is not whoever looks at this. */
-  const mover = online ? moverOf(game, online.seats) : null;
-  const other = mover === me ? null : mover;
+  const other = !online || awaited.length === 0 || turn === me ? null : turn;
   /** Moves that are known but not shown yet. */
   const behind = online ? online.log.length - actions.length : 0;
   const mustPass =
-    !online &&
-    people.length > 1 &&
-    !isBotsMove &&
-    SECRET.includes(game.phase) &&
-    seated !== game.turn;
+    !online && people.length > 1 && !isBotsMove && SECRET.includes(view.phase) && seated !== turn;
   /** Whose hand is on show. */
   const viewer =
-    me ?? (people.length === 1 ? people[0] : isPlayedByComputer(game.turn) ? undefined : game.turn);
+    me ?? (people.length === 1 ? people[0] : isPlayedByComputer(turn) ? undefined : turn);
   /** Asked of whoever looks at this by someone on another device. */
   const asked =
-    online?.offer?.answer === null && online.offer.action.with === me && behind === 0
-      ? online.offer.action
-      : null;
+    behind === 0 || isTogether
+      ? online?.offers.find(({ answer, action }) => answer === null && action.with === me)
+      : undefined;
+  const wished = wish && playing.includes(wish.by) ? wish : null;
 
+  /** Where turns are shared, every move says whose it is. */
+  const signed = <T extends Action>(by: number, action: T): T =>
+    isTogether && playing.length > 0 ? { ...action, by } : action;
   /** In a room, a move is shown here once it is among those that everyone follows. */
-  function move(action: Action, ...more: Action[]) {
-    if (!online) show([action, ...more]);
+  function move(player: number, ...moves: Action[]) {
+    const made = moves.map((each) => signed(player, each));
+    if (!online) show(made);
     // Until it is, nothing else can be done, as that would be about a game that has gone on.
-    else if (behind === 0) online.table.play([action, ...more]);
+    else if (behind === 0 || isTogether) online.table.play(made);
   }
+  const act = (...moves: Action[]) => move(turn, ...moves);
   /** Looks ahead at what a move will roll, and plays it once those dice have landed. */
   function show(moves: readonly Action[]) {
     const [first, ...more] = moves;
     // Dice do not fall on a page that nobody sees, and the others would wait for them.
-    const isUnseen = fast || isStill() || document.hidden;
+    const isTheirs = isTogether && first?.by !== viewer;
+    const isUnseen = fast || isStill() || document.hidden || isTheirs;
     const ahead = !first || isUnseen || more.length > 0 ? null : play(game, first);
     const rolls = ahead?.news.filter((each) => each.kind === 'rolled' || each.kind === 'held');
     if (rolls?.length) setThrowing({ rolls, actions: [...moves] });
@@ -163,7 +183,7 @@ export function Table({ saved, online, onLeave }: TableProps) {
   }
   function commit(moves: readonly Action[]) {
     setThrowing(null);
-    act(...moves);
+    playAll(...moves);
   }
   const follow = useEffectEvent(() => {
     const ahead = online?.log.slice(actions.length) ?? [];
@@ -182,66 +202,77 @@ export function Table({ saved, online, onLeave }: TableProps) {
     return () => clearTimeout(timer);
   }, [stage]);
 
-  function propose(wish: ActionOf<'barter' | 'truce'>) {
-    if (online) void online.table.propose(wish);
-    else setOffer(wish);
+  function propose(by: number, action: ActionOf<'barter' | 'truce'>) {
+    if (online) void online.table.propose(signed(by, action));
+    else setWish({ by, action });
   }
   /** Only the host's browser moves the computers of a room, once it shows what came before. */
-  const isBotsTurnHere =
-    isBotsMove &&
-    behind === 0 &&
-    (!online || (!!online.table.host && online.offer?.answer !== null));
-  const moveBot = useEffectEvent(() => {
-    if (game.phase === 'build' && !fast && considered.current !== game.turns) {
-      considered.current = game.turns;
-      const wish = Math.random() < ASKING ? proposal(game) : null;
-      if (wish && !isPlayedByComputer(wish.with)) {
-        propose(wish);
+  const isHere =
+    !throwing && stage === 'playing' && behind === 0 && (!online || !!online.table.host);
+  const isAnswered = (player: number) =>
+    wished?.by !== player &&
+    !online?.offers.some(({ by, answer }) => by === player && answer === null);
+  const bots = !isHere
+    ? []
+    : playing.length > 0
+      ? playing.filter((player) => isPlayedByComputer(player) && isAnswered(player))
+      : isBotsMove
+        ? [game.turn]
+        : [];
+  function moveBot(player: number) {
+    const seen = seenBy(game, player);
+    const { war, phase, turns } = seen;
+    if (phase === 'build' && !fast && !wished && considered.current.get(player) !== turns) {
+      considered.current.set(player, turns);
+      const deal = Math.random() < ASKING ? proposal(seen) : null;
+      if (deal && !isPlayedByComputer(deal.with)) {
+        propose(player, deal);
         return;
       }
     }
-    const { war, phase, turn } = game;
     if (
       war &&
       phase === 'levy' &&
-      war.round >= (offered.current.get(turn) ?? -PATIENCE) + PATIENCE
+      !wished &&
+      war.round >= (offered.current.get(player) ?? -PATIENCE) + PATIENCE
     ) {
-      const wish = truceToOffer(game);
-      if (wish && !isPlayedByComputer(wish.with)) {
-        offered.current.set(turn, war.round);
-        propose(wish);
+      const truce = truceToOffer(seen);
+      if (truce && !isPlayedByComputer(truce.with)) {
+        offered.current.set(player, war.round);
+        propose(player, truce);
         return;
       }
     }
-    const action = choose(game);
-    if (action) move(action);
-  });
-  useEffect(() => {
-    if (!isBotsTurnHere || throwing || offer || stage !== 'playing') return;
+    const action = choose(seen);
+    if (action) move(player, action);
+  }
+  function paceOf(player: number): number {
+    const { phase } = seenBy(game, player);
+    if (fast) return PACE.fast;
     // A battle takes longer to watch than a tile takes to lay.
-    const pace =
-      game.phase === 'attack' || game.phase === 'occupy' || game.phase === 'raid'
-        ? PACE.war
-        : game.phase === 'explore'
-          ? PACE.reveal
-          : PACE.calm;
-    const timer = setTimeout(moveBot, fast ? PACE.fast : pace);
-    return () => clearTimeout(timer);
-  }, [game, isBotsTurnHere, fast, throwing, offer, stage]);
+    if (phase === 'attack' || phase === 'occupy' || phase === 'raid') return PACE.war;
+    return phase === 'explore' ? PACE.reveal : PACE.calm;
+  }
+  usePace(bots, paceOf, moveBot);
 
   const aside = score === rules ? undefined : rules ? 'right' : 'left';
-  /** Who the banner is about. */
-  const shown = game.outcome ? game.outcome.winner : game.phase === 'raid' ? null : game.turn;
+  /** Who the banner is about, the one on show first. */
+  const shown = game.outcome
+    ? [game.outcome.winner]
+    : game.phase === 'raid'
+      ? [null]
+      : [turn, ...playing.filter((player) => player !== turn)];
   const next = upcoming(game);
   const latest = chronicle.at(-1);
-  const step = `${game.phase}-${game.turn}-${game.tiles.length}`;
+  // Tiles that others lay in the meantime do not begin a step anew.
+  const step = `${view.phase}-${turn}-${isTogether ? view.laid : game.tiles.length}`;
   const asking = online && {
     isComputer: isPlayedByComputer,
-    ask: online.table.propose,
+    ask: (action: ActionOf<'barter' | 'truce'>) => online.table.propose(signed(turn, action)),
     withdraw: online.table.withdraw,
   };
-  const peace = usePeace({ game, act: move, step, asking });
-  const war = useWar({ game, act: move, step, asking });
+  const peace = usePeace({ game: view, act, step, asking });
+  const war = useWar({ game: view, act, step, asking });
   const { panel, above, ends, onDraw, onRoll, spun, ...scene } = game.war ? war : peace;
   const isCutOff = online !== undefined && online.link !== 'open';
   const isWaiting =
@@ -258,17 +289,23 @@ export function Table({ saved, online, onLeave }: TableProps) {
       ? 'room.decides'
       : 'playing';
   const again = online ? online.table.host?.toLobby : onLeave;
+  const name = format.list(playing.map(nameOf));
   const roll = throwing?.rolls[0];
   const isHandShown = !mustPass && !game.war && viewer !== undefined;
-  const isBuilding = !isWaiting && (game.phase === 'build' || game.phase === 'last');
+  const isBuilding = !isWaiting && (view.phase === 'build' || view.phase === 'last');
   const roller = chronicle.findLast(({ news }) => news.kind === 'rolled');
   const isRaid = game.phase === 'raid';
 
   return (
-    <main className={styles.table} data-aside={aside}>
+    <main
+      className={styles.table}
+      data-aside={aside}
+      // Everyone, and the Grey.
+      style={{ '--rows': game.players.length + 1 } as CSSProperties}
+    >
       <h1 className={styles.unseen}>{tApps('pallas.name')}</h1>
       <LandMap
-        game={game}
+        game={view}
         news={news}
         moment={chronicle.length}
         isHidden={stage === 'opening'}
@@ -279,8 +316,17 @@ export function Table({ saved, online, onLeave }: TableProps) {
       {stage === 'opening' && <Opening game={game} onDone={() => setStage('arriving')} />}
 
       <header className={styles.banner}>
-        <Crest patron={shown === null ? 'grey' : patronOf(game, shown)} />
-        <strong>{isOver ? t('gameOver') : nameOf(shown)}</strong>
+        {shown.map((player, index) => (
+          <Fragment key={player}>
+            <Playing
+              name={nameOf(player)}
+              patron={player === null ? 'grey' : patronOf(game, player)}
+            />
+            {index === 0 && (shown.length === 1 || turn === viewer) && (
+              <strong>{isOver ? t('gameOver') : nameOf(player)}</strong>
+            )}
+          </Fragment>
+        ))}
         {next.length > 0 && (
           <ol className={styles.upcoming} aria-label={t('upcoming')}>
             {next.map((player, index) => (
@@ -321,13 +367,16 @@ export function Table({ saved, online, onLeave }: TableProps) {
         {!game.war && (
           <Pile
             left={game.deck.length}
-            drawn={game.drawn}
+            player={turn}
+            drawn={view.drawn}
             spun={isWaiting ? 0 : (spun ?? 0)}
+            mode={game.mode}
             onDraw={isWaiting ? null : (onDraw ?? null)}
           />
         )}
-        <div className={styles.dock}>
-          <div className={styles.latestNews}>
+        <div className={styles.dock} data-own={playing.includes(turn) && turn === viewer}>
+          {/* On chaos tiles too much happens to follow it here. The chronicle still has it all. */}
+          <div className={game.mode === 'chaos' ? styles.unseen : styles.latestNews}>
             <p role="status">
               {latest && game.phase !== 'verdict' && (
                 <span key={latest.id}>{tell(latest.news)}</span>
@@ -337,15 +386,21 @@ export function Table({ saved, online, onLeave }: TableProps) {
           {isCutOff && <StatusMessage tone="danger">{tRooms('lost')}</StatusMessage>}
           {!(online?.kept ?? kept) && <StatusMessage tone="danger">{t('notKept')}</StatusMessage>}
           {asked && online ? (
-            <Offer game={game} offer={asked} onAnswer={online.table.answer} />
-          ) : offer ? (
             <Offer
-              game={game}
-              offer={offer}
+              key={asked.id}
+              game={seenBy(game, asked.by)}
+              offer={asked.action}
+              onAnswer={(isAgreed) => online.table.answer(asked.id, isAgreed)}
+            />
+          ) : wished ? (
+            <Offer
+              game={seenBy(game, wished.by)}
+              offer={wished.action}
               onAnswer={(isAgreed) => {
-                setOffer(null);
-                if (isAgreed) commit([offer]);
-                else if (offer.type === 'barter') commit([{ ...offer, type: 'refuse' }]);
+                const { by, action } = wished;
+                setWish(null);
+                if (isAgreed) move(by, action);
+                else if (action.type === 'barter') move(by, { ...action, type: 'refuse' });
               }}
             />
           ) : (
@@ -364,16 +419,23 @@ export function Table({ saved, online, onLeave }: TableProps) {
                 <Verdict game={game} onAgain={again} />
               ) : mustPass ? (
                 <>
-                  <p>{t('pass', { name: nameOf(game.turn) })}</p>
-                  <Button onClick={() => setSeated(game.turn)}>
-                    {t('ready', { name: nameOf(game.turn) })}
+                  <p>{t('pass', { name: nameOf(turn) })}</p>
+                  <Button onClick={() => setSeated(turn)}>
+                    {t('ready', { name: nameOf(turn) })}
                   </Button>
                 </>
               ) : isBotsMove ? (
-                <p>{isRaid ? t('ask.raid') : t('playing', { name: nameOf(game.turn) })}</p>
+                <p>{isRaid ? t('ask.raid') : t('playing', { name, count: playing.length })}</p>
               ) : other !== null ? (
                 <>
-                  <p>{t(doing, { name: nameOf(other) })}</p>
+                  <p>
+                    {t(
+                      doing,
+                      doing === 'playing'
+                        ? { name, count: playing.length }
+                        : { name: nameOf(other) },
+                    )}
+                  </p>
                   {absent?.gone && online?.table.host && (
                     <Button
                       variant="quiet"
@@ -391,17 +453,17 @@ export function Table({ saved, online, onLeave }: TableProps) {
             {isHandShown && (
               <>
                 <TurnButtons
-                  game={game}
+                  game={view}
                   player={viewer}
                   isActive={isBuilding}
                   pursuit={peace.pursuit}
                   onPursue={peace.pursue}
-                  onEnd={() => move({ type: 'end' })}
+                  onEnd={() => act({ type: 'end' })}
                 />
                 <Hoplites
-                  game={game}
+                  game={view}
                   player={viewer}
-                  onRecruit={isBuilding ? () => move({ type: 'recruit' }) : null}
+                  onRecruit={isBuilding ? () => act({ type: 'recruit' }) : null}
                 />
               </>
             )}
@@ -471,11 +533,23 @@ export function Table({ saved, online, onLeave }: TableProps) {
         commands={skipCommands(() => {
           if (isAtWar(game) || isOver || (online && !online.table.host)) return false;
           const [first, ...rest] = skipPeace(game);
-          if (first) move(first, ...rest);
+          if (first) move(game.turn, first, ...rest);
           return true;
         })}
       />
     </main>
+  );
+}
+
+/** Someone whose turn it is, and the Grey or a winner. */
+function Playing({ name, patron }: { name: string; patron: Patron | 'grey' }) {
+  const { handlers, tip } = useTip(name);
+  return (
+    <span className={styles.playing} {...handlers}>
+      <Crest patron={patron} />
+      <span className={styles.unseen}>{name}</span>
+      {tip}
+    </span>
   );
 }
 

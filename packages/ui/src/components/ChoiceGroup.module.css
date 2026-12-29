@@ -1,6 +1,8 @@
 .group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* As tall as each other, whether or not something is said below their names. */
+  grid-auto-rows: 1fr;
   gap: 0.6rem;
   min-width: 0;
   margin: 0;

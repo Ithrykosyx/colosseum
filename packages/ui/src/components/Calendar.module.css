@@ -1,12 +1,14 @@
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.5rem;
 }
 
 .header strong {
-  flex: 1;
+  flex: 1 0 auto;
+  font-family: var(--font-display);
   font-size: 1.15rem;
 }
 

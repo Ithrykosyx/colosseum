@@ -20,6 +20,12 @@ describe('compare', () => {
     ]);
   });
 
+  it('accepts fewer branches that repeat a placeholder', () => {
+    const source = { a: '{n, plural, one {{who} plays} other {{who} play}}' };
+    expect(compare(source, { a: '{n, plural, other {{who}の手番}}' })).toEqual([]);
+    expect(compare(source, { a: '{n, plural, other {手番}}' })).toEqual(['placeholders differ: a']);
+  });
+
   it('reports missing, blank, renamed and leftover strings', () => {
     const source = { gone: 'a', blank: 'b', renamed: 'Hi {name}' };
     const translation = { blank: ' ', renamed: 'Hola {nombre}', extra: 'c' };

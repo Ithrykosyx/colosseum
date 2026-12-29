@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { boardOf } from '@/pallas/engine/board';
+import { boardOf, edgesAt, endsOf } from '@/pallas/engine/board';
 import { choose, skipPeace } from '@/pallas/engine/bot';
 import { newGame, play, replay, upcoming, type Setup } from '@/pallas/engine/game';
-import { stakes } from '@/pallas/engine/peace';
+import { settleSites, stakes } from '@/pallas/engine/peace';
 import { actionSchema, PATRONS, type Action } from '@/pallas/engine/state';
 import type { Mode } from '@/pallas/engine/tiles';
 
@@ -19,7 +19,7 @@ const setup = (players: number, seed: number, mode: Mode = 'standard'): Setup =>
 function playOut(start: Setup) {
   let game = newGame(start);
   const actions: Action[] = [];
-  while (game.phase !== 'over' && actions.length < 4000) {
+  while (game.phase !== 'over' && actions.length < 6000) {
     const action = choose(game);
     const next = action && play(game, action);
     if (!next) throw new Error(`Stuck in ${game.phase}: ${JSON.stringify(action)}`);
@@ -36,7 +36,8 @@ it.each<[number, Mode]>([
   [5, 'standard'],
   [6, 'standard'],
   [3, 'chaos'],
-])('is played to the end by %i computer players on %s tiles', (players, mode) => {
+  [9, 'chaos'],
+])('is played to the end by %i homunculi on %s tiles', (players, mode) => {
   const start = setup(players, 40 + players, mode);
   const { game, actions } = playOut(start);
   expect(game.outcome).not.toBeNull();
@@ -48,6 +49,49 @@ it.each<[number, Mode]>([
   const again = replay(start, actions);
   expect(again.game).toEqual(game);
   expect(again.actions).toHaveLength(actions.length);
+});
+
+/** The fewest towns that would leave no corner free, or null if it takes more than `most`. */
+function fewestToFill(corners: readonly string[], most: number): number | null {
+  const near = (corner: string) => [corner, ...edgesAt(corner).flatMap(endsOf)];
+  const fill = (free: readonly string[], left: number): number | null => {
+    const [first] = free;
+    if (first === undefined) return 0;
+    // A town takes four corners at most: its own and three beside it.
+    if (free.length > left * 4) return null;
+    // Something has to go on the first free corner, or beside it.
+    const counts = near(first)
+      .filter((corner) => free.includes(corner))
+      .flatMap(
+        (corner) =>
+          fill(
+            free.filter((each) => !near(corner).includes(each)),
+            left - 1,
+          ) ?? [],
+      );
+    return counts.length > 0 ? Math.min(...counts) + 1 : null;
+  };
+  return fill(corners, most);
+}
+
+it.each([6, 7, 8, 9])('has room for the towns of %i players, wherever they put them', (count) => {
+  const game = newGame(setup(count, 1, 'chaos'));
+  expect(fewestToFill(settleSites(game), count - 1)).toBeNull();
+});
+
+it('lets nobody begin the war without land, however many share it', () => {
+  // By the time all of it is laid here, others hold every zone.
+  let game = newGame(setup(9, 33, 'chaos'));
+  while (game.phase !== 'verdict') {
+    const action = choose(game);
+    const next = action && play(game, action);
+    if (!next) throw new Error(`Stuck in ${game.phase}`);
+    game = next;
+  }
+  const held = game.players.map(
+    (_, player) => game.war?.zones.filter(({ owner }) => owner === player).length,
+  );
+  expect(held).not.toContain(0);
 });
 
 it('can skip the peace, to a war on land that was laid by the rules', () => {
