@@ -312,7 +312,7 @@ export function Table({ saved, online, onLeave }: TableProps) {
         {...(isWaiting ? { marks: [] } : scene)}
       />
 
-      <Standings game={game} online={online} />
+      <Standings game={game} online={online} isNarrow={isNarrow} />
       {stage === 'opening' && <Opening game={game} onDone={() => setStage('arriving')} />}
 
       <header className={styles.banner}>

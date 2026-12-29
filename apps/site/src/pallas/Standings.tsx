@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useTranslations } from 'use-intl';
+import type { ScrollIcon } from '@colosseum/ui/components/Scroll';
 import { useTip } from '@colosseum/ui/hooks/useTip';
 import { CardsIcon, HopliteIcon, RULE_ICONS } from '@colosseum/ui/icons/pallasIcons';
 import { NikeIcon } from '@colosseum/ui/icons/icons';
@@ -12,18 +14,37 @@ import styles from '@/pallas/Pallas.module.css';
 import { seatOf } from '@/pallas/room/turns';
 import type { Online } from '@/pallas/Table';
 
+interface StandingsProps {
+  game: Game;
+  online: Online | undefined;
+  /** There is little room, so all but the points comes only when it is asked for. */
+  isNarrow: boolean;
+}
+
 /** How everyone is doing, at a glance. Only how many cards they hold is known, and not which. */
-export function Standings({ game, online }: { game: Game; online: Online | undefined }) {
+export function Standings({ game, online, isNarrow }: StandingsProps) {
   const t = useTranslations('pallas');
+  const [isOpen, setOpen] = useState(false);
   return (
-    <ul className={styles.standings} aria-label={t('standings')}>
-      {game.players.map((_, player) => (
-        <Standing key={player} game={game} player={player} online={online} />
-      ))}
-      {game.war && (heldBy(game.war, null).length > 0 || game.war.grey !== 'here') && (
-        <Standing game={game} player={null} />
+    <div className={styles.standings}>
+      <ul aria-label={t('standings')} data-more={!isNarrow || isOpen}>
+        {game.players.map((_, player) => (
+          <Standing key={player} game={game} player={player} online={online} />
+        ))}
+        {game.war && (heldBy(game.war, null).length > 0 || game.war.grey !== 'here') && (
+          <Standing game={game} player={null} />
+        )}
+      </ul>
+      {isNarrow && (
+        <button
+          type="button"
+          className={styles.cover}
+          aria-label={t('standings')}
+          aria-expanded={isOpen}
+          onClick={() => setOpen(!isOpen)}
+        />
       )}
-    </ul>
+    </div>
   );
 }
 
@@ -53,26 +74,27 @@ function Standing(props: { game: Game; player: number | null; online?: Online | 
       each.kind === 'gained' && each.player === player ? sum + total(each.goods) : sum,
     0,
   );
-  const facts = war
+  const facts: FactProps[] = war
     ? [
         {
           Icon: RULE_ICONS.flag,
           count: heldBy(war, player).length,
-          of: 'zonesHeld' as const,
+          of: 'zonesHeld',
           more: 0,
         },
-        { Icon: HopliteIcon, count: strengthOf(war, player), of: 'soldiers' as const, more: 0 },
+        { Icon: HopliteIcon, count: strengthOf(war, player), of: 'soldiers', more: 0 },
       ]
     : [
-        { Icon: NikeIcon, count: score, of: 'points' as const, more: points },
-        { Icon: CardsIcon, count: hand ? total(hand) : 0, of: 'cards' as const, more: goods },
+        { Icon: NikeIcon, count: score, of: 'points', more: points },
+        { Icon: CardsIcon, count: hand ? total(hand) : 0, of: 'cards', more: goods },
         {
           Icon: HopliteIcon,
           count: player === null ? 0 : hoplitesLeft(game, player),
-          of: 'hoplitesLeft' as const,
+          of: 'hoplitesLeft',
           more: 0,
         },
       ];
+  const [first, ...others] = facts;
   const truce = war && player !== null && truceOf(war, player);
   const partner = truce ? (truce.by === player ? truce.with : truce.by) : undefined;
   const peace =
@@ -91,28 +113,45 @@ function Standing(props: { game: Game; player: number | null; online?: Online | 
     >
       <span className={styles.unseen}>{[name, ...about].join(', ')}</span>
       <Crest patron={player === null ? 'grey' : patronOf(game, player)} size={16} />
-      {facts.map(({ Icon, count, of, more }) => (
-        <span key={of}>
-          <Icon size={18} colored />
-          <span aria-hidden="true">{count}</span>
-          <span className={styles.unseen}>{t(of, { count })}</span>
-          {more > 0 && (
-            <small key={count} className={styles.plus} aria-hidden="true">
-              +{more}
-            </small>
-          )}
-        </span>
-      ))}
-      {peace && (
-        <span className={styles.truce}>
-          <RULE_ICONS.truce size={18} colored />
-          <Crest patron={patronOf(game, partner)} size={12} />
-          <span className={styles.unseen}>{peace}</span>
-        </span>
-      )}
-      {isMe && <small className={styles.me}>{tRooms('itsYou')}</small>}
-      {seat?.gone && <small className={styles.me}>{tRooms('away')}</small>}
+      {first && <Fact {...first} />}
+      <span className={styles.more}>
+        {others.map((fact) => (
+          <Fact key={fact.of} {...fact} />
+        ))}
+        {peace && (
+          <span className={styles.truce}>
+            <RULE_ICONS.truce size={18} colored />
+            <Crest patron={patronOf(game, partner)} size={12} />
+            <span className={styles.unseen}>{peace}</span>
+          </span>
+        )}
+        {isMe && <small className={styles.me}>{tRooms('itsYou')}</small>}
+        {seat?.gone && <small className={styles.me}>{tRooms('away')}</small>}
+      </span>
       {tip}
     </li>
+  );
+}
+
+interface FactProps {
+  Icon: ScrollIcon;
+  count: number;
+  of: 'points' | 'cards' | 'hoplitesLeft' | 'zonesHeld' | 'soldiers';
+  /** How many of them have just come. */
+  more: number;
+}
+function Fact({ Icon, count, of, more }: FactProps) {
+  const t = useTranslations('pallas');
+  return (
+    <span className={styles.fact}>
+      <Icon size={18} colored />
+      <span aria-hidden="true">{count}</span>
+      <span className={styles.unseen}>{t(of, { count })}</span>
+      {more > 0 && (
+        <small key={count} className={styles.plus} aria-hidden="true">
+          +{more}
+        </small>
+      )}
+    </span>
   );
 }

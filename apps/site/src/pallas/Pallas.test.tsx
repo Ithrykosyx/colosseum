@@ -421,6 +421,23 @@ it('titles the card of those who take part', () => {
   expect(card.getAllByRole('radio', { name: 'Person' }).length).toBeGreaterThan(1);
 });
 
+it('shows only points on a phone until the standings are pressed', async () => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('max-width: 40rem'),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  playUntil(({ phase }) => phase === 'build', [0]);
+  const { user } = open();
+  const area = screen.getByRole('button', { name: 'How everyone is doing' });
+  const more = () => screen.getByRole('list', { name: 'How everyone is doing' }).dataset.more;
+  expect([area.getAttribute('aria-expanded'), more()]).toEqual(['false', 'false']);
+  await user.click(area);
+  expect([area.getAttribute('aria-expanded'), more()]).toEqual(['true', 'true']);
+  await user.click(area);
+  expect(more()).toBe('false');
+});
+
 it('says nothing about chaos but its name', () => {
   open();
   const tiles = within(screen.getByRole('group', { name: 'Tiles' }));

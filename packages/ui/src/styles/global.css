@@ -11,6 +11,8 @@ html {
   font-family: var(--font-text);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+  /* Phones lay a dark box over all of what is pressed, however little of it is seen. */
+  -webkit-tap-highlight-color: transparent;
   /* The edge of anything that can be used. Thinner, it breaks up around curves. */
   --edge: 2px;
   --motion: 200ms ease;
