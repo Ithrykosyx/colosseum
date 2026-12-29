@@ -201,7 +201,7 @@
     "handsName": "Manos",
     "lidarName": "Escáner",
     "warning": "Contiene oscuridad casi total, destellos repentinos, una vista que se tambalea y una presencia invisible.",
-    "needsKeyboard": "Érebo necesita un teclado, así que todavía no se puede jugar en este dispositivo.",
+    "notOnMobile": "La versión móvil de Érebo no está prevista ni planeada.",
     "unsupported": "Este navegador no pudo iniciar los gráficos 3D (WebGL 2) que Érebo necesita.",
     "lockFailed": "El navegador no cedió el control del ratón. Espera un momento y vuelve a intentarlo.",
     "view": "Una cueva completamente oscura, visible solo mediante el tacto, el escáner y el sonido",
@@ -1339,6 +1339,7 @@
       "2": "Arges",
       "3": "Piracmón"
     },
+    "cycle": "Cambiar",
     "weapons": {
       "hammer": "Martillo",
       "bolt": "Rayo de Zeus",

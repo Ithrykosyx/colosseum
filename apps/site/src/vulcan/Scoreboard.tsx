@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl';
-import { BLOCK_ICONS, MedalIcon } from '@colosseum/ui/icons/vulcanIcons';
+import { BLOCK_ICONS, FORGE_ICONS, MedalIcon } from '@colosseum/ui/icons/vulcanIcons';
 import type { Snapshot } from '@/vulcan/bout';
 import { EAGLES } from '@/vulcan/engine/castles';
 import { nth } from '@/vulcan/engine/lists';
@@ -21,7 +21,13 @@ export function Scoreboard({ state: { match, standing } }: { state: Snapshot }) 
           <span aria-hidden="true">{standing.gold}</span>
           <span className={styles.unseen}>{t('goldLeft', { count: standing.gold })}</span>
         </p>
-        <p className={styles.tally}>{t('throws', { count: nth(taken, 0) })}</p>
+        <p className={styles.tally}>
+          <span className={styles.brief} aria-hidden="true">
+            <FORGE_ICONS.hammer colored size={24} />
+            {nth(taken, 0)}
+          </span>
+          <span className={styles.throws}>{t('throws', { count: nth(taken, 0) })}</span>
+        </p>
         {medals && (
           <ol className={styles.medals}>
             {medals.map((most, index) => {

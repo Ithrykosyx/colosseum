@@ -385,8 +385,10 @@ function Arena(props: GameProps & { bout: Bout }) {
         ))}
       </div>
 
-      <Scoreboard state={state} />
-      <Exits challenge={challenge} onAgain={onAgain} onPlay={onPlay} onLeave={onLeave} />
+      <div className={styles.top}>
+        <Scoreboard state={state} />
+        <Exits challenge={challenge} onAgain={onAgain} onPlay={onPlay} onLeave={onLeave} />
+      </div>
 
       {lesson && phase !== 'over' && (
         <p key={lesson} className={styles.step} role="status" data-motion="shown">

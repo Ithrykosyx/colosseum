@@ -198,6 +198,14 @@ export const FORGE_ICONS = {
       <path d="M15.500 9.500h6V21h-6Z" fill="#f0b93a" />
     </>,
   ),
+  /** What a god lends goes around from hand to hand. */
+  cycle: icon(
+    <>
+      <path d="M12 8l3.200 4-3.200 4-3.200-4Z" />
+      <path d="M4 10.500A8.300 8.300 0 0 1 18.800 7.200M19.500 3v4.400h-4.400M20 13.500A8.300 8.300 0 0 1 5.200 16.800M4.500 21v-4.400h4.400" />
+    </>,
+    <path d="M12 8l3.200 4-3.200 4-3.200-4Z" fill="#f0b93a" />,
+  ),
   /** Out through the gate of the arena. */
   exit: icon(
     <>

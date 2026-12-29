@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import { useTranslations } from 'use-intl';
 import { Button } from '@colosseum/ui/components/Button';
+import { useMedia } from '@colosseum/ui/hooks/useMedia';
 import { useTip } from '@colosseum/ui/hooks/useTip';
 import { QuestionIcon } from '@colosseum/ui/icons/icons';
 import { FORGE_ICONS } from '@colosseum/ui/icons/vulcanIcons';
@@ -10,6 +11,9 @@ import { isCharged, volleysOf, type Weapon } from '@/vulcan/engine/weapons';
 import { Gauge } from '@/vulcan/Gauge';
 import { WeaponIcon } from '@/vulcan/signs';
 import styles from '@/vulcan/Vulcan.module.css';
+
+/** Where there is no room for everything at once. The stylesheet asks for the same. */
+const NARROW = '(max-width: 52rem), (max-height: 30rem)';
 
 interface ForgeProps {
   state: Snapshot;
@@ -33,6 +37,9 @@ export function Forge(props: ForgeProps) {
   const loosed = state.volley + (phase === 'flying' ? 1 : 0);
   const isTongs = match.rules.goal === 'tongs';
   const powers = nth(match.left, match.turn);
+  const isNarrow = useMedia(NARROW);
+  const weapons = ['hammer', ...powers] as const;
+  const next = nth(weapons, (weapons.indexOf(weapon) + 1) % weapons.length);
   const isBusy = phase === 'heating' || phase === 'pulling';
   const canAct = !bot && (isBusy || (phase === 'aiming' && (!isTongs || held !== null)));
 
@@ -40,17 +47,32 @@ export function Forge(props: ForgeProps) {
     <section className={styles.forge} aria-label={t('weapon')} data-idle={phase === 'over'}>
       {!isTongs && (
         <div className={styles.weapons} role="group" aria-label={t('weapon')}>
-          {(['hammer', ...powers] as const).map((each) => (
-            <WeaponButton
-              key={each}
-              weapon={each}
-              label={t(`weapons.${each}`)}
-              help={t(`weaponHints.${each}`)}
-              chosen={each === weapon}
-              disabled={bot || phase !== 'aiming' || (state.volley > 0 && each !== weapon)}
-              onChoose={() => onChoose(each)}
-            />
-          ))}
+          {isNarrow ? (
+            <>
+              <WeaponHeld key={weapon} weapon={weapon} />
+              {powers.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.cycle}
+                  disabled={bot || phase !== 'aiming' || state.volley > 0}
+                  onClick={() => onChoose(next)}
+                >
+                  <FORGE_ICONS.cycle size={24} colored />
+                  {t('cycle')}
+                </button>
+              )}
+            </>
+          ) : (
+            weapons.map((each) => (
+              <WeaponButton
+                key={each}
+                weapon={each}
+                chosen={each === weapon}
+                disabled={bot || phase !== 'aiming' || (state.volley > 0 && each !== weapon)}
+                onChoose={() => onChoose(each)}
+              />
+            ))
+          )}
         </div>
       )}
       {!isTongs && (
@@ -125,20 +147,51 @@ function Left(props: { of: number; gone: number; label: string; icon: ReactNode 
   );
 }
 
+/** Says what a weapon does as soon as that is asked. */
+function useAbout(weapon: Weapon) {
+  const t = useTranslations('vulcan');
+  return useTip(t(`weapons.${weapon}`), t(`weaponHints.${weapon}`), {
+    atOnce: true,
+    clearOf: 'section',
+  });
+}
+
+/** The only weapon that there is room to show, which explains itself when it is pressed. */
+function WeaponHeld({ weapon }: { weapon: Weapon }) {
+  const t = useTranslations('vulcan');
+  const { handlers, tip } = useAbout(weapon);
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.weapon}
+        aria-label={t('about', { weapon: t(`weapons.${weapon}`) })}
+        data-lent={weapon !== 'hammer'}
+        {...handlers}
+      >
+        <WeaponIcon of={weapon} size={30} />
+        <span className={styles.badge}>
+          <QuestionIcon size={11} />
+        </span>
+      </button>
+      {tip}
+    </>
+  );
+}
+
 interface WeaponButtonProps {
   weapon: Weapon;
-  label: string;
-  help: string;
   chosen: boolean;
   disabled: boolean;
   onChoose: () => void;
 }
 
 function WeaponButton(props: WeaponButtonProps) {
-  const { weapon, label, help, chosen, disabled, onChoose } = props;
+  const { weapon, chosen, disabled, onChoose } = props;
   const t = useTranslations('vulcan');
+  const label = t(`weapons.${weapon}`);
   const { handlers, tip } = useTip(label);
-  const about = useTip(label, help, { atOnce: true, clearOf: 'section' });
+  const about = useAbout(weapon);
   return (
     <div>
       <button

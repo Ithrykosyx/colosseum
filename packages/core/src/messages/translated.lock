@@ -105,7 +105,7 @@ erebus.mapThread 671bd4cde290
 erebus.moreToFind 15135ea1aacf
 erebus.move 6ecc3df6bffd
 erebus.moveKeys 318c599db271
-erebus.needsKeyboard 83f2ce5301a5
+erebus.notOnMobile 01e094aec483
 erebus.notices.boxes ba7d017b39b3
 erebus.notices.boxesBusy acddb9fcf85e
 erebus.notices.called e253cb87e0ff
@@ -1104,6 +1104,7 @@ vulcan.controlNames.throw c78054582e89
 vulcan.controlNames.turn 19f9c9778a7d
 vulcan.controlNames.zoom 507f60cea7e3
 vulcan.controls 799c26913574
+vulcan.cycle 518653530449
 vulcan.done 96caed025138
 vulcan.draw 18e45f985a7f
 vulcan.eaglesLeft 3554bdcf5601

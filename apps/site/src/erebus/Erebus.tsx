@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { usePreferences } from '@colosseum/core/preferences';
+import { BackLink } from '@colosseum/ui/components/BackLink';
 import { Button } from '@colosseum/ui/components/Button';
 import { Console } from '@colosseum/ui/components/Console';
 import { Slider } from '@colosseum/ui/components/Slider';
 import { StatusMessage } from '@colosseum/ui/components/StatusMessage';
+import { useMedia } from '@colosseum/ui/hooks/useMedia';
 import styles from '@/erebus/Erebus.module.css';
 import { commandsFor } from '@/erebus/commands';
 import { DepthMeter } from '@/erebus/DepthMeter';
@@ -16,6 +18,9 @@ import { SCAN_PALETTES, TINTS, tintAt } from '@/erebus/game/palette';
 import { START_DEPTH } from '@/erebus/game/terrain';
 import { changeSetting, DEFAULTS, endings, rangeOf, settings } from '@/erebus/settings';
 import { TactileMap } from '@/erebus/TactileMap';
+
+/** Phones and tablets. The cave needs a keyboard and a mouse, and is not meant for them. */
+const TOUCH = '(hover: none) and (pointer: coarse)';
 
 type Screen = 'title' | 'calibration' | 'playing' | 'paused' | 'ending';
 
@@ -53,6 +58,7 @@ export function Erebus() {
   const t = useTranslations('erebus');
   const tApp = useTranslations('apps.erebus');
   const { vision } = usePreferences();
+  const isTouch = useMedia(TOUCH);
   const saved = settings.useValue();
   const { brightness, sensitivity } = saved ?? DEFAULTS;
   const seen = endings.useValue();
@@ -68,6 +74,8 @@ export function Erebus() {
   const [interrupted, setInterrupted] = useState(false);
 
   const attach = useCallback((container: HTMLDivElement) => {
+    // The page arrives before it knows what it is on.
+    if (window.matchMedia(TOUCH).matches) return;
     let created: Game;
     try {
       created = new Game(container, {
@@ -158,6 +166,17 @@ export function Erebus() {
   const color = tintAt(SCAN_PALETTES[vision], status.tint);
   const lockWarning = lockFailed && <StatusMessage tone="danger">{t('lockFailed')}</StatusMessage>;
 
+  if (isTouch) {
+    return (
+      <main className={styles.stage} data-theme="dark" data-vision={vision}>
+        <div className={styles.closed}>
+          <h1>{tApp('name')}</h1>
+          <StatusMessage tone="info">{t('notOnMobile')}</StatusMessage>
+          <BackLink whole />
+        </div>
+      </main>
+    );
+  }
   return (
     <main className={styles.stage} data-theme="dark" data-vision={vision}>
       <div ref={attach} className={styles.view} role="img" aria-label={t('view')} />
@@ -187,9 +206,6 @@ export function Erebus() {
                 )}
               </div>
               {lockWarning}
-              <div className={styles.touchOnly}>
-                <StatusMessage tone="info">{t('needsKeyboard')}</StatusMessage>
-              </div>
             </>
           )}
           {controls}

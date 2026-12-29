@@ -277,13 +277,30 @@
   fill: #cfc8bd;
 }
 
-.touchOnly {
-  display: none;
+/* What phones and tablets get instead of the cave. */
+.closed {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  height: 100%;
+  padding: 5rem 1.5rem;
+  text-align: center;
+}
+
+.closed > a {
+  justify-self: center;
+}
+
+.closed h1 {
+  font-size: 2.75rem;
+  letter-spacing: 0.06em;
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .touchOnly {
-    display: block;
+  /* It is in the page until the page knows what it is on. */
+  .menu {
+    display: none;
   }
 }
 

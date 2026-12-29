@@ -201,7 +201,7 @@
     "handsName": "Mains",
     "lidarName": "Scanner",
     "warning": "Contient une obscurité presque totale, des éclairs soudains, une vue qui vacille et une présence invisible.",
-    "needsKeyboard": "Érèbe nécessite un clavier et n’est donc pas encore jouable sur cet appareil.",
+    "notOnMobile": "Aucune version mobile d’Érèbe n’est prévue ni envisagée.",
     "unsupported": "Ce navigateur n’a pas pu démarrer l’affichage 3D (WebGL 2) dont Érèbe a besoin.",
     "lockFailed": "Le navigateur n’a pas cédé le contrôle de la souris. Patientez un instant, puis réessayez.",
     "view": "Une grotte plongée dans le noir, visible seulement par le toucher, le scanner et le son",
@@ -1339,6 +1339,7 @@
       "2": "Argès",
       "3": "Pyracmon"
     },
+    "cycle": "Changer",
     "weapons": {
       "hammer": "Marteau",
       "bolt": "Foudre de Zeus",

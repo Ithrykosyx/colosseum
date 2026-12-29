@@ -201,7 +201,7 @@
     "handsName": "Hands",
     "lidarName": "Scanner",
     "warning": "Contains near-total darkness, sudden flashes, a view that lurches, and an unseen presence.",
-    "needsKeyboard": "Erebus needs a keyboard, so it cannot be played on this device yet.",
+    "notOnMobile": "Mobile support for Erebus is not intended or planned.",
     "unsupported": "This browser could not start 3D graphics (WebGL 2), which Erebus needs.",
     "lockFailed": "The browser did not hand over the mouse. Wait a moment, then try again.",
     "view": "A pitch-black cave, visible only through touch, scanning and sound",
@@ -1339,6 +1339,7 @@
       "2": "Arges",
       "3": "Pyracmon"
     },
+    "cycle": "Cycle",
     "weapons": {
       "hammer": "Hammer",
       "bolt": "Zeus’ thunderbolt",

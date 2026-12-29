@@ -41,12 +41,12 @@
 
 /* Hidden from sight only: it still names the link. */
 @media (max-width: 44rem) {
-  .back {
+  .back[data-whole='false'] {
     position: relative;
     padding-right: 5px;
   }
 
-  .label {
+  .back[data-whole='false'] .label {
     position: absolute;
     overflow: hidden;
     width: 1px;

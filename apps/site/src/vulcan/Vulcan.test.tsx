@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@colosseum/core/i18n';
 import { AppShell } from '@colosseum/ui/components/AppShell';
+import type { Snapshot } from '@/vulcan/bout';
 import { Exits } from '@/vulcan/Exits';
 import { Forge } from '@/vulcan/Forge';
 import { Gift } from '@/vulcan/Gift';
 import { LEVEL_IDS } from '@/vulcan/engine/levels';
 import { nth } from '@/vulcan/engine/lists';
 import { startMatch, type Player, type Result } from '@/vulcan/engine/match';
+import type { Power } from '@/vulcan/engine/weapons';
 import { Menu } from '@/vulcan/Menu';
 import { honorsStore, keepBest, keepMedal, meet, metStore, strangers } from '@/vulcan/save';
 import { Verdict } from '@/vulcan/Verdict';
@@ -41,13 +43,17 @@ function finish(result: Result, onPlay = vi.fn()) {
   return onPlay;
 }
 
-beforeEach(() => {
-  // jsdom has no matchMedia.
-  vi.stubGlobal('matchMedia', () => ({
-    matches: true,
+/** Only what is asked with this in it holds. */
+const stubMedia = (held: string) =>
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes(held),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
+
+beforeEach(() => {
+  // jsdom has no matchMedia.
+  stubMedia('reduced-motion');
 });
 afterEach(() => {
   cleanup();
@@ -242,26 +248,68 @@ it('hands over the hammer, with nothing to save for later', () => {
   expect(screen.queryByText(/save it for later/)).toBeNull();
 });
 
-it('explains the hammer and each power again on request', async () => {
-  const match = startMatch({ goal: 'gold', rounds: 6 }, [{ bot: false, powers: ['winter'] }]);
+/** The bar at the bottom of a level, for someone who was lent these powers. */
+function hold(state: Partial<Snapshot>, powers: Power[]) {
+  const match = startMatch({ goal: 'gold', rounds: 6 }, [{ bot: false, powers }]);
   const standing = { gold: 1, eagles: [0, 0], pullable: 0 } as const;
+  const onChoose = vi.fn();
   render(
     <I18nProvider>
       <Forge
-        state={{ phase: 'flying', match, weapon: 'hammer', volley: 0, standing, held: null }}
+        state={{
+          phase: 'aiming',
+          match,
+          weapon: 'hammer',
+          volley: 0,
+          standing,
+          held: null,
+          ...state,
+        }}
         name="Brontes"
         gauge={{ current: null }}
         lastHeat={null}
-        onChoose={vi.fn()}
+        onChoose={onChoose}
         onPress={vi.fn()}
         onLift={vi.fn()}
       />
     </I18nProvider>,
   );
+  return onChoose;
+}
+
+it('explains the hammer and each power again on request', async () => {
+  hold({ phase: 'flying' }, ['winter']);
   await user.click(screen.getByRole('button', { name: 'Hammer: what it does' }));
   await screen.findByText(/let go to throw/);
   await user.click(screen.getByRole('button', { name: 'Demeter’s winter: what it does' }));
   await screen.findByText(/Freezes everything around the mark/);
+});
+
+describe('the powers on a phone', () => {
+  const cycle = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Cycle' });
+  beforeEach(() => stubMedia('max-width: 52rem'));
+
+  it('come one at a time, in turn, and begin again after the last', async () => {
+    const onChoose = hold({}, ['winter', 'moon']);
+    screen.getByRole('button', { name: 'Hammer: what it does' });
+    expect(screen.queryByRole('button', { name: /Demeter|Artemis/ })).toBeNull();
+    await user.click(cycle());
+    expect(onChoose).toHaveBeenLastCalledWith('winter');
+    cleanup();
+    const again = hold({ weapon: 'moon' }, ['winter', 'moon']);
+    await user.click(cycle());
+    expect(again).toHaveBeenLastCalledWith('hammer');
+  });
+
+  it('cannot be changed between two volleys of one throw', () => {
+    hold({ weapon: 'arrows', volley: 1 }, ['arrows']);
+    expect(cycle().disabled).toBe(true);
+  });
+
+  it('need no button for the next one if there is only the hammer', () => {
+    hold({}, []);
+    expect(screen.queryByRole('button', { name: 'Cycle' })).toBeNull();
+  });
 });
 
 it('says so when there is no WebGL, and leads back', async () => {

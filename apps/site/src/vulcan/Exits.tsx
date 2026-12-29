@@ -31,17 +31,17 @@ export function Exits({ challenge, onAgain, onPlay, onLeave }: ExitsProps) {
     <div className={styles.exits}>
       <button type="button" onClick={onAgain}>
         <FORGE_ICONS.rebuild size={26} colored />
-        {t('restart')}
+        <span>{t('restart')}</span>
       </button>
       {next !== null && (
         <button type="button" onClick={() => onPlay({ mode: 'campaign', level: next })}>
           <FORGE_ICONS.skip size={26} colored />
-          {t('skip')}
+          <span>{t('skip')}</span>
         </button>
       )}
       <button type="button" onClick={onLeave}>
         <FORGE_ICONS.exit size={26} colored />
-        {t('leave')}
+        <span>{t('leave')}</span>
       </button>
     </div>
   );

@@ -201,7 +201,7 @@
     "handsName": "Händer",
     "lidarName": "Skanner",
     "warning": "Innehåller nästan totalt mörker, plötsliga blixtar, en vy som kränger och en osynlig närvaro.",
-    "needsKeyboard": "Erebos kräver ett tangentbord och går därför inte att spela på den här enheten än.",
+    "notOnMobile": "Mobilstöd för Erebos är varken avsett eller planerat.",
     "unsupported": "Webbläsaren kunde inte starta 3D-grafiken (WebGL 2) som Erebos behöver.",
     "lockFailed": "Webbläsaren lämnade inte över musen. Vänta en stund och försök igen.",
     "view": "En kolsvart grotta som bara syns genom känsel, skanning och ljud",
@@ -1339,6 +1339,7 @@
       "2": "Arges",
       "3": "Pyrakmon"
     },
+    "cycle": "Byt",
     "weapons": {
       "hammer": "Hammare",
       "bolt": "Zeus åskvigg",
